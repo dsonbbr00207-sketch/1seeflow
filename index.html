@@ -15516,7 +15516,22 @@
         const examplesHtml = normalized.examples.length > 0
           ? `<div class="space-y-1.5 pt-0.5">
               ${normalized.examples.map(ex => {
-                const safeExEn = escapeHtmlStr(ex.en);
+               const safeExEn = (() => {
+  const text = String(ex.en || '');
+  const cleanChunk = String(normalized.chunk || '').replace(/\[[^\]]+\]/g, ' ').replace(/[.?!…]+$/g, '').replace(/\s+/g, ' ').trim();
+  const words = cleanChunk.split(' ').filter(Boolean).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!words.length) return escapeHtmlStr(text);
+  words[0] = words[0] + '(?:s|es|ed|ing|d)?';
+  const re = new RegExp(`\\b(${words.join('\\s+')})\\b`, 'gi');
+  let out = '', last = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    out += escapeHtmlStr(text.slice(last, m.index));
+    out += `<mark style="background:rgba(245,158,11,0.22);color:inherit;font-weight:700;font-style:normal;padding:1px 5px;border-radius:5px;border-bottom:1.5px solid rgba(217,119,6,0.65);">${escapeHtmlStr(m[0])}</mark>`;
+    last = m.index + m[0].length;
+    if (!m[0].length) break;
+  }
+  return out + escapeHtmlStr(text.slice(last));
+})();
                 const safeExCn = ex.cn ? escapeHtmlStr(ex.cn) : '';
                 const exSpeakAttr = ex.en.replace(/'/g, "\\'").replace(/"/g, '&quot;');
                 return `
