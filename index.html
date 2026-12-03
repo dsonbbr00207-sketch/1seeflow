@@ -15407,6 +15407,86 @@
         .replace(/"/g, '&quot;');
     }
 function highlightChunkInSentence(sentence, chunkText) {
+  const text = String(sentence || '');
+  const raw = String(chunkText || '').trim();
+  if (!text || !raw) return escapeHtmlStr(text);
+
+  const STOPWORDS = new Set([
+    'a','an','the','to','of','in','on','at','by','for','with','from','as','is','are','was','were','be','been','being',
+    'have','has','had','do','does','did','will','would','could','should','may','might','can','must',
+    'i','you','he','she','it','we','they','me','him','her','us','them','my','your','his','its','our','their',
+    'this','that','these','those','and','or','but','if','so','not','no','than','then','when','where','who','what','which'
+  ]);
+
+  const escReg = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const buildRegex = phrase => {
+    const tokens = phrase.trim().split(/\s+/).filter(Boolean).map(w => {
+      if (/^one['’]s$/i.test(w)) return "(?:my|your|his|her|its|our|their|one['’]s)";
+      const esc = escReg(w);
+      const lw = w.toLowerCase().replace(/[^a-z']/g, '');
+      return (lw.length >= 3 && !STOPWORDS.has(lw)) ? `${esc}(?:s|es|ed|ing|d)?` : esc;
+    });
+    if (!tokens.length) return null;
+    return new RegExp(`\\b${tokens.join('\\s+')}\\b`, 'gi');
+  };
+
+  const clean = raw
+    .replace(/\[[^\]]*\]|\.\.\.|…/g, ' | ')
+    .replace(/[.,!?;:"'“”‘’()]/g, ' | ');
+
+  const segments = clean.split('|').map(s => s.trim()).filter(Boolean);
+  const candidates = [];
+  const isSimpleChunk = !/\[[^\]]*\]|\.\.\.|…/.test(raw) && raw.split(/\s+/).length <= 5;
+
+  if (isSimpleChunk) {
+    candidates.push(raw);
+  } else {
+    for (const seg of segments) {
+      const words = seg.split(/\s+/).filter(Boolean);
+      for (let len = Math.min(words.length, 6); len >= 2; len--) {
+        for (let i = 0; i <= words.length - len; i++) {
+          const slice = words.slice(i, i + len);
+          const hasContentWord = slice.some(w => {
+            const lw = w.toLowerCase().replace(/[^a-z']/g, '');
+            return lw.length >= 3 && !STOPWORDS.has(lw);
+          });
+          if (hasContentWord) candidates.push(slice.join(' '));
+        }
+      }
+    }
+  }
+
+  const uniqueCandidates = [...new Set(candidates)].sort((a, b) => b.length - a.length);
+  const ranges = [];
+
+  for (const phrase of uniqueCandidates) {
+    const re = buildRegex(phrase);
+    if (!re) continue;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const start = m.index;
+      const end = start + m[0].length;
+      if (!ranges.some(r => !(end <= r.start || start >= r.end))) {
+        ranges.push({ start, end });
+      }
+      if (!m[0].length) break;
+    }
+    if (!isSimpleChunk && ranges.length > 0) break;
+  }
+
+  if (!ranges.length) return escapeHtmlStr(text);
+
+  ranges.sort((a, b) => a.start - b.start);
+  let out = '';
+  let cursor = 0;
+  for (const r of ranges) {
+    out += escapeHtmlStr(text.slice(cursor, r.start));
+    out += `<mark style="background:rgba(245,158,11,0.22);color:inherit;font-weight:700;font-style:normal;padding:1px 5px;border-radius:5px;">${escapeHtmlStr(text.slice(r.start, r.end))}</mark>`;
+    cursor = r.end;
+  }
+  out += escapeHtmlStr(text.slice(cursor));
+  return out;
+}
       const text = String(sentence || '');
       const raw = String(chunkText || '').trim();
       if (!raw) return escapeHtmlStr(text);
