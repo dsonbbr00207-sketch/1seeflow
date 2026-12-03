@@ -15409,6 +15409,100 @@
 function highlightChunkInSentence(sentence, chunkText) {
   const text = String(sentence || '');
   const raw = String(chunkText || '').trim();
+  if (!raw) return escapeHtmlStr(text);
+
+  const STOPWORDS = new Set([
+    'a', 'an', 'the', 'to', 'of', 'in', 'on', 'at', 'by', 'for', 'with', 'from',
+    'as', 'is', 'am', 'are', 'was', 'were', 'be', 'been', 'being',
+    'i', 'you', 'he', 'she', 'it', 'we', 'they', 'me', 'him', 'her', 'us', 'them',
+    'my', 'your', 'his', 'its', 'our', 'their', 'this', 'that', 'these', 'those',
+    'and', 'or', 'but', 'so', 'if', 'not', 'no', 'do', 'does', 'did',
+    'have', 'has', 'had', 'will', 'would', 'can', 'could', 'should', 'may', 'might', 'must'
+  ]);
+
+  const escapeReg = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const buildWordPattern = (w) => {
+    const clean = w.toLowerCase().replace(/^[^a-z0-9'’]+|[^a-z0-9'’]+$/g, '');
+    if (!clean) return null;
+    if (/^one['’]s$/.test(clean)) {
+      return "(?:my|your|his|her|its|our|their|one['’]s)";
+    }
+    const base = escapeReg(clean);
+    if (!STOPWORDS.has(clean) && clean.length >= 3 && /^[a-z]+$/.test(clean)) {
+      return `${base}(?:s|es|ed|ing|d)?`;
+    }
+    return base;
+  };
+
+  const isSimpleChunk = !/\[[^\]]+\]|\.\.\.|…/.test(raw);
+  const segments = raw
+    .split(/\[[^\]]+\]|\.\.\.|…/)
+    .map(s => s.replace(/^[,.\s]+|[,.\s?!]+$/g, '').trim())
+    .filter(Boolean);
+
+  const candidatePhrases = [];
+  if (isSimpleChunk && segments.length === 1) {
+    const words = segments[0].split(/\s+/).map(w => w.replace(/^[^a-zA-Z0-9'’]+|[^a-zA-Z0-9'’]+$/g, '')).filter(Boolean);
+    if (words.length >= 1) candidatePhrases.push(words);
+  } else {
+    segments.forEach(seg => {
+      const words = seg.split(/\s+/).map(w => w.replace(/^[^a-zA-Z0-9'’]+|[^a-zA-Z0-9'’]+$/g, '')).filter(Boolean);
+      const maxLen = Math.min(words.length, 6);
+      for (let len = maxLen; len >= 2; len--) {
+        for (let i = 0; i <= words.length - len; i++) {
+          const slice = words.slice(i, i + len);
+          const hasContentWord = slice.some(w => {
+            const lw = w.toLowerCase();
+            return !STOPWORDS.has(lw) && lw.length >= 3;
+          });
+          if (hasContentWord) candidatePhrases.push(slice);
+        }
+      }
+    });
+  }
+
+  const patterns = [];
+  const seen = new Set();
+  candidatePhrases.forEach(words => {
+    const parts = words.map(buildWordPattern).filter(Boolean);
+    if (!parts.length) return;
+    const pat = `\\b${parts.join('\\s+')}\\b`;
+    if (!seen.has(pat)) {
+      seen.add(pat);
+      patterns.push(pat);
+    }
+  });
+
+  if (!patterns.length) return escapeHtmlStr(text);
+
+  const ranges = [];
+  patterns.forEach(pat => {
+    const re = new RegExp(pat, 'gi');
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      if (!m[0].length) break;
+      const start = m.index;
+      const end = start + m[0].length;
+      const overlaps = ranges.some(r => !(end <= r.start || start >= r.end));
+      if (!overlaps) ranges.push({ start, end });
+    }
+  });
+
+  if (!ranges.length) return escapeHtmlStr(text);
+  ranges.sort((a, b) => a.start - b.start);
+
+  let out = '';
+  let cursor = 0;
+  ranges.forEach(r => {
+    out += escapeHtmlStr(text.slice(cursor, r.start));
+    out += `<mark style="background:rgba(245,158,11,0.22);color:inherit;font-weight:700;font-style:normal;padding:1px 5px;border-radius:5px;">${escapeHtmlStr(text.slice(r.start, r.end))}</mark>`;
+    cursor = r.end;
+  });
+  out += escapeHtmlStr(text.slice(cursor));
+  return out;
+}
+  const text = String(sentence || '');
+  const raw = String(chunkText || '').trim();
   if (!text || !raw) return escapeHtmlStr(text);
 
   const STOPWORDS = new Set([
