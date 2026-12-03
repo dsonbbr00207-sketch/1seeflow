@@ -15406,7 +15406,42 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
+function highlightChunkInSentence(sentence, chunkText) {
+      const text = String(sentence || '');
+      const raw = String(chunkText || '').trim();
+      if (!raw) return escapeHtmlStr(text);
 
+      // 拆出半固定框架里的有效锚点片段（去掉 [槽位] 和省略号）
+      const segments = raw
+        .split(/\[[^\]]+\]|\.\.\.|…/)
+        .map(s => s.replace(/^[,.\s]+|[,.\s?!]+$/g, '').trim())
+        .filter(s => s.length >= 2);
+
+      const patterns = [];
+      segments.forEach(seg => {
+        const words = seg.split(/\s+/).filter(Boolean).map(w => {
+          if (/^one['’]s$/i.test(w)) return "(?:my|your|his|her|its|our|their|one['’]s)";
+          return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        });
+        if (words.length === 0) return;
+        if (!words[0].startsWith('(?:')) {
+          words[0] = words[0] + '(?:s|es|ed|ing|d)?';
+        }
+        patterns.push(`\\b${words.join('\\s+')}\\b`);
+      });
+
+      if (patterns.length === 0) return escapeHtmlStr(text);
+      const re = new RegExp(`(${patterns.join('|')})`, 'gi');
+
+      let out = '', last = 0, m;
+      while ((m = re.exec(text)) !== null) {
+        out += escapeHtmlStr(text.slice(last, m.index));
+        out += `<mark style="background:rgba(245,158,11,0.22);color:inherit;font-weight:700;font-style:normal;padding:1px 5px;border-radius:5px;border-bottom:1.5px solid rgba(217,119,6,0.65);">${escapeHtmlStr(m[0])}</mark>`;
+        last = m.index + m[0].length;
+        if (!m[0].length) break;
+      }
+      return out + escapeHtmlStr(text.slice(last));
+    }
     function renderRawChunkList() {
       const listEl = document.getElementById('raw-chunk-list');
       if (!listEl) return;
@@ -16642,7 +16677,7 @@
 
             <div onclick="speakRawChunk('${speakEnAttr}', this.querySelector('button'))" class="p-3 rounded-xl bg-black/30 hover:bg-black/45 border border-white/[0.06] hover:border-emerald-400/30 flex items-center justify-between gap-2.5 cursor-pointer transition">
               <div class="space-y-1 flex-1 min-w-0">
-                <div class="text-[11.5px] text-obsidian-ink/90 italic leading-relaxed">“${escapeHtmlStr(c.en)}”</div>
+                <div class="text-[11.5px] text-obsidian-ink/90 italic leading-relaxed">“${highlightChunkInSentence(c.en, c.chunk)}”</div>
                 <div class="text-[11px] text-obsidian-sage leading-relaxed">${escapeHtmlStr(c.cn)}</div>
               </div>
               <button type="button" onclick="event.stopPropagation(); speakRawChunk('${speakEnAttr}', this)" class="shrink-0 min-w-[64px] text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink px-2.5 py-1.5 rounded-lg bg-white/[0.06] border border-white/10 transition" title="朗读例句">
@@ -17549,7 +17584,7 @@
                 👀 没想起来？先看一眼英文原句语境
               </button>
               <p id="mem-pre-context-line" class="hidden text-xs italic text-obsidian-ink/85 pt-2">
-                “${escapeHtmlStr(c.en)}”
+                “${highlightChunkInSentence(c.en, c.chunk)}”
               </p>
             </div>
 
@@ -17565,7 +17600,7 @@
               </p>
               <div onclick="speakRawChunk('${speakEnAttr}', this.querySelector('button'))" class="p-3 rounded-xl bg-black/35 hover:bg-black/50 border border-white/[0.06] flex items-center justify-between gap-2.5 cursor-pointer transition">
                 <div class="space-y-1 flex-1 min-w-0">
-                  <div class="text-xs text-obsidian-ink/90 italic leading-relaxed">“${escapeHtmlStr(c.en)}”</div>
+                  <div class="text-xs text-obsidian-ink/90 italic leading-relaxed">“${highlightChunkInSentence(c.en, c.chunk)}”</div>
                   <div class="text-[11px] text-obsidian-sage leading-relaxed">${escapeHtmlStr(c.cn)}</div>
                 </div>
                 <button type="button" onclick="event.stopPropagation(); speakRawChunk('${speakEnAttr}', this)" class="shrink-0 min-w-[64px] text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink px-2.5 py-1.5 rounded-lg bg-white/[0.06] border border-white/10 transition">
