@@ -10,7 +10,7 @@ async function handleGenerate(chunk, env) {
   if (!chunk) return jsonResp({ ok: false, error: '缺少语块' }, 400);
 
   try {
-    const aiRes = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+    const aiRes = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
       messages: [
         {
           role: 'system',
