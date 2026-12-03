@@ -16,19 +16,19 @@ async function handleGenerate(chunk, env) {
           role: 'system',
           content: `你是一名精通英汉双语的词典与口语教学专家。请针对用户提供的英文语块/表达，返回纯 JSON（不要加 markdown 代码块），包含：
 1. "zone": "spoken" 或 "written"
-2. "meaning": 准确、自然的简明中文释义（15字以内）
-3. "examples": 恰好 2 条真实生活场景中的地道英文例句及自然中文翻译。严禁生成解释词义的元句子。
+2. "meaning": 格式严格为「自然中文意译 · 使用意图：一句话说明在什么场景/语气/交际目的下使用」（避免生硬直译）
+3. "examples": 恰好 2 条真实生活场景中的地道英文例句及自然中文意译。严禁生成解释词义的元句子。
 
 示例输入: "call it a day"
 示例输出:
-{"zone":"spoken","meaning":"到此为止；收工休息","examples":[{"en":"We've been debugging this for four hours—let's call it a day and pick it up tomorrow.","cn":"这段代码我们已经排查四个小时了，今天就到这儿吧，明天继续。"},{"en":"After finishing the final presentation slide, she finally decided to call it a day.","cn":"做完最后一页演示文稿后，她终于决定收工休息了。"}]}`
+{"zone":"spoken","meaning":"今天就到这儿；收工休息 · 使用意图：用于工作、学习或讨论告一段落时，主动提议暂停休息","examples":[{"en":"We've been debugging this for four hours—let's call it a day and pick it up tomorrow.","cn":"这段代码我们已经排查四个小时了，今天就到这儿吧，明天继续。"},{"en":"After finishing the final presentation slide, she finally decided to call it a day.","cn":"做完最后一页演示文稿后，她终于决定收工休息了。"}]}`
         },
         {
           role: 'user',
-          content: `请为这个英文语块生成释义和 2 条地道例句： "${chunk}"`
+          content: `请为这个英文语块生成带使用意图的释义和 2 条地道例句： "${chunk}"`
         }
       ],
-      max_tokens: 500,
+      max_tokens: 550,
       temperature: 0.4
     });
 
