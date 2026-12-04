@@ -14738,6 +14738,7 @@
     }
 
     function updateCloudSyncBadges(statusText, isConnected) {
+      if (currentUserAccount && !isConnected) return;
       const dot = document.getElementById('home-cloud-dot');
       const label = document.getElementById('home-cloud-label');
       const modalBadge = document.getElementById('modal-sync-badge');
@@ -18546,8 +18547,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     initAppTheme();
     initPwaCapabilities();
     renderSavedAccountChips();
-    restoreSavedSession();
     initCloudSync();
+    restoreSavedSession();
 
     (function initExampleWordTapQuickAdd() {
       let activeSentenceBox = null;
