@@ -543,6 +543,51 @@
       -webkit-mask-size: 100% 100%;
       mask-size: 100% 100%;
     }
+
+    .ai-chat-surface {
+      background: #FAF7F2;
+    }
+    html.theme-dark .ai-chat-surface {
+      background: linear-gradient(180deg, rgba(20, 29, 26, 0.96) 0%, rgba(14, 20, 18, 0.98) 100%);
+    }
+    .ai-chat-header,
+    .ai-chat-input-bar {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(197, 168, 126, 0.28);
+    }
+    html.theme-dark .ai-chat-header,
+    html.theme-dark .ai-chat-input-bar {
+      background: rgba(16, 23, 21, 0.88);
+      border-color: rgba(255, 255, 255, 0.10);
+    }
+    .ai-chat-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(197, 168, 126, 0.34);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    html.theme-dark .ai-chat-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: none;
+    }
+    .ai-chat-example-box {
+      background: #F1F5F9;
+      border: 1px solid rgba(203, 213, 225, 0.72);
+    }
+    html.theme-dark .ai-chat-example-box {
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ai-chat-input-field {
+      background: #F8FAFC;
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      color: #0F172A;
+    }
+    html.theme-dark .ai-chat-input-field {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F8FAFC;
+    }
   </style>
 </head>
 <body class="min-h-screen flex justify-center">
@@ -18836,7 +18881,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           const exHtml = (ch.examples || []).map(ex => {
             const speakExAttr = String(ex.en || '').replace(/'/g, "\'").replace(/"/g, '&quot;');
             return `
-              <div class="p-2.5 rounded-xl bg-black/25 border border-white/[0.06] flex items-center justify-between gap-2">
+              <div class="ai-chat-example-box p-2.5 rounded-xl flex items-center justify-between gap-2">
                 <div class="space-y-0.5 flex-1 min-w-0">
                   <div class="example-selectable-text select-none text-[11px] text-obsidian-ink/90 italic leading-relaxed">“${highlightChunkInSentence(ex.en, ch.chunk, { type: ch.zone })}”</div>
                   ${ex.cn ? `<div class="text-[10.5px] text-obsidian-sage leading-relaxed">${escapeHtmlStr(ex.cn)}</div>` : ''}
@@ -18847,7 +18892,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           }).join('');
 
           return `
-            <div class="rounded-2xl bg-black/25 border border-white/10 p-3 space-y-2">
+            <div class="ai-chat-card rounded-2xl p-3 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
                   ${zoneBadge}
@@ -19042,9 +19087,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     class="hidden fixed inset-0 z-[9500] bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
     onclick="if (event.target === this) closeAiChatModal()"
   >
-    <div class="bento-glass w-full sm:max-w-lg h-[86vh] sm:h-[80vh] rounded-t-[28px] sm:rounded-[28px] border border-white/15 flex flex-col overflow-hidden shadow-2xl">
+    <div class="ai-chat-surface w-full sm:max-w-lg h-[86vh] sm:h-[80vh] rounded-t-[28px] sm:rounded-[28px] border border-[#C5A87E]/35 flex flex-col overflow-hidden shadow-2xl">
       <!-- Header -->
-      <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+      <div class="ai-chat-header px-4 py-3.5 border-b flex items-center justify-between gap-2 shrink-0">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="text-base">💬</span>
@@ -19075,7 +19120,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       </div>
 
       <!-- Quick Prompt Chips -->
-      <div class="px-4 py-2 border-b border-white/[0.06] flex items-center gap-1.5 overflow-x-auto shrink-0">
+      <div class="ai-chat-header px-4 py-2 border-b flex items-center gap-1.5 overflow-x-auto shrink-0">
         <span class="text-[10.5px] text-obsidian-sage shrink-0">试试问：</span>
         <button type="button" onclick="askAiChatPreset('我崴脚了，英文怎么说？')" class="shrink-0 px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-amber-300/20 border border-white/10 text-[11px] font-semibold text-obsidian-ink transition">🦶 崴脚怎么说</button>
         <button type="button" onclick="askAiChatPreset('昨晚没睡好怎么用英文表达？')" class="shrink-0 px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-amber-300/20 border border-white/10 text-[11px] font-semibold text-obsidian-ink transition">😴 昨晚没睡好</button>
@@ -19089,13 +19134,13 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       </div>
 
       <!-- Input -->
-      <div class="p-3 border-t border-white/10 bg-black/20 flex items-center gap-2 shrink-0">
+      <div class="ai-chat-input-bar p-3 border-t flex items-center gap-2 shrink-0">
         <input
           id="ai-chat-input"
           type="text"
           onkeydown="if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); sendAiChatMessage(); }"
           placeholder="输入中文场景或问题，如：崴脚了怎么说..."
-          class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/15 text-xs text-obsidian-ink placeholder:text-obsidian-sage/60 focus:outline-none focus:border-amber-300/60"
+          class="ai-chat-input-field flex-1 px-3.5 py-2.5 rounded-xl text-xs placeholder:text-obsidian-sage/60 focus:outline-none focus:border-amber-400"
         />
         <button
           type="button"
