@@ -30,17 +30,33 @@ export async function onRequestPost(context) {
       max_tokens: 900
     });
 
-    const rawText = String(aiRes?.response || '').trim();
-    let parsed = { reply: rawText, chunks: [] };
-    try {
-      const m = rawText.match(/```(?:json)?\s*([\s\S]*?)```/i) || rawText.match(/(\{[\s\S]*\})/);
-      if (m) parsed = JSON.parse(m[1]);
-    } catch (_) {}
+    const raw = aiRes?.response ?? aiRes;
+    let parsed = { reply: '', chunks: [] };
+
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      parsed = {
+        reply: typeof raw.reply === 'string' ? raw.reply : JSON.stringify(raw),
+        chunks: Array.isArray(raw.chunks) ? raw.chunks : []
+      };
+    } else {
+      const rawText = String(raw || '').trim();
+      parsed.reply = rawText;
+      try {
+        const m = rawText.match(/```(?:json)?\s*([\s\S]*?)```/i) || rawText.match(/(\{[\s\S]*\})/);
+        if (m) {
+          const obj = JSON.parse(m[1]);
+          if (obj && typeof obj === 'object') {
+            parsed.reply = typeof obj.reply === 'string' ? obj.reply : rawText;
+            parsed.chunks = Array.isArray(obj.chunks) ? obj.chunks : [];
+          }
+        }
+      } catch (_) {}
+    }
 
     return Response.json({
       ok: true,
-      reply: parsed.reply || rawText,
-      chunks: Array.isArray(parsed.chunks) ? parsed.chunks : []
+      reply: parsed.reply,
+      chunks: parsed.chunks
     });
   } catch (err) {
     return Response.json({ ok: false, error: String(err?.message || err) }, { status: 500 });
