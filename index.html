@@ -18976,8 +18976,21 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-obsidian-mint';
           }
           const d = resp.data;
-          let parsedReply = String(d.reply || d.message || d.response || (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '').trim();
-          let parsedChunks = Array.isArray(d.chunks) ? d.chunks : [];
+          const rawCandidate = (d.reply && typeof d.reply === 'object') ? d.reply
+            : (d.response && typeof d.response === 'object') ? d.response
+            : d;
+          let parsedReply = typeof rawCandidate.reply === 'string'
+            ? rawCandidate.reply.trim()
+            : String(
+                (typeof d.reply === 'string' && d.reply) ||
+                (typeof d.message === 'string' && d.message) ||
+                (typeof d.response === 'string' && d.response) ||
+                (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) ||
+                ''
+              ).trim();
+          let parsedChunks = Array.isArray(rawCandidate.chunks)
+            ? rawCandidate.chunks
+            : (Array.isArray(d.chunks) ? d.chunks : []);
           if (!parsedChunks.length && parsedReply) {
             try {
               const jsonMatch = parsedReply.match(/```(?:json)?\s*([\s\S]*?)```/i) || parsedReply.match(/(\{[\s\S]*"chunks"\s*:[\s\S]*\})/);
