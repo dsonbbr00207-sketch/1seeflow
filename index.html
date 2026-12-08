@@ -2220,41 +2220,25 @@
     }
 
     let cloudTtsUnavailable = false;
-    let cloudTtsVerified = false;
 
-    // Silently probe /api/tts once on boot so iPhone never wastes a tap waiting on an undeployed endpoint
-    if (location.protocol === 'https:' || location.hostname === 'localhost') {
-      fetch('/api/tts?text=hi&voice=en-US-AriaNeural', { method: 'HEAD' })
-        .then(r => {
-          const ct = String(r.headers.get('content-type') || '');
-          if (r.ok && (ct.includes('audio') || ct.includes('octet-stream'))) {
-            cloudTtsVerified = true;
-          } else {
-            cloudTtsUnavailable = true;
-          }
-        })
-        .catch(() => {
-          cloudTtsUnavailable = true;
-        });
-    } else {
-      cloudTtsUnavailable = true;
-    }
-
-    function buildWholeSentenceUrls(cleanText, isSentence = false, preferNative = false) {
+    function buildWholeSentenceUrls(cleanText, isSentence = false) {
       const encoded = encodeURIComponent(cleanText);
       const urls = [];
-      const canUseCloudTts = cloudTtsVerified && !cloudTtsUnavailable && (location.protocol === 'https:' || location.hostname === 'localhost');
-      if (canUseCloudTts && isSentence) {
+      const canUseCloudTts = !cloudTtsUnavailable && (location.protocol === 'https:' || location.hostname === 'localhost');
+      // 1. Prefer Cloudflare /api/tts (Edge Neural natural voice) for both phrases and sentences
+      if (canUseCloudTts) {
         urls.push(`/api/tts?text=${encoded}&voice=en-US-AriaNeural`);
       }
-      if (!preferNative && !IS_IOS_WEBKIT) {
-        [
-          `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`,
-          `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en-US&q=${encoded}`
-        ].forEach(u => {
-          if (!isTtsHostBlocked(u)) urls.push(u);
-        });
+      // 2. Natural human/neural audio fallback (Youdao US voice, works reliably on iPhone <audio> in China & globally)
+      const fallbackStreams = [
+        `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`
+      ];
+      if (!IS_IOS_WEBKIT) {
+        fallbackStreams.push(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en-US&q=${encoded}`);
       }
+      fallbackStreams.forEach(u => {
+        if (!isTtsHostBlocked(u)) urls.push(u);
+      });
       return urls;
     }
 
@@ -2276,25 +2260,22 @@
       if (triggerBtn) setSpeakerBtnHighlight(triggerBtn);
 
       const isSentence = clean.split(/\s+/).length >= 4 || /[.?!]$/.test(clean);
-      const hasNativeTts = 'speechSynthesis' in window;
-      const bestVoice = resolveEnglishVoice();
-      const bestScore = scoreEnglishVoice(bestVoice);
-      const preferNativeDirect = hasNativeTts && (IS_IOS_WEBKIT || bestScore >= 40);
 
-      // On iPhone PWA: ALWAYS speak synchronously on the tap gesture unless /api/tts was verified live
-      if (preferNativeDirect && (!cloudTtsVerified || cloudTtsUnavailable || !isSentence)) {
+      if (!sharedStreamAudio) {
+        sharedStreamAudio = new Audio();
+        sharedStreamAudio.preload = 'auto';
+        sharedStreamAudio.setAttribute('playsinline', '');
+        sharedStreamAudio.setAttribute('webkit-playsinline', '');
+      }
+
+      // Always prefer natural human/neural <audio> stream first (synchronously invoked inside user tap for iPhone PWA)
+      const candidateUrls = buildWholeSentenceUrls(clean, isSentence);
+      if (!candidateUrls.length) {
         speakViaNativeTTS(clean, isSentence ? 0.96 : 0.94, () => {
           if (sessionId === audioPlaySessionId) clearSpeakerBtnHighlight();
         });
         return;
       }
-
-      if (!sharedStreamAudio) {
-        sharedStreamAudio = new Audio();
-        sharedStreamAudio.preload = 'auto';
-      }
-
-      const candidateUrls = buildWholeSentenceUrls(clean, isSentence, preferNativeDirect);
       let urlIndex = 0;
 
       const tryNextWholeSentenceStream = () => {
@@ -2347,7 +2328,7 @@
         audio.onerror = advanceOnFail;
 
         audio.src = currentUrl;
-        audioWatchdog = setTimeout(advanceOnFail, 1400);
+        audioWatchdog = setTimeout(advanceOnFail, 2600);
 
         const playPromise = audio.play();
         if (playPromise && typeof playPromise.catch === 'function') {
@@ -15789,6 +15770,10 @@
       if (stats) stats.textContent = pendingCount;
     }
 
+    const RAW_BOOK_PAGE_SIZE = 15;
+    let rawBookVisibleCount = RAW_BOOK_PAGE_SIZE;
+    let rawBookScrollObserver = null;
+
     function openRawChunkBook() {
       document.getElementById('view-zone-select').classList.add('hidden');
       const onbEl = document.getElementById('view-app-onboarding');
@@ -15797,6 +15782,12 @@
       const view = document.getElementById('view-raw-book');
       view.classList.remove('hidden');
       view.classList.add('flex');
+      rawBookVisibleCount = RAW_BOOK_PAGE_SIZE;
+      renderRawChunkList();
+    }
+
+    function loadMoreRawChunks() {
+      rawBookVisibleCount += RAW_BOOK_PAGE_SIZE;
       renderRawChunkList();
     }
 
@@ -16025,6 +16016,7 @@
 
     function setRawFilter(filter) {
       currentRawFilter = filter;
+      rawBookVisibleCount = RAW_BOOK_PAGE_SIZE;
       document.querySelectorAll('.raw-filter-btn').forEach(btn => {
         if (btn.dataset.filter === filter) {
           btn.className = 'raw-filter-btn py-1.5 rounded-xl text-xs font-bold bg-white/12 text-obsidian-ink transition';
@@ -16275,8 +16267,17 @@ function getChunkHighlightCorpusCache() {
   return _chunkHighlightCorpusCache;
 }
 
+const __highlightSentenceCache = new Map();
+
 function highlightChunkInSentence(sentence, chunkText, options) {
   const opts = options && typeof options === 'object' ? options : {};
+  const canCache = !(Array.isArray(opts.segments) && opts.segments.length > 0);
+  const cacheKey = canCache
+    ? `${String(sentence || '')}||${String(chunkText || '').trim().toLowerCase()}||${opts.type || ''}||${opts.cat || ''}`
+    : '';
+  if (canCache && __highlightSentenceCache.has(cacheKey)) {
+    return __highlightSentenceCache.get(cacheKey);
+  }
   const wrapClickableWords = (rawStr) => {
     const s = String(rawStr || '');
     return s.replace(/([A-Za-z0-9'’-]+)|([^A-Za-z0-9'’-]+)/g, (_, word, other) => {
@@ -16335,7 +16336,14 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     if (ranges.length > prevCount) secondaryHits++;
   }
 
-  if (!ranges.length) return wrapClickableWords(text);
+  if (!ranges.length) {
+    const plain = wrapClickableWords(text);
+    if (canCache) {
+      if (__highlightSentenceCache.size > 800) __highlightSentenceCache.clear();
+      __highlightSentenceCache.set(cacheKey, plain);
+    }
+    return plain;
+  }
   ranges.sort((a, b) => a.start - b.start);
 
   let out = '';
@@ -16347,6 +16355,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     cursor = r.end;
   });
   out += wrapClickableWords(text.slice(cursor));
+  if (canCache) {
+    if (__highlightSentenceCache.size > 800) __highlightSentenceCache.clear();
+    __highlightSentenceCache.set(cacheKey, out);
+  }
   return out;
 }
     function renderRawChunkList() {
@@ -16373,7 +16385,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           <span class="px-1.5 py-0.5 rounded bg-violet-500/15 border-b border-violet-400/70 text-obsidian-ink/90">04 逻辑框架</span>
         </div>
       `;
-      listEl.innerHTML = legendHtml + filtered.map(item => {
+      const visibleItems = filtered.slice(0, rawBookVisibleCount);
+      const hasMoreRaw = filtered.length > visibleItems.length;
+      const cardsHtml = visibleItems.map(item => {
         const normalized = normalizeRawItem(item);
         const isEditing = editingRawId === normalized.id;
 
@@ -16521,6 +16535,37 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           </div>
         `;
       }).join('');
+
+      const loadMoreHtml = hasMoreRaw ? `
+        <div id="raw-load-more-sentinel" class="pt-2 pb-4 text-center">
+          <button
+            type="button"
+            onclick="loadMoreRawChunks()"
+            class="px-5 py-2.5 rounded-2xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-xs font-bold text-obsidian-ink transition cursor-pointer"
+          >
+            加载更多生语块（已显示 ${visibleItems.length} / ${filtered.length}）
+          </button>
+        </div>
+      ` : '';
+
+      listEl.innerHTML = legendHtml + cardsHtml + loadMoreHtml;
+
+      if (rawBookScrollObserver) {
+        try { rawBookScrollObserver.disconnect(); } catch (e) {}
+        rawBookScrollObserver = null;
+      }
+      if (hasMoreRaw && 'IntersectionObserver' in window) {
+        const sentinel = document.getElementById('raw-load-more-sentinel');
+        if (sentinel) {
+          rawBookScrollObserver = new IntersectionObserver((entries) => {
+            if (entries.some(e => e.isIntersecting)) {
+              if (rawBookScrollObserver) rawBookScrollObserver.disconnect();
+              loadMoreRawChunks();
+            }
+          }, { rootMargin: '260px' });
+          rawBookScrollObserver.observe(sentinel);
+        }
+      }
     }
 
     function showToast(msg) {
@@ -18840,6 +18885,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       submitMemorizerPhase2Choice,
       collectMemorizerChunkToRawBook,
       openRawChunkBook,
+      loadMoreRawChunks,
       toggleRawAddDrawer,
       selectNewRawZone,
       saveNewRawChunk,
@@ -19993,7 +20039,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const allRaw = Array.isArray(rawChunks) ? rawChunks : [];
       if (!allRaw.length) return [];
 
-      const activeFilter = (typeof rawFilter === 'string' && (rawFilter === 'spoken' || rawFilter === 'written')) ? rawFilter : 'all';
+      const activeFilter = (typeof currentRawFilter === 'string' && (currentRawFilter === 'spoken' || currentRawFilter === 'written')) ? currentRawFilter : 'all';
       let scoped = allRaw.filter(r => r && r.chunk && (activeFilter === 'all' || (r.zone || 'spoken') === activeFilter));
       if (!scoped.length) {
         scoped = allRaw.filter(r => r && r.chunk);
@@ -20125,8 +20171,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const sfView = document.getElementById('view-seeflow-speedrun');
       sfView.classList.add('hidden');
       sfView.classList.remove('flex');
-      if (returnTo === 'raw_book' && typeof openRawBook === 'function') {
-        openRawBook();
+      if (returnTo === 'raw_book' && typeof openRawChunkBook === 'function') {
+        openRawChunkBook();
       } else {
         backToZoneSelect();
       }
