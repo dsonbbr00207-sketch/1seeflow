@@ -1569,6 +1569,16 @@
             </button>
           </div>
           <div class="flex items-center gap-1.5">
+            <button
+              id="discourse-history-btn"
+              type="button"
+              onclick="openDiscourseHistory('current')"
+              class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-600 transition cursor-pointer"
+              title="查看历史练习、AI点评与重构记录"
+            >
+              <span>📜</span>
+              <span id="discourse-history-btn-label">练习记录</span>
+            </button>
             <span id="discourse-step-pill" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/35 text-violet-500">
               D1 初稿实战
             </span>
@@ -21219,7 +21229,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     let dcState = {
       scenarios: DISCOURSE_SCENARIOS.slice(),
       activeIdx: 0,
-      step: 'draft1', // 'draft1' | 'reformulation' | 'draft2' | 'done'
+      step: 'draft1', // 'draft1' | 'reformulation' | 'draft2' | 'done' | 'history' | 'history_detail'
       hidePack: false, // true during Cross-Scenario Transfer
       draft1Text: '',
       draft2Text: '',
@@ -21227,10 +21237,171 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       loading: false,
       doubtAnswer: '',
       editingGoals: false,
-      echoTimer: null
+      echoTimer: null,
+      currentRecordId: null,
+      historyFilter: 'current', // 'current' | 'all'
+      viewingRecordId: null,
+      prevStepBeforeHistory: 'draft1'
     };
 
+    function getDiscourseHistoryKey() {
+      const acct = (typeof currentUserAccount === 'string' && currentUserAccount.trim())
+        ? currentUserAccount.trim().toLowerCase()
+        : 'guest';
+      return 'lexislab_discourse_history_v1_' + acct;
+    }
+
+    function loadDiscourseHistory() {
+      try {
+        const raw = localStorage.getItem(getDiscourseHistoryKey());
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDiscourseHistory(list) {
+      try {
+        const trimmed = Array.isArray(list) ? list.slice(0, 60) : [];
+        localStorage.setItem(getDiscourseHistoryKey(), JSON.stringify(trimmed));
+      } catch (e) {}
+    }
+
+    function formatDiscourseTime(ts) {
+      try {
+        const d = new Date(ts || Date.now());
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function updateDiscourseHistoryBadge() {
+      const label = document.getElementById('discourse-history-btn-label');
+      if (!label) return;
+      const all = loadDiscourseHistory();
+      label.textContent = all.length ? `练习记录 (${all.length})` : '练习记录';
+    }
+
+    function upsertDiscourseHistoryRecord(sc, isDraft2, fb) {
+      if (!sc || !fb) return;
+      const list = loadDiscourseHistory();
+      const now = Date.now();
+      const existingIdx = (isDraft2 && dcState.currentRecordId)
+        ? list.findIndex(r => r.id === dcState.currentRecordId)
+        : -1;
+
+      const recordObj = {
+        id: existingIdx >= 0 ? list[existingIdx].id : ('dch_' + now + '_' + Math.random().toString(36).slice(2, 6)),
+        scenarioId: sc.id,
+        tabLabel: sc.tabLabel || sc.title || '自定义场景',
+        title: sc.title || sc.tabLabel || '真实语篇练习',
+        context: sc.context || '',
+        partner: sc.partner || '对话伙伴',
+        triggerEn: sc.triggerEn || '',
+        triggerCn: sc.triggerCn || '',
+        goalSteps: Array.isArray(sc.goalSteps) ? sc.goalSteps.slice() : [],
+        draft1Text: dcState.draft1Text || (existingIdx >= 0 ? list[existingIdx].draft1Text : ''),
+        draft2Text: isDraft2 ? (dcState.draft2Text || '') : (existingIdx >= 0 ? list[existingIdx].draft2Text : ''),
+        stage: isDraft2 ? 'D2 完整闭环' : 'D1 初稿点评',
+        feedback: fb,
+        savedAt: now
+      };
+
+      if (existingIdx >= 0) {
+        list.splice(existingIdx, 1);
+      }
+      list.unshift(recordObj);
+      dcState.currentRecordId = recordObj.id;
+      saveDiscourseHistory(list);
+      updateDiscourseHistoryBadge();
+      renderDiscourseScenarioPills();
+    }
+
+    function openDiscourseHistory(filterMode = 'current') {
+      if (dcState.step !== 'history' && dcState.step !== 'history_detail') {
+        dcState.prevStepBeforeHistory = dcState.step || 'draft1';
+      }
+      dcState.historyFilter = filterMode || 'current';
+      dcState.viewingRecordId = null;
+      dcState.step = 'history';
+      renderDiscourseStage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setDiscourseHistoryFilter(filterMode) {
+      dcState.historyFilter = filterMode === 'all' ? 'all' : 'current';
+      dcState.step = 'history';
+      renderDiscourseStage();
+    }
+
+    function openDiscourseHistoryRecord(recId) {
+      if (dcState.step !== 'history' && dcState.step !== 'history_detail') {
+        dcState.prevStepBeforeHistory = dcState.step || 'draft1';
+      }
+      dcState.viewingRecordId = recId;
+      dcState.step = 'history_detail';
+      renderDiscourseStage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeDiscourseHistory() {
+      dcState.viewingRecordId = null;
+      dcState.step = dcState.prevStepBeforeHistory || 'draft1';
+      if ((dcState.step === 'reformulation' || dcState.step === 'done') && !dcState.feedback) {
+        dcState.step = 'draft1';
+      }
+      renderDiscourseStage();
+    }
+
+    function deleteDiscourseHistoryRecord(recId, evt) {
+      if (evt && typeof evt.stopPropagation === 'function') evt.stopPropagation();
+      const list = loadDiscourseHistory().filter(r => r.id !== recId);
+      saveDiscourseHistory(list);
+      updateDiscourseHistoryBadge();
+      renderDiscourseScenarioPills();
+      if (dcState.viewingRecordId === recId) {
+        dcState.viewingRecordId = null;
+        dcState.step = 'history';
+      }
+      renderDiscourseStage();
+      showToast('已删除该条练习记录');
+    }
+
+    function resumeDraft2FromHistory(recId) {
+      const rec = loadDiscourseHistory().find(r => r.id === recId);
+      if (!rec) return;
+      const scIdx = dcState.scenarios.findIndex(s => s.id === rec.scenarioId);
+      if (scIdx >= 0) dcState.activeIdx = scIdx;
+      dcState.currentRecordId = rec.id;
+      dcState.draft1Text = rec.draft1Text || '';
+      dcState.draft2Text = rec.draft2Text || '';
+      dcState.feedback = rec.feedback || null;
+      dcState.step = 'draft2';
+      renderDiscourseScenarioPills();
+      renderDiscourseStage();
+      setTimeout(() => {
+        const ta = document.getElementById('discourse-draft2-input');
+        if (ta) ta.focus();
+      }, 60);
+    }
+
+    function practiceAgainFromHistory(recId) {
+      const rec = loadDiscourseHistory().find(r => r.id === recId);
+      if (rec) {
+        const scIdx = dcState.scenarios.findIndex(s => s.id === rec.scenarioId);
+        if (scIdx >= 0) {
+          selectDiscourseScenario(scIdx, false);
+          return;
+        }
+      }
+      selectDiscourseScenario(dcState.activeIdx, false);
+    }
+
     function initDiscourseArena() {
+      updateDiscourseHistoryBadge();
       renderDiscourseScenarioPills();
       renderDiscourseStage();
     }
@@ -21247,6 +21418,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       dcState.loading = false;
       dcState.doubtAnswer = '';
       dcState.editingGoals = false;
+      dcState.currentRecordId = null;
+      dcState.viewingRecordId = null;
+      updateDiscourseHistoryBadge();
       renderDiscourseScenarioPills();
       renderDiscourseStage();
     }
@@ -21254,19 +21428,26 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     function renderDiscourseScenarioPills() {
       const wrap = document.getElementById('discourse-scenario-pills');
       if (!wrap) return;
+      const hist = loadDiscourseHistory();
+      const countMap = {};
+      hist.forEach(r => {
+        countMap[r.scenarioId] = (countMap[r.scenarioId] || 0) + 1;
+      });
       wrap.innerHTML = dcState.scenarios.map((sc, i) => {
         const active = i === dcState.activeIdx;
+        const cnt = countMap[sc.id] || 0;
         return `
           <button
             type="button"
             onclick="selectDiscourseScenario(${i}, false)"
-            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+            class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
               active
                 ? 'bg-violet-500/20 border-violet-400/50 text-obsidian-ink'
                 : 'bg-white/[0.04] border-white/10 text-obsidian-sage hover:text-obsidian-ink'
             }"
           >
-            ${escapeHtmlStr(sc.tabLabel)}
+            <span>${escapeHtmlStr(sc.tabLabel)}</span>
+            ${cnt > 0 ? `<span class="text-[9.5px] px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-obsidian-mint font-extrabold">${cnt}</span>` : ''}
           </button>
         `;
       }).join('');
@@ -21532,6 +21713,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       dcState.feedback = aiFeedback;
       dcState.loading = false;
       dcState.step = isDraft2 ? 'done' : 'reformulation';
+      upsertDiscourseHistoryRecord(sc, isDraft2, aiFeedback);
       renderDiscourseStage();
     }
 
@@ -21763,7 +21945,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         draft1: 'Step 1/3 · D1 初稿实战',
         reformulation: 'Step 2/3 · 地道重构对比',
         draft2: 'Step 3/3 · D2 带着新语块重演',
-        done: '🏆 闭环达成 · 可跨场景迁移'
+        done: '🏆 闭环达成 · 可跨场景迁移',
+        history: '📜 历史练习记录',
+        history_detail: '📜 练习记录详情'
       };
       if (stepPill) stepPill.textContent = stepLabels[dcState.step] || '真实语篇实战';
 
@@ -21854,8 +22038,272 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         return;
       }
 
+      if (dcState.step === 'history') {
+        const allHist = loadDiscourseHistory();
+        const curHist = allHist.filter(r => r.scenarioId === sc.id);
+        const shownList = dcState.historyFilter === 'all' ? allHist : curHist;
+        const rowsHtml = shownList.length ? shownList.map(rec => {
+          const previewText = rec.draft2Text || rec.draft1Text || '';
+          const isD2 = rec.stage && rec.stage.includes('D2');
+          return `
+            <div
+              onclick="openDiscourseHistoryRecord('${rec.id}')"
+              class="p-3.5 rounded-2xl bg-black/20 hover:bg-black/30 border border-white/10 hover:border-violet-400/40 transition cursor-pointer space-y-1.5"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-xs font-extrabold text-obsidian-ink truncate">${escapeHtmlStr(rec.tabLabel)}</span>
+                  <span class="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                    isD2
+                      ? 'bg-emerald-500/15 border border-emerald-400/35 text-obsidian-mint'
+                      : 'bg-violet-500/15 border border-violet-400/35 text-violet-500'
+                  }">${escapeHtmlStr(rec.stage || 'D1 初稿点评')}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[10.5px] font-mono text-obsidian-sage">${escapeHtmlStr(formatDiscourseTime(rec.savedAt))}</span>
+                  <button
+                    type="button"
+                    onclick="deleteDiscourseHistoryRecord('${rec.id}', event)"
+                    class="px-1.5 py-0.5 rounded-md bg-white/[0.06] hover:bg-rose-500/20 text-[10.5px] text-obsidian-sage hover:text-rose-400 transition"
+                    title="删除这条记录"
+                  >🗑️</button>
+                </div>
+              </div>
+              <div class="text-xs text-obsidian-ink/85 line-clamp-2 leading-relaxed">“${escapeHtmlStr(previewText)}”</div>
+              <div class="text-[10.5px] text-sky-500 font-bold">点击查看完整 AI 点评、重构对比与拓展表达 →</div>
+            </div>
+          `;
+        }).join('') : `
+          <div class="p-6 rounded-2xl bg-black/15 border border-white/10 text-center space-y-2">
+            <div class="text-2xl">📭</div>
+            <div class="text-xs font-bold text-obsidian-ink">${dcState.historyFilter === 'all' ? '还没有任何语篇练习记录' : '当前场景还没有练习记录'}</div>
+            <p class="text-[11px] text-obsidian-sage">每次提交 Draft 1 或 Draft 2 后，系统都会自动保存你的原稿、AI 逐句点评与拓展地道表达。</p>
+          </div>
+        `;
+
+        stage.innerHTML = `
+          <div class="bento-glass rounded-[24px] p-4 space-y-3.5 page-enter">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-500">PRACTICE HISTORY</div>
+                <h3 class="text-sm font-extrabold text-obsidian-ink">📜 语篇实战练习记录</h3>
+              </div>
+              <button
+                type="button"
+                onclick="closeDiscourseHistory()"
+                class="px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 text-xs font-bold text-obsidian-ink transition"
+              >
+                ← 返回练习
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="setDiscourseHistoryFilter('current')"
+                class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
+                  dcState.historyFilter !== 'all'
+                    ? 'bg-sky-500/20 border-sky-400/45 text-obsidian-ink'
+                    : 'bg-white/[0.04] border-white/10 text-obsidian-sage'
+                }"
+              >
+                当前场景 (${curHist.length})
+              </button>
+              <button
+                type="button"
+                onclick="setDiscourseHistoryFilter('all')"
+                class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
+                  dcState.historyFilter === 'all'
+                    ? 'bg-sky-500/20 border-sky-400/45 text-obsidian-ink'
+                    : 'bg-white/[0.04] border-white/10 text-obsidian-sage'
+                }"
+              >
+                全部场景 (${allHist.length})
+              </button>
+            </div>
+
+            <div class="space-y-2.5">
+              ${rowsHtml}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (dcState.step === 'history_detail') {
+        const rec = loadDiscourseHistory().find(r => r.id === dcState.viewingRecordId);
+        if (!rec) {
+          openDiscourseHistory(dcState.historyFilter);
+          return;
+        }
+        const fb = rec.feedback || {};
+        const speakTrig = String(rec.triggerEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const speakRef = String(fb.reformulationEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+        const histDiagHtml = (fb.diagnostics || []).map(d => {
+          const isPraise = /^✨|亮点/.test(String(d.label || ''));
+          return `
+            <div class="p-3 rounded-xl border space-y-1 ${
+              isPraise ? 'bg-emerald-500/10 border-emerald-400/30' : 'bg-amber-400/10 border-amber-400/25'
+            }">
+              <div class="text-[11.5px] font-extrabold ${isPraise ? 'text-obsidian-mint' : 'text-amber-600'}">${isPraise ? '' : '🔎 '}${escapeHtmlStr(d.label)}</div>
+              <div class="text-[11.5px] text-obsidian-ink/90 leading-relaxed">${escapeHtmlStr(d.detail)}</div>
+            </div>
+          `;
+        }).join('');
+
+        const renderHistChunk = (ch, isExp = false) => {
+          const st = CHUNK_CAT_STYLES[ch.cat] || CHUNK_CAT_STYLES['02'];
+          const already = rawChunks.some(r => r.chunk.toLowerCase() === String(ch.chunk || '').toLowerCase());
+          const exObj = (ch.examples && ch.examples[0]) || null;
+          const exEn = (exObj && exObj.en) || '';
+          const exCn = (exObj && exObj.cn) || '';
+          const safeC = String(ch.chunk || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          const safeM = String(ch.meaning || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          const safeE = String(exEn || fb.reformulationEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          return `
+            <div class="p-2.5 rounded-xl border space-y-1.5 ${isExp ? 'bg-sky-500/10 border-sky-400/25' : 'bg-black/20 border-white/10'}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 space-y-0.5">
+                  <div class="flex items-center flex-wrap gap-1.5">
+                    <span class="text-xs font-extrabold text-obsidian-ink px-1.5 py-0.5 rounded" style="background:${st.bg};border-bottom:1.5px solid ${st.border};">${escapeHtmlStr(ch.chunk)}</span>
+                    <button type="button" onclick="speakRawChunk('${safeC}', this)" class="px-1.5 py-0.5 rounded-md bg-white/[0.08] text-[10.5px] text-obsidian-ink cursor-pointer">🔊</button>
+                  </div>
+                  <div class="text-[11px] text-obsidian-sage">${escapeHtmlStr(ch.meaning)}</div>
+                </div>
+                <button
+                  type="button"
+                  onclick="saveDiscourseChunkToRaw('${safeC}', '${safeM}', '${safeE}', this)"
+                  class="shrink-0 px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold transition ${
+                    already ? 'bg-emerald-400/20 border border-emerald-400/40 text-obsidian-mint' : 'bg-amber-300 hover:bg-amber-200 text-[#1D1504]'
+                  }"
+                >${already ? '✓ 已收录' : '＋ 存语块本'}</button>
+              </div>
+              ${exEn ? `<div class="pl-2 border-l-2 ${isExp ? 'border-sky-400/40' : 'border-white/15'} space-y-0.5"><div class="text-[11px] font-semibold text-obsidian-ink/90">${escapeHtmlStr(exEn)}</div>${exCn ? `<div class="text-[10.5px] text-obsidian-sage">${escapeHtmlStr(exCn)}</div>` : ''}</div>` : ''}
+            </div>
+          `;
+        };
+
+        const histCoreHtml = (fb.extractedChunks || []).map(ch => renderHistChunk(ch, false)).join('');
+        const histExpHtml = (fb.expansionChunks || []).map(ch => renderHistChunk(ch, true)).join('');
+
+        stage.innerHTML = `
+          <div class="bento-glass rounded-[24px] p-4 space-y-3.5 page-enter">
+            <div class="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onclick="openDiscourseHistory('${dcState.historyFilter}')"
+                class="px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 text-xs font-bold text-obsidian-ink transition"
+              >
+                ← 返回记录列表
+              </button>
+              <span class="text-[11px] font-mono text-obsidian-sage">${escapeHtmlStr(formatDiscourseTime(rec.savedAt))}</span>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-extrabold text-obsidian-ink">${escapeHtmlStr(rec.tabLabel)}</span>
+                <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/35 text-violet-500">${escapeHtmlStr(rec.stage || 'D1 初稿点评')}</span>
+              </div>
+              ${rec.context ? `<p class="text-[11.5px] text-obsidian-sage">📍 ${escapeHtmlStr(rec.context)}</p>` : ''}
+            </div>
+
+            ${rec.triggerEn ? `
+              <div class="p-3 rounded-2xl bg-black/15 border border-white/10 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10.5px] font-bold text-amber-600">💬 ${escapeHtmlStr(rec.partner || '对方')} 刚说：</span>
+                  <button type="button" onclick="speakRawChunk('${speakTrig}', this)" class="px-2 py-0.5 rounded-lg bg-amber-400/15 border border-amber-400/35 text-[10.5px] font-bold text-obsidian-ink cursor-pointer">🔊 听原声</button>
+                </div>
+                <div class="text-xs font-bold text-obsidian-ink leading-relaxed">“${escapeHtmlStr(rec.triggerEn)}”</div>
+              </div>
+            ` : ''}
+
+            ${fb.verdict ? `
+              <div class="p-3.5 rounded-2xl bg-violet-500/10 border border-violet-400/30 space-y-1">
+                <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-violet-500">🎯 AI 深度总评</div>
+                <div class="text-xs font-semibold text-obsidian-ink leading-relaxed whitespace-pre-line">${escapeHtmlStr(fb.verdict)}</div>
+              </div>
+            ` : ''}
+
+            ${rec.draft1Text ? `
+              <div class="p-3.5 rounded-2xl bg-black/20 border border-white/10 space-y-1">
+                <div class="text-[10.5px] font-bold text-obsidian-sage">📝 你的 Draft 1（初稿）</div>
+                <div class="text-xs sm:text-[13px] text-obsidian-ink leading-relaxed">${escapeHtmlStr(rec.draft1Text)}</div>
+              </div>
+            ` : ''}
+
+            ${rec.draft2Text ? `
+              <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 space-y-1">
+                <div class="text-[10.5px] font-bold text-obsidian-mint">✨ 你的 Draft 2（重演版）</div>
+                <div class="text-xs sm:text-[13px] text-obsidian-ink leading-relaxed">${escapeHtmlStr(rec.draft2Text)}</div>
+              </div>
+            ` : ''}
+
+            ${fb.reformulationEn ? `
+              <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/35 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold text-obsidian-mint">🌟 母语者同情景整段重构</span>
+                  <button type="button" onclick="playDiscourseAuditoryEcho('${speakRef}', this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-400/20 border border-emerald-400/40 text-[11px] font-bold text-obsidian-mint cursor-pointer">🎧 2秒听觉回声跟读</button>
+                </div>
+                <div class="text-xs sm:text-[13.5px] font-bold text-obsidian-ink leading-relaxed">“${escapeHtmlStr(fb.reformulationEn)}”</div>
+                ${fb.reformulationCn ? `<div class="text-[11px] text-obsidian-sage">${escapeHtmlStr(fb.reformulationCn)}</div>` : ''}
+              </div>
+            ` : ''}
+
+            ${histDiagHtml ? `<div class="space-y-2"><div class="text-[11px] font-extrabold text-obsidian-sage">🔍 逐句点评与打磨：</div>${histDiagHtml}</div>` : ''}
+            ${histExpHtml ? `<div class="space-y-2"><div class="text-[11px] font-extrabold text-sky-500">🚀 拓展地道表达：</div>${histExpHtml}</div>` : ''}
+            ${histCoreHtml ? `<div class="space-y-1.5"><div class="text-[11px] font-bold text-obsidian-sage">📒 本篇核心重构语块：</div>${histCoreHtml}</div>` : ''}
+
+            <div class="pt-1 flex items-center gap-2">
+              ${!rec.draft2Text ? `
+                <button
+                  type="button"
+                  onclick="resumeDraft2FromHistory('${rec.id}')"
+                  class="primary-cta-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-xs font-extrabold transition"
+                >
+                  ✍️ 接着写 Draft 2 重演
+                </button>
+              ` : ''}
+              <button
+                type="button"
+                onclick="practiceAgainFromHistory('${rec.id}')"
+                class="flex-1 py-3 rounded-2xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-obsidian-ink text-xs font-extrabold transition"
+              >
+                🔁 重新练一次本场景
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
       if (dcState.step === 'draft1') {
-        stage.innerHTML = triggerCardHtml + `
+        const scHist = loadDiscourseHistory().filter(r => r.scenarioId === sc.id);
+        const histBannerHtml = scHist.length ? `
+          <div class="bento-glass rounded-[20px] px-3.5 py-2.5 border border-sky-400/35 flex items-center justify-between gap-2 page-enter">
+            <div class="min-w-0">
+              <div class="text-[11.5px] font-extrabold text-obsidian-ink">📜 本场景已有 ${scHist.length} 条练习记录</div>
+              <div class="text-[10.5px] text-obsidian-sage truncate">最近：${escapeHtmlStr(formatDiscourseTime(scHist[0].savedAt))} · ${escapeHtmlStr(scHist[0].stage || 'D1 初稿点评')}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="openDiscourseHistoryRecord('${scHist[0].id}')"
+                class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-[11px] font-extrabold text-sky-600 transition"
+              >
+                回看上次
+              </button>
+              <button
+                type="button"
+                onclick="openDiscourseHistory('current')"
+                class="px-2 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] font-bold text-obsidian-sage transition"
+              >
+                全部
+              </button>
+            </div>
+          </div>
+        ` : '';
+        stage.innerHTML = histBannerHtml + triggerCardHtml + `
           <div class="bento-glass rounded-[24px] p-4 space-y-3 page-enter">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold text-obsidian-ink">✍️ 你的真实回复（Draft 1 · 写出 2–3 句完整话语）</span>
@@ -22085,7 +22533,14 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       toggleEditDiscourseGoals,
       saveEditedDiscourseGoals,
       createManualDiscourseScenario,
-      generateAiDiscourseScenario
+      generateAiDiscourseScenario,
+      openDiscourseHistory,
+      setDiscourseHistoryFilter,
+      openDiscourseHistoryRecord,
+      closeDiscourseHistory,
+      deleteDiscourseHistoryRecord,
+      resumeDraft2FromHistory,
+      practiceAgainFromHistory
     });
   </script>
 
