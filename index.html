@@ -2008,9 +2008,8 @@
       if (!speechPrimed && 'speechSynthesis' in window) {
         speechPrimed = true;
         try {
-          const primer = new SpeechSynthesisUtterance('');
-          primer.volume = 0;
-          window.speechSynthesis.speak(primer);
+          // Warm voice list without queuing a dummy empty utterance (which wedges iOS WebKit AVSpeechSynthesizer)
+          window.speechSynthesis.getVoices();
         } catch (e) {}
       }
     }
@@ -2068,10 +2067,8 @@
       }
       if ('speechSynthesis' in window) {
         try {
-          if (!window.speechSynthesis.speaking) {
-            window.speechSynthesis.cancel();
-            window.speechSynthesis.resume();
-          }
+          window.speechSynthesis.resume();
+          window.speechSynthesis.getVoices();
         } catch (e) {}
       }
     }
@@ -2109,12 +2106,32 @@
       }
     }
 
-    function speakViaNativeTTS(cleanText, rate = 0.94, onDone = null) {
+    let iosStartWatchdog = null;
+    let iosSilentHintShown = false;
+
+    function pickFreshIosLocalVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      try {
+        const list = window.speechSynthesis.getVoices() || [];
+        const enLocal = list.filter(v => /^en[-_]/i.test(v.lang || '') && v.localService);
+        if (enLocal.length) {
+          enLocal.sort((a, b) => scoreEnglishVoice(b) - scoreEnglishVoice(a));
+          return enLocal[0];
+        }
+      } catch (e) {}
+      return resolveEnglishVoice();
+    }
+
+    function speakViaNativeTTS(cleanText, rate = 0.94, onDone = null, isRetry = false) {
       let finished = false;
+      let started = false;
+      clearTimeout(iosStartWatchdog);
+
       const finishOnce = () => {
         if (finished) return;
         finished = true;
         clearTimeout(ttsSafetyTimer);
+        clearTimeout(iosStartWatchdog);
         clearInterval(chromeKeepAliveTimer);
         if (onDone) onDone();
       };
@@ -2123,57 +2140,114 @@
         finishOnce();
         return;
       }
-      try {
-        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-          window.speechSynthesis.cancel();
-        }
-        window.speechSynthesis.resume();
 
-        const u = new SpeechSynthesisUtterance(cleanText);
-        // Pin utterance on window so WebKit/Chromium GC never kills it mid-speech
-        window.__activeUtterance = u;
-        const voice = resolveEnglishVoice();
-        if (voice) u.voice = voice;
-        u.lang = (voice && voice.lang) ? voice.lang : 'en-US';
-        u.rate = rate;
-        u.onend = finishOnce;
-        u.onerror = finishOnce;
+      const dispatchUtterance = () => {
+        if (finished) return;
+        try {
+          window.speechSynthesis.resume();
+          const u = new SpeechSynthesisUtterance(cleanText);
+          window.__activeUtterance = u;
+          const voice = IS_IOS_WEBKIT ? pickFreshIosLocalVoice() : resolveEnglishVoice();
+          if (voice) u.voice = voice;
+          u.lang = (voice && voice.lang) ? voice.lang : 'en-US';
+          u.rate = rate;
+          u.volume = 1.0;
+          u.onstart = () => {
+            started = true;
+            clearTimeout(iosStartWatchdog);
+          };
+          u.onend = finishOnce;
+          u.onerror = finishOnce;
 
-        // Speak synchronously to preserve iOS Safari / PWA user-gesture activation
-        window.speechSynthesis.speak(u);
+          window.speechSynthesis.speak(u);
 
-        // Workaround for Chromium 15s speechSynthesis pause bug
-        if (!IS_IOS_WEBKIT) {
-          chromeKeepAliveTimer = setInterval(() => {
-            if (finished) {
-              clearInterval(chromeKeepAliveTimer);
-              return;
-            }
-            try {
-              if (window.speechSynthesis.speaking) {
-                window.speechSynthesis.resume();
+          // Self-healing watchdog for iOS PWA AVSpeechSynthesizer freeze after background/lock
+          if (IS_IOS_WEBKIT) {
+            iosStartWatchdog = setTimeout(() => {
+              if (started || finished) return;
+              if (!isRetry) {
+                try {
+                  window.speechSynthesis.cancel();
+                  window.speechSynthesis.resume();
+                } catch (e) {}
+                setTimeout(() => {
+                  if (!finished) speakViaNativeTTS(cleanText, rate, onDone, true);
+                }, 100);
+              } else if (!iosSilentHintShown) {
+                iosSilentHintShown = true;
+                if (typeof showToast === 'function') {
+                  showToast('🔇 iPhone 发音未响：请确认侧边静音键已关闭，或上滑重开桌面 App');
+                }
               }
-            } catch (e) {}
-          }, 5000);
-        }
+            }, 950);
+          }
 
-        const maxDurationMs = Math.min(20000, Math.max(4000, cleanText.length * 145));
-        ttsSafetyTimer = setTimeout(finishOnce, maxDurationMs);
+          if (!IS_IOS_WEBKIT) {
+            chromeKeepAliveTimer = setInterval(() => {
+              if (finished) {
+                clearInterval(chromeKeepAliveTimer);
+                return;
+              }
+              try {
+                if (window.speechSynthesis.speaking) {
+                  window.speechSynthesis.resume();
+                }
+              } catch (e) {}
+            }, 5000);
+          }
+
+          const maxDurationMs = Math.min(20000, Math.max(4000, cleanText.length * 145));
+          ttsSafetyTimer = setTimeout(finishOnce, maxDurationMs);
+        } catch (e) {
+          finishOnce();
+        }
+      };
+
+      try {
+        const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+        if (wasBusy) {
+          window.speechSynthesis.cancel();
+          if (IS_IOS_WEBKIT) {
+            // Avoid WebKit bug where same-tick cancel() aborts the newly queued utterance
+            setTimeout(dispatchUtterance, 60);
+            return;
+          }
+        }
+        dispatchUtterance();
       } catch (e) {
         finishOnce();
       }
     }
 
     let cloudTtsUnavailable = false;
+    let cloudTtsVerified = false;
+
+    // Silently probe /api/tts once on boot so iPhone never wastes a tap waiting on an undeployed endpoint
+    if (location.protocol === 'https:' || location.hostname === 'localhost') {
+      fetch('/api/tts?text=hi&voice=en-US-AriaNeural', { method: 'HEAD' })
+        .then(r => {
+          const ct = String(r.headers.get('content-type') || '');
+          if (r.ok && (ct.includes('audio') || ct.includes('octet-stream'))) {
+            cloudTtsVerified = true;
+          } else {
+            cloudTtsUnavailable = true;
+          }
+        })
+        .catch(() => {
+          cloudTtsUnavailable = true;
+        });
+    } else {
+      cloudTtsUnavailable = true;
+    }
 
     function buildWholeSentenceUrls(cleanText, isSentence = false, preferNative = false) {
       const encoded = encodeURIComponent(cleanText);
       const urls = [];
-      const canUseCloudTts = !cloudTtsUnavailable && (location.protocol === 'https:' || location.hostname === 'localhost');
+      const canUseCloudTts = cloudTtsVerified && !cloudTtsUnavailable && (location.protocol === 'https:' || location.hostname === 'localhost');
       if (canUseCloudTts && isSentence) {
         urls.push(`/api/tts?text=${encoded}&voice=en-US-AriaNeural`);
       }
-      if (!preferNative) {
+      if (!preferNative && !IS_IOS_WEBKIT) {
         [
           `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`,
           `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en-US&q=${encoded}`
@@ -2207,8 +2281,8 @@
       const bestScore = scoreEnglishVoice(bestVoice);
       const preferNativeDirect = hasNativeTts && (IS_IOS_WEBKIT || bestScore >= 40);
 
-      // Fast, zero-failure synchronous native speech path when /api/tts is unavailable or on iOS/good native voice
-      if (preferNativeDirect && (cloudTtsUnavailable || !isSentence || (location.protocol !== 'https:' && location.hostname !== 'localhost'))) {
+      // On iPhone PWA: ALWAYS speak synchronously on the tap gesture unless /api/tts was verified live
+      if (preferNativeDirect && (!cloudTtsVerified || cloudTtsUnavailable || !isSentence)) {
         speakViaNativeTTS(clean, isSentence ? 0.96 : 0.94, () => {
           if (sessionId === audioPlaySessionId) clearSpeakerBtnHighlight();
         });
