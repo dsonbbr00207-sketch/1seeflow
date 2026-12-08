@@ -739,6 +739,47 @@
         </button>
       </div>
 
+      <!-- Magic Entry: ⚡ 一键 SeeFlow (15m Speedrun) -->
+      <div class="max-w-[340px] mx-auto">
+        <button
+          type="button"
+          id="home-seeflow-magic-btn"
+          onclick="startSeeFlowCycle()"
+          class="primary-cta-btn w-full rounded-[22px] px-4 py-3 bg-gradient-to-r from-[#10B981] via-[#059669] to-[#0D9488] text-white shadow-lg shadow-emerald-500/20 flex items-center justify-between gap-3 text-left group relative overflow-hidden"
+        >
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center shrink-0 text-lg shadow-inner">
+              ⚡
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold tracking-tight">一键 SeeFlow</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/20 border border-white/25">15m Speedrun</span>
+              </div>
+              <p id="home-seeflow-subtitle" class="text-[11px] text-white/90 truncate mt-0.5">
+                免选课直接开刷 · FSRS 智能投喂口语语块
+              </p>
+            </div>
+          </div>
+          <span class="text-sm font-extrabold group-hover:translate-x-0.5 transition shrink-0">开始 →</span>
+        </button>
+        <button
+          type="button"
+          id="home-benchmark-btn"
+          onclick="openBenchmarkModal()"
+          class="mt-2 w-full bento-glass rounded-[18px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-left group border border-sky-400/25 hover:border-sky-400/50 transition"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-base shrink-0">📊</span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-obsidian-ink group-hover:text-sky-400 transition">语块水平 Benchmark</div>
+              <p id="home-benchmark-subtitle" class="text-[10.5px] text-obsidian-sage truncate">3 分钟科学测算你的真实活跃语块量</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-bold text-sky-400 shrink-0">去测算 →</span>
+        </button>
+      </div>
+
       <!-- 2x2 Interlocking Notched Bento Grid with Centered App Icon -->
       <div class="relative grid grid-cols-2 gap-2.5 max-w-[264px] mx-auto mt-1">
         <!-- Centered App Icon (Theme Switcher) nested inside the 4-tile cutout -->
@@ -895,6 +936,63 @@
         <div id="home-chunk-search-results" class="hidden space-y-2 max-h-[42vh] overflow-y-auto pr-0.5">
           <!-- Populated by JS -->
         </div>
+      </div>
+    </div>
+
+    <!-- VIEW 1.5: ⚡ 一键 SeeFlow (15m Speedrun Mode) -->
+    <div id="view-seeflow-speedrun" class="hidden flex-col space-y-3.5 page-enter">
+      <!-- Top Minimal HUD -->
+      <div class="bento-glass rounded-[22px] p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="exitSeeFlowCycle()"
+            class="px-2.5 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-xs font-bold text-obsidian-sage hover:text-obsidian-ink transition"
+          >
+            ✕ 退出
+          </button>
+
+          <div class="flex items-center gap-1.5">
+            <span id="sf-phase-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-obsidian-mint">
+              🔥 热身唤醒
+            </span>
+            <span id="sf-streak-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-500">
+              🔥 x0
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              id="sf-audio-toggle-btn"
+              onclick="toggleSeeFlowAutoAudio()"
+              class="px-2 py-1 rounded-xl bg-white/[0.08] text-[11px] font-bold text-obsidian-ink transition"
+              title="切换自动播音"
+            >
+              🔊
+            </button>
+            <span id="sf-timer-text" class="font-mono text-xs font-extrabold text-obsidian-ink px-2 py-1 rounded-xl bg-black/30 border border-white/10">
+              15:00
+            </span>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10.5px] font-semibold text-obsidian-sage">
+            <span id="sf-progress-label">本轮 1 / 20 块</span>
+            <button type="button" id="sf-skip-boss-btn" onclick="startSeeFlowBossStage()" class="text-obsidian-mint hover:underline">
+              直接试 Boss 拼句 →
+            </button>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-black/30 overflow-hidden">
+            <div id="sf-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-300" style="width: 5%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Stage (Card Recall / Boss Sentence Assembly / Cycle Complete) -->
+      <div id="seeflow-stage" class="space-y-3">
+        <!-- Populated by JS -->
       </div>
     </div>
 
@@ -1290,62 +1388,290 @@
       </div>
     </div>
 
-    <!-- VIEW 5: 实战检验 (Field Practice Arena) -->
+    <!-- VIEW 5: 实战检验 · 双模式入口 (Dual-Entry Practice Arena: Single-Chunk + Full Discourse) -->
     <div id="view-practice-arena" class="hidden flex-col min-h-[82vh] page-enter">
-      <!-- Top Bar -->
-      <div class="flex items-center justify-between gap-2 pb-4">
-        <button
-          onclick="backToZoneSelect()"
-          class="inline-flex items-center gap-1.5 text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] px-3 py-1.5 rounded-full transition"
-        >
-          <span>←</span>
-          <span>返回首页</span>
-        </button>
-        <div class="flex items-center gap-2">
-          <span id="practice-score-pill" class="text-[11px] font-mono font-bold px-3 py-1 rounded-full bg-violet-400/15 border border-violet-400/30 text-violet-300">
-            得分 0 / 0
+
+      <!-- SUB-VIEW 5A: 双模式入口选择 (Practice Mode Hub) -->
+      <div id="practice-hub-panel" class="flex flex-col flex-1 space-y-4 page-enter">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between gap-2">
+          <button
+            onclick="backToZoneSelect()"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] px-3 py-1.5 rounded-full transition"
+          >
+            <span>←</span>
+            <span>返回首页</span>
+          </button>
+          <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/35 text-violet-500">
+            双模式实战检验
           </span>
         </div>
+
+        <!-- Hub Header -->
+        <div class="bento-glass rounded-[26px] p-5 space-y-1.5">
+          <span class="text-[10.5px] font-extrabold tracking-wider uppercase text-violet-500">PRACTICE ARENA · CHOOSE YOUR MODE</span>
+          <h2 class="text-xl font-extrabold text-obsidian-ink tracking-tight">选择实战检验模式</h2>
+          <p class="text-xs text-obsidian-sage leading-relaxed">
+            既可以针对单个语块做高密度题型巩固，也可以进入完整真实语篇闭环实战。
+          </p>
+        </div>
+
+        <!-- Two Entry Cards -->
+        <div class="space-y-3.5 flex-1">
+          <!-- Entry 1: Old Single-Chunk Arena -->
+          <button
+            type="button"
+            onclick="enterPracticeMode('chunk')"
+            class="w-full text-left bento-glass rounded-[26px] p-5 border border-violet-400/25 hover:border-violet-400/55 transition group space-y-3"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-violet-500/15 border border-violet-400/35 text-violet-500 flex items-center justify-center text-xl shrink-0">
+                  🧩
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-500">SINGLE-CHUNK DRILL · 经典巩固</span>
+                  <h3 class="text-base font-extrabold text-obsidian-ink tracking-tight group-hover:text-violet-500 transition">
+                    单个语块巩固 · 四类专属题型
+                  </h3>
+                </div>
+              </div>
+              <span class="shrink-0 text-sm font-extrabold text-obsidian-sage group-hover:text-violet-500 group-hover:translate-x-0.5 transition mt-1">→</span>
+            </div>
+            <p class="text-xs text-obsidian-sage leading-relaxed">
+              精准检验单个词块的搭配、听写、惯用语应答与句式框架组装，适合碎片时间快速查漏补缺。
+            </p>
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span class="px-2.5 py-1 rounded-xl bg-violet-500/10 border border-violet-400/25 text-[11px] font-bold text-obsidian-ink">🎲 四类混练</span>
+              <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-obsidian-sage">🧩 搭配选词</span>
+              <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-obsidian-sage">🎧 聚合词听写</span>
+              <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-obsidian-sage">💬 对话接龙</span>
+              <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-obsidian-sage">🧱 框架组装</span>
+            </div>
+          </button>
+
+          <!-- Entry 2: New Full Discourse Terminal Arena -->
+          <button
+            type="button"
+            onclick="enterPracticeMode('discourse')"
+            class="w-full text-left bento-glass rounded-[26px] p-5 border border-amber-400/30 hover:border-amber-400/60 transition group space-y-3"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/35 text-amber-600 flex items-center justify-center text-xl shrink-0">
+                  🌐
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600">FULL DISCOURSE TERMINAL · 语篇终点站</span>
+                  <h3 class="text-base font-extrabold text-obsidian-ink tracking-tight group-hover:text-amber-600 transition">
+                    完整 Discourse 练习 · 真实对话实战
+                  </h3>
+                </div>
+              </div>
+              <span class="shrink-0 text-sm font-extrabold text-obsidian-sage group-hover:text-amber-600 group-hover:translate-x-0.5 transition mt-1">→</span>
+            </div>
+            <p class="text-xs text-obsidian-sage leading-relaxed">
+              在真实上下文与交际闭环中完成整段表达：D1 初稿输出 → 地道语篇重构对比 → D2 带着新语块重演。
+            </p>
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span class="px-2.5 py-1 rounded-xl bg-amber-400/15 border border-amber-400/30 text-[11px] font-bold text-obsidian-ink">✨ 自建 / AI 场景</span>
+              <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-obsidian-sage">🎯 可编辑交际闭环</span>
+              <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-obsidian-sage">🗣️ D1→重构→D2</span>
+            </div>
+          </button>
+        </div>
       </div>
 
-      <!-- Source Mode Tabs -->
-      <div class="bento-glass rounded-[26px] p-4 mb-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <span class="text-[10.5px] font-bold tracking-wider uppercase text-violet-300">LEXICAL-TYPE DRIVEN ARENA</span>
-            <h2 class="text-lg font-extrabold text-obsidian-ink tracking-tight">实战检验场 · 四类专属题型</h2>
+      <!-- SUB-VIEW 5B: 旧版单个语块巩固 (Preserved Lexical-Type Driven Arena) -->
+      <div id="practice-chunk-panel" class="hidden flex-col flex-1 page-enter">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between gap-2 pb-4">
+          <div class="flex items-center gap-1.5">
+            <button
+              onclick="showPracticeHub()"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] px-3 py-1.5 rounded-full transition"
+            >
+              <span>←</span>
+              <span>切换模式</span>
+            </button>
+            <button
+              onclick="backToZoneSelect()"
+              class="inline-flex items-center gap-1 text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] px-2.5 py-1.5 rounded-full transition"
+            >
+              <span>首页</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="practice-score-pill" class="text-[11px] font-mono font-bold px-3 py-1 rounded-full bg-violet-400/15 border border-violet-400/30 text-violet-300">
+              得分 0 / 0
+            </span>
+          </div>
+        </div>
+
+        <!-- Source Mode Tabs -->
+        <div class="bento-glass rounded-[26px] p-4 mb-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10.5px] font-bold tracking-wider uppercase text-violet-300">LEXICAL-TYPE DRIVEN ARENA</span>
+              <h2 class="text-lg font-extrabold text-obsidian-ink tracking-tight">实战检验场 · 四类专属题型</h2>
+            </div>
+            <button
+              onclick="startPracticeRound()"
+              class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-obsidian-ink transition"
+            >
+              ↻ 换一组题
+            </button>
+          </div>
+
+          <!-- 5 Category-Driven Exercise Mode Tabs -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            <button onclick="setPracticeCategory('mixed')" data-pcat="mixed" class="practice-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-400/20 border border-violet-400/40 text-violet-200 transition">
+              🎲 四类混练
+            </button>
+            <button onclick="setPracticeCategory('collocations')" data-pcat="collocations" class="practice-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.04] border border-white/10 text-obsidian-sage hover:text-obsidian-ink transition">
+              🧩 搭配·选词填空
+            </button>
+            <button onclick="setPracticeCategory('polywords')" data-pcat="polywords" class="practice-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.04] border border-white/10 text-obsidian-sage hover:text-obsidian-ink transition">
+              🎧 聚合词·听写替换
+            </button>
+            <button onclick="setPracticeCategory('fixed')" data-pcat="fixed" class="practice-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.04] border border-white/10 text-obsidian-sage hover:text-obsidian-ink transition">
+              💬 惯用语·对话接龙
+            </button>
+            <button onclick="setPracticeCategory('frames')" data-pcat="frames" class="practice-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.04] border border-white/10 text-obsidian-sage hover:text-obsidian-ink transition">
+              🧱 框架·扩句组装
+            </button>
+          </div>
+        </div>
+
+        <!-- Single-Chunk Quiz Stage -->
+        <div id="practice-chunk-stage" class="flex-1 flex flex-col">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 5C: 新版完整 Discourse 练习 (Preserved Micro-Discourse Terminal Arena) -->
+      <div id="practice-discourse-panel" class="hidden flex-col flex-1 space-y-3.5 page-enter">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button
+              onclick="showPracticeHub()"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] px-3 py-1.5 rounded-full transition"
+            >
+              <span>←</span>
+              <span>切换模式</span>
+            </button>
+            <button
+              onclick="backToZoneSelect()"
+              class="inline-flex items-center gap-1 text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] px-2.5 py-1.5 rounded-full transition"
+            >
+              <span>首页</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="discourse-step-pill" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/35 text-violet-500">
+              D1 初稿实战
+            </span>
+          </div>
+        </div>
+
+      <!-- Header & Scenario Selector -->
+      <div class="bento-glass rounded-[24px] p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[10px] font-extrabold tracking-wider uppercase text-violet-500">MICRO-DISCOURSE TERMINAL · CO-TEXT CLOSED LOOP</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-obsidian-ink tracking-tight">真实语篇实战场 · 完整对话终点站</h2>
           </div>
           <button
-            onclick="startPracticeRound()"
-            class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-obsidian-ink transition"
+            type="button"
+            onclick="toggleDiscourseBuilder()"
+            class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-[11px] font-extrabold text-amber-600 transition"
+            title="指定主题/语块让 AI 构筑，或手动粘贴真实对话"
           >
-            ↻ 换一组题
+            ✨ 自建 / AI 场景
           </button>
         </div>
 
-        <!-- 5 Category-Driven Exercise Mode Tabs -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-          <button onclick="setPracticeCategory('mixed')" data-pcat="mixed" class="practice-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-400/20 border border-violet-400/40 text-violet-200 transition">
-            🎲 四类混练
-          </button>
-          <button onclick="setPracticeCategory('collocations')" data-pcat="collocations" class="practice-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.04] border border-white/10 text-obsidian-sage hover:text-obsidian-ink transition">
-            🧩 搭配·选词填空
-          </button>
-          <button onclick="setPracticeCategory('polywords')" data-pcat="polywords" class="practice-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.04] border border-white/10 text-obsidian-sage hover:text-obsidian-ink transition">
-            🎧 聚合词·听写替换
-          </button>
-          <button onclick="setPracticeCategory('fixed')" data-pcat="fixed" class="practice-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.04] border border-white/10 text-obsidian-sage hover:text-obsidian-ink transition">
-            💬 惯用语·对话接龙
-          </button>
-          <button onclick="setPracticeCategory('frames')" data-pcat="frames" class="practice-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.04] border border-white/10 text-obsidian-sage hover:text-obsidian-ink transition">
-            🧱 框架·扩句组装
-          </button>
+        <!-- Scenario Pills -->
+        <div id="discourse-scenario-pills" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Collapsible Custom / AI Scenario Builder -->
+        <div id="discourse-builder-drawer" class="hidden pt-3 border-t border-white/10 space-y-2.5 page-enter">
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <button type="button" id="dc-bmode-ai" onclick="setDiscourseBuilderMode('ai')" class="px-2.5 py-1 rounded-lg font-extrabold bg-amber-400/20 border border-amber-400/40 text-amber-600 transition">🤖 指定主题/语块生成</button>
+            <button type="button" id="dc-bmode-manual" onclick="setDiscourseBuilderMode('manual')" class="px-2.5 py-1 rounded-lg font-semibold bg-white/[0.06] border border-white/10 text-obsidian-sage transition">✍️ 手动粘贴真实对话</button>
+          </div>
+
+          <!-- AI Directed Builder -->
+          <div id="dc-builder-ai-panel" class="space-y-2">
+            <input
+              id="dc-ai-topic-input"
+              type="text"
+              onkeydown="if (event.key === 'Enter') { event.preventDefault(); generateAiDiscourseScenario(); }"
+              placeholder="输入想练的场景或目标语块（如：问路、机场行李丢了、cling to）..."
+              class="ai-chat-input-field w-full px-3 py-2.5 rounded-xl text-xs"
+            />
+            <input
+              id="dc-ai-goals-input"
+              type="text"
+              onkeydown="if (event.key === 'Enter') { event.preventDefault(); generateAiDiscourseScenario(); }"
+              placeholder="交际闭环（选填，留空由 AI 自动填充；用 / 或逗号分隔步骤，如：礼貌叫住路人 / 问地铁站怎么走 / 确认方向并道谢）"
+              class="ai-chat-input-field w-full px-3 py-2 rounded-xl text-xs"
+            />
+            <div class="flex items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-obsidian-sage cursor-pointer select-none">
+                <input id="dc-ai-blind-toggle" type="checkbox" class="rounded accent-violet-500" />
+                <span>生成后默认隐藏语块提示（纯盲演）</span>
+              </label>
+              <button
+                type="button"
+                onclick="generateAiDiscourseScenario()"
+                class="primary-cta-btn shrink-0 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1D1504] text-xs font-extrabold transition"
+              >
+                🤖 立刻构筑 →
+              </button>
+            </div>
+          </div>
+
+          <!-- Manual Real-World Scenario Builder -->
+          <div id="dc-builder-manual-panel" class="hidden space-y-2">
+            <input
+              id="dc-manual-context"
+              type="text"
+              placeholder="情景说明（选填，如：周二早会，老板质疑进度）"
+              class="ai-chat-input-field w-full px-3 py-2 rounded-xl text-xs"
+            />
+            <textarea
+              id="dc-manual-trigger"
+              rows="2"
+              placeholder="粘贴对方刚发的真实英文消息/话语（必填，1–3 句）..."
+              class="ai-chat-input-field w-full px-3 py-2 rounded-xl text-xs leading-relaxed"
+            ></textarea>
+            <input
+              id="dc-manual-goal"
+              type="text"
+              placeholder="你想达成的目标或想练的语块（选填，如：安抚情绪并给新时间 / stay on schedule）"
+              class="ai-chat-input-field w-full px-3 py-2 rounded-xl text-xs"
+            />
+            <div class="flex justify-end">
+              <button
+                type="button"
+                onclick="createManualDiscourseScenario()"
+                class="primary-cta-btn px-4 py-2 rounded-xl bg-violet-500 hover:bg-violet-600 text-white text-xs font-extrabold transition"
+              >
+                ✓ 载入并开始实战
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Quiz Stage -->
-      <div id="practice-stage" class="flex-1 flex flex-col">
+      <!-- Main Discourse Stage -->
+      <div id="practice-stage" class="flex-1 flex flex-col space-y-3">
         <!-- Populated by JS -->
+      </div>
       </div>
     </div>
 
@@ -1654,27 +1980,40 @@
       window.speechSynthesis.onvoiceschanged = resolveEnglishVoice;
     }
 
+    const IS_IOS_WEBKIT = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let speechPrimed = false;
+    let chromeKeepAliveTimer = null;
+
     function unlockAudioContextOnce() {
-      if (audioUnlocked) return;
-      audioUnlocked = true;
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) {
-          const ctx = new Ctx();
-          if (ctx.state === 'suspended') ctx.resume();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          gain.gain.value = 0;
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(0);
-          osc.stop(0.01);
-        }
-      } catch (e) {}
+      if (!audioUnlocked) {
+        audioUnlocked = true;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            const ctx = new Ctx();
+            if (ctx.state === 'suspended') ctx.resume();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            gain.gain.value = 0;
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(0);
+            osc.stop(0.01);
+          }
+        } catch (e) {}
+      }
+      if (!speechPrimed && 'speechSynthesis' in window) {
+        speechPrimed = true;
+        try {
+          const primer = new SpeechSynthesisUtterance('');
+          primer.volume = 0;
+          window.speechSynthesis.speak(primer);
+        } catch (e) {}
+      }
     }
 
-    document.addEventListener('pointerdown', unlockAudioContextOnce, { once: true, passive: true });
-    document.addEventListener('touchstart', unlockAudioContextOnce, { once: true, passive: true });
+    document.addEventListener('pointerdown', unlockAudioContextOnce, { passive: true });
+    document.addEventListener('touchstart', unlockAudioContextOnce, { passive: true });
 
     const ttsHostFailCount = new Map();
     const ttsHostBlockedUntil = new Map();
@@ -1698,8 +2037,9 @@
       const key = getTtsHostKey(url);
       const next = (ttsHostFailCount.get(key) || 0) + 1;
       ttsHostFailCount.set(key, next);
-      if (next >= 2) {
-        ttsHostBlockedUntil.set(key, Date.now() + 3 * 60 * 1000);
+      // Circuit-break dead/rate-limited external TTS hosts for 10 minutes on first/second failure
+      if (next >= 1) {
+        ttsHostBlockedUntil.set(key, Date.now() + 10 * 60 * 1000);
       }
     }
 
@@ -1712,6 +2052,7 @@
     }
 
     function resetAudioSessionOnResume() {
+      clearInterval(chromeKeepAliveTimer);
       if (activeStreamAudio) return;
       if (sharedStreamAudio) {
         try {
@@ -1739,10 +2080,11 @@
     });
     window.addEventListener('pageshow', resetAudioSessionOnResume);
 
-    function stopAllAudio() {
+    function stopAllAudio(skipSpeechCancel = false) {
       audioPlaySessionId++;
       clearTimeout(audioWatchdog);
       clearTimeout(ttsSafetyTimer);
+      clearInterval(chromeKeepAliveTimer);
       clearSpeakerBtnHighlight();
       if (activeStreamAudio) {
         try {
@@ -1755,9 +2097,11 @@
         } catch (e) {}
         activeStreamAudio = null;
       }
-      if ('speechSynthesis' in window) {
+      if (!skipSpeechCancel && 'speechSynthesis' in window) {
         try {
-          window.speechSynthesis.cancel();
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
         } catch (e) {}
       }
     }
@@ -1768,6 +2112,7 @@
         if (finished) return;
         finished = true;
         clearTimeout(ttsSafetyTimer);
+        clearInterval(chromeKeepAliveTimer);
         if (onDone) onDone();
       };
 
@@ -1776,12 +2121,14 @@
         return;
       }
       try {
-        const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
-        if (wasBusy) {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
           window.speechSynthesis.cancel();
         }
         window.speechSynthesis.resume();
+
         const u = new SpeechSynthesisUtterance(cleanText);
+        // Pin utterance on window so WebKit/Chromium GC never kills it mid-speech
+        window.__activeUtterance = u;
         const voice = resolveEnglishVoice();
         if (voice) u.voice = voice;
         u.lang = (voice && voice.lang) ? voice.lang : 'en-US';
@@ -1789,27 +2136,26 @@
         u.onend = finishOnce;
         u.onerror = finishOnce;
 
-        const doSpeak = () => {
-          if (finished) return;
-          try {
-            window.speechSynthesis.speak(u);
-          } catch (err) {
-            finishOnce();
-          }
-        };
-        if (wasBusy) {
-          setTimeout(doSpeak, 40);
-        } else {
-          doSpeak();
+        // Speak synchronously to preserve iOS Safari / PWA user-gesture activation
+        window.speechSynthesis.speak(u);
+
+        // Workaround for Chromium 15s speechSynthesis pause bug
+        if (!IS_IOS_WEBKIT) {
+          chromeKeepAliveTimer = setInterval(() => {
+            if (finished) {
+              clearInterval(chromeKeepAliveTimer);
+              return;
+            }
+            try {
+              if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.resume();
+              }
+            } catch (e) {}
+          }, 5000);
         }
 
-        const maxDurationMs = Math.min(18000, Math.max(3500, cleanText.length * 140));
+        const maxDurationMs = Math.min(20000, Math.max(4000, cleanText.length * 145));
         ttsSafetyTimer = setTimeout(finishOnce, maxDurationMs);
-        setTimeout(() => {
-          if (!finished && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
-            finishOnce();
-          }
-        }, 900);
       } catch (e) {
         finishOnce();
       }
@@ -1817,17 +2163,16 @@
 
     let cloudTtsUnavailable = false;
 
-    function buildWholeSentenceUrls(cleanText, isSentence = false, preferNativeFallback = false) {
+    function buildWholeSentenceUrls(cleanText, isSentence = false, preferNative = false) {
       const encoded = encodeURIComponent(cleanText);
       const urls = [];
-      const canUseCloudTts = isSentence && !cloudTtsUnavailable && (location.protocol === 'https:' || location.hostname === 'localhost');
-      if (canUseCloudTts) {
+      const canUseCloudTts = !cloudTtsUnavailable && (location.protocol === 'https:' || location.hostname === 'localhost');
+      if (canUseCloudTts && isSentence) {
         urls.push(`/api/tts?text=${encoded}&voice=en-US-AriaNeural`);
       }
-      if (!preferNativeFallback) {
+      if (!preferNative) {
         [
           `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`,
-          `https://api.streamelements.com/kappa/v2/speech?voice=Joanna&text=${encoded}`,
           `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en-US&q=${encoded}`
         ].forEach(u => {
           if (!isTtsHostBlocked(u)) urls.push(u);
@@ -1848,19 +2193,20 @@
       if (!clean) return;
 
       unlockAudioContextOnce();
-      stopAllAudio();
+      stopAllAudio(true);
 
       const sessionId = audioPlaySessionId;
       if (triggerBtn) setSpeakerBtnHighlight(triggerBtn);
 
       const isSentence = clean.split(/\s+/).length >= 4 || /[.?!]$/.test(clean);
+      const hasNativeTts = 'speechSynthesis' in window;
       const bestVoice = resolveEnglishVoice();
       const bestScore = scoreEnglishVoice(bestVoice);
-      const hasHighQualityNativeVoice = isSentence && bestScore >= 45;
+      const preferNativeDirect = hasNativeTts && (IS_IOS_WEBKIT || bestScore >= 40);
 
-      // 若未部署 /api/tts 且本地已有高评分神经语音，直接走本地高拟真语音
-      if (hasHighQualityNativeVoice && (cloudTtsUnavailable || (location.protocol !== 'https:' && location.hostname !== 'localhost'))) {
-        speakViaNativeTTS(clean, 0.96, () => {
+      // Fast, zero-failure synchronous native speech path when /api/tts is unavailable or on iOS/good native voice
+      if (preferNativeDirect && (cloudTtsUnavailable || !isSentence || (location.protocol !== 'https:' && location.hostname !== 'localhost'))) {
+        speakViaNativeTTS(clean, isSentence ? 0.96 : 0.94, () => {
           if (sessionId === audioPlaySessionId) clearSpeakerBtnHighlight();
         });
         return;
@@ -1871,7 +2217,7 @@
         sharedStreamAudio.preload = 'auto';
       }
 
-      const candidateUrls = buildWholeSentenceUrls(clean, isSentence, hasHighQualityNativeVoice);
+      const candidateUrls = buildWholeSentenceUrls(clean, isSentence, preferNativeDirect);
       let urlIndex = 0;
 
       const tryNextWholeSentenceStream = () => {
@@ -1924,7 +2270,7 @@
         audio.onerror = advanceOnFail;
 
         audio.src = currentUrl;
-        audioWatchdog = setTimeout(advanceOnFail, 1600);
+        audioWatchdog = setTimeout(advanceOnFail, 1400);
 
         const playPromise = audio.play();
         if (playPromise && typeof playPromise.catch === 'function') {
@@ -16196,7 +16542,36 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       practiceView.classList.remove('hidden');
       practiceView.classList.add('flex');
 
-      setPracticeCategory(practiceCategory || 'mixed');
+      showPracticeHub();
+    }
+
+    function showPracticeHub() {
+      if (typeof stopAllAudio === 'function') stopAllAudio();
+      const hub = document.getElementById('practice-hub-panel');
+      const chunkPanel = document.getElementById('practice-chunk-panel');
+      const discoursePanel = document.getElementById('practice-discourse-panel');
+      if (hub) { hub.classList.remove('hidden'); hub.classList.add('flex'); }
+      if (chunkPanel) { chunkPanel.classList.add('hidden'); chunkPanel.classList.remove('flex'); }
+      if (discoursePanel) { discoursePanel.classList.add('hidden'); discoursePanel.classList.remove('flex'); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function enterPracticeMode(mode) {
+      if (typeof stopAllAudio === 'function') stopAllAudio();
+      const hub = document.getElementById('practice-hub-panel');
+      const chunkPanel = document.getElementById('practice-chunk-panel');
+      const discoursePanel = document.getElementById('practice-discourse-panel');
+      if (hub) { hub.classList.add('hidden'); hub.classList.remove('flex'); }
+      if (mode === 'chunk') {
+        if (discoursePanel) { discoursePanel.classList.add('hidden'); discoursePanel.classList.remove('flex'); }
+        if (chunkPanel) { chunkPanel.classList.remove('hidden'); chunkPanel.classList.add('flex'); }
+        setPracticeCategory(practiceCategory || 'mixed');
+      } else {
+        if (chunkPanel) { chunkPanel.classList.add('hidden'); chunkPanel.classList.remove('flex'); }
+        if (discoursePanel) { discoursePanel.classList.remove('hidden'); discoursePanel.classList.add('flex'); }
+        initDiscourseArena();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function setPracticeCategory(cat) {
@@ -16315,7 +16690,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     }
 
     function renderPracticeQuestion() {
-      const stage = document.getElementById('practice-stage');
+      const stage = document.getElementById('practice-chunk-stage');
       const scorePill = document.getElementById('practice-score-pill');
       if (scorePill) {
         scorePill.textContent = `得分 ${practiceScore} / ${practiceQuestions.length}`;
@@ -18404,6 +18779,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       toggleRawMastered,
       speakRawChunk,
       openPracticeArena,
+      showPracticeHub,
+      enterPracticeMode,
       setPracticeCategory,
       startPracticeRound,
       submitCollocationChoice,
@@ -18707,6 +19084,62 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
     const AI_CHAT_PREVIEW_SCENARIOS = [
       {
+        match: /上班.*模糊|职业.*执念|拼装|lexical/i,
+        reply: '按 Michael Lewis 的 Lexical Approach，不要逐词翻译“概念/执念”，而是直接用 4 块积木拼出母语者脱口而出的整句：',
+        assembly: {
+          en: "Honestly, the whole idea of going to work is getting blurrier for me, and I've let go of my obsession with a career.",
+          cn: '老实说，我对“上班”这件事的概念越来越模糊了，也放下了对“职业生涯”的执念。',
+          parts: [
+            { text: 'Honestly,', cat: '03' },
+            { text: 'the whole idea of ...', cat: '04' },
+            { text: 'going to work', cat: '01' },
+            { text: 'is getting blurrier', cat: '02' },
+            { text: "for me, and I've", cat: '04' },
+            { text: 'let go of', cat: '01' },
+            { text: 'my obsession with ...', cat: '02' },
+            { text: 'a career.', cat: '01' }
+          ]
+        },
+        chunks: [
+          {
+            chunk: 'the whole idea of ...',
+            cat: '04',
+            zone: 'spoken',
+            meaning: '“……这件事的整体概念/想法”（比生硬的 concept of 更地道）',
+            examples: [
+              { en: 'The whole idea of working nine-to-five feels outdated to me now.', cn: '对我来说，朝九晚五这个概念现在听起来已经过时了。' }
+            ]
+          },
+          {
+            chunk: 'get blurrier',
+            cat: '02',
+            zone: 'spoken',
+            meaning: '变得越来越模糊（get + 比较级形容词是地道状态变化搭配）',
+            examples: [
+              { en: 'The boundary between work and life is getting blurrier every year.', cn: '工作和生活之间的界限一年比一年模糊。' }
+            ]
+          },
+          {
+            chunk: 'let go of ...',
+            cat: '01',
+            zone: 'spoken',
+            meaning: '放下；不再执着于……（多词动词词组，直接表达“没有执念了”）',
+            examples: [
+              { en: "It took me years to let go of what other people expected of me.", cn: '我花了好几年才放下别人对我的期待。' }
+            ]
+          },
+          {
+            chunk: 'obsession with ...',
+            cat: '02',
+            zone: 'spoken',
+            meaning: '对……的执念（固定介词搭配：obsession 固定配 with）',
+            examples: [
+              { en: "I've finally dropped my obsession with climbing the corporate ladder.", cn: '我终于放下了对职场晋升的执念。' }
+            ]
+          }
+        ]
+      },
+      {
         match: /崴脚|扭伤|脚踝|sprain|ankle/i,
         reply: '“崴脚”在英文里最常用下面 3 个表达，口语里说刚扭到一般用 twist 或 roll，去医院说韧带扭伤用 sprain：',
         chunks: [
@@ -18817,7 +19250,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const q = String(userText || '').trim();
       for (const sc of AI_CHAT_PREVIEW_SCENARIOS) {
         if (sc.match.test(q)) {
-          return { preview: true, reply: sc.reply, chunks: sc.chunks };
+          return { preview: true, reply: sc.reply, assembly: sc.assembly || null, chunks: sc.chunks };
         }
       }
       // Search local corpus for keyword matches as a helpful fallback
@@ -18871,13 +19304,41 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           `;
         }
 
+        const assemblyHtml = msg.assembly && msg.assembly.en ? (() => {
+          const asm = msg.assembly;
+          const speakAsmAttr = String(asm.en || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          const partsHtml = Array.isArray(asm.parts) && asm.parts.length
+            ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">
+                ${asm.parts.map(p => {
+                  const st = CHUNK_CAT_STYLES[p.cat] || CHUNK_CAT_STYLES['01'];
+                  return `<span title="${st.label}" class="px-2 py-0.5 rounded-lg text-[11px] font-bold text-obsidian-ink" style="background:${st.bg};border-bottom:2px solid ${st.border};">${escapeHtmlStr(p.text)}</span>`;
+                }).join('<span class="text-[10px] text-obsidian-sage font-bold">+</span>')}
+              </div>`
+            : '';
+          return `
+            <div class="ai-chat-card rounded-2xl p-3.5 space-y-2 border-l-4 border-violet-400">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10.5px] font-extrabold text-violet-500">🧩 Lexical Approach 整句拼装成品</span>
+                <button type="button" onclick="speakRawChunk('${speakAsmAttr}', this)" class="shrink-0 px-2 py-1 rounded-lg bg-emerald-400/15 text-[11px] font-bold text-obsidian-mint cursor-pointer">🔊 听整句</button>
+              </div>
+              <div class="example-selectable-text select-none text-xs font-bold text-obsidian-ink leading-relaxed">“${highlightChunkInSentence(asm.en, '', {})}”</div>
+              ${asm.cn ? `<div class="text-[11px] text-obsidian-sage leading-relaxed">${escapeHtmlStr(asm.cn)}</div>` : ''}
+              ${partsHtml}
+            </div>
+          `;
+        })() : '';
+
         const cardsHtml = (msg.chunks || []).map(ch => {
           const cardIdx = aiChatRenderedChunks.length;
           aiChatRenderedChunks.push(ch);
           const alreadyInRaw = rawChunks.some(r => r.chunk.toLowerCase() === String(ch.chunk || '').toLowerCase());
+          const catStyle = ch.cat && CHUNK_CAT_STYLES[ch.cat] ? CHUNK_CAT_STYLES[ch.cat] : null;
+          const catBadge = catStyle
+            ? `<span class="shrink-0 whitespace-nowrap text-[10px] font-extrabold px-1.5 py-0.5 rounded text-obsidian-ink" style="background:${catStyle.bg};border-bottom:1.5px solid ${catStyle.border};">${catStyle.label}</span>`
+            : '';
           const zoneBadge = ch.zone === 'written'
-            ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-400/15 border border-sky-400/30 text-sky-300">✍️ 书面</span>`
-            : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-400/15 border border-emerald-400/30 text-obsidian-mint">🎙️ 口语</span>`;
+            ? `<span class="shrink-0 whitespace-nowrap text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-400/15 border border-sky-400/30 text-sky-400">✍️ 书面</span>`
+            : `<span class="shrink-0 whitespace-nowrap text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-400/15 border border-emerald-400/30 text-obsidian-mint">🎙️ 口语</span>`;
           const speakChunkAttr = String(ch.chunk || '').replace(/'/g, "\'").replace(/"/g, '&quot;');
           const exHtml = (ch.examples || []).map(ex => {
             const speakExAttr = String(ex.en || '').replace(/'/g, "\'").replace(/"/g, '&quot;');
@@ -18896,7 +19357,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             <div class="ai-chat-card rounded-2xl p-3 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  ${zoneBadge}
+                  ${catBadge || zoneBadge}
                   <span class="text-xs font-extrabold text-obsidian-ink truncate">${escapeHtmlStr(ch.chunk)}</span>
                   <button type="button" onclick="speakRawChunk('${speakChunkAttr}', this)" class="text-[11px] text-obsidian-sage hover:text-obsidian-ink px-1.5 py-0.5 rounded bg-white/[0.06] cursor-pointer" title="朗读语块">🔊</button>
                 </div>
@@ -18922,6 +19383,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           <div class="flex justify-start">
             <div class="max-w-[94%] bento-glass rounded-2xl rounded-tl-sm p-3.5 space-y-2.5">
               <p class="text-xs text-obsidian-ink leading-relaxed whitespace-pre-wrap">${escapeHtmlStr(msg.content || '')}</p>
+              ${assemblyHtml}
               ${cardsHtml ? `<div class="space-y-2">${cardsHtml}</div>` : ''}
             </div>
           </div>
@@ -19049,9 +19511,13 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               }
             } catch (e) {}
           }
+          const parsedAssembly = (rawCandidate && rawCandidate.assembly && typeof rawCandidate.assembly === 'object')
+            ? rawCandidate.assembly
+            : (d.assembly && typeof d.assembly === 'object' ? d.assembly : null);
           aiChatMessages[aiChatMessages.length - 1] = {
             role: 'assistant',
             content: parsedReply || '为你整理了以下地道表达：',
+            assembly: parsedAssembly,
             chunks: parsedChunks
           };
         } else {
@@ -19059,6 +19525,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           aiChatMessages[aiChatMessages.length - 1] = {
             role: 'assistant',
             content: fallback.reply,
+            assembly: fallback.assembly || null,
             chunks: fallback.chunks
           };
         }
@@ -19080,7 +19547,2401 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       sendAiChatMessage,
       addAiChatChunkToRawBook
     });
+    // =========================================================================
+    // ⚡ 一键 SEEFLOW — FIRST-PRINCIPLES 15m/30m MAX-THROUGHPUT SPEEDRUN ENGINE
+    // =========================================================================
+    const KEY_SEEFLOW_DAILY = 'lexislab_seeflow_daily_v1';
+    const KEY_SEEFLOW_RECENT = 'lexislab_seeflow_recent_v1';
+    const SEEFLOW_CYCLE_SIZE = 50; // 50 chunks per 15m cycle => 100 chunks in 30m
+
+    let sfSessionServed = new Set();
+    let sfState = {
+      active: false,
+      queue: [],
+      cursor: 0,
+      revealed: false,
+      autoAudio: true,
+      streak: 0,
+      maxStreak: 0,
+      completedCount: 0,
+      newCount: 0,
+      reviewCount: 0,
+      studiedItems: [],
+      secondsLeft: 15 * 60,
+      timerId: null,
+      phase: 'cards',
+      bossQuestions: [],
+      bossIdx: 0,
+      bossScore: 0,
+      bossPicked: []
+    };
+
+    function sanitizeSeeFlowChineseCue(meaningText, chunkText) {
+      let s = String(meaningText || '').trim();
+      // Remove any parenthetical hints containing English words, e.g. （航班延误 flight delayed）
+      s = s.replace(/[（(][^）)]*[A-Za-z]{2,}[^）)]*[）)]/g, '');
+      // Remove any leaked English words/phrases or quotes
+      s = s.replace(/[“"‘']?[A-Za-z][A-Za-z0-9'’\s-]{1,}[”"’']?/g, (m) => {
+        return m.trim().length >= 2 ? '' : m;
+      });
+      s = s.replace(/\s*[·•｜|/]\s*$/g, '').replace(/^\s*[·•｜|/]\s*/g, '').replace(/\s{2,}/g, ' ').trim();
+      return s || '想一想这句地道英文怎么说';
+    }
+
+    function getRecentServedMap() {
+      try {
+        const raw = localStorage.getItem(KEY_SEEFLOW_RECENT);
+        const parsed = raw ? JSON.parse(raw) : {};
+        const now = Date.now();
+        const cleaned = {};
+        Object.keys(parsed || {}).forEach(k => {
+          // Exclude chunks already mastered/seen in the last 12 hours unless overdue in FSRS
+          if (now - Number(parsed[k] || 0) < 12 * 3600 * 1000) {
+            cleaned[k] = parsed[k];
+          }
+        });
+        return cleaned;
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function markChunkServedInSeeFlow(chunkText) {
+      const k = String(chunkText || '').trim().toLowerCase();
+      if (!k) return;
+      sfSessionServed.add(k);
+      try {
+        const map = getRecentServedMap();
+        map[k] = Date.now();
+        localStorage.setItem(KEY_SEEFLOW_RECENT, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function getTodayDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getTodaySeeFlowCycles() {
+      try {
+        const raw = localStorage.getItem(KEY_SEEFLOW_DAILY);
+        if (!raw) return 0;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.date === getTodayDateStr() ? Number(parsed.cycles || 0) : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function incrementTodaySeeFlowCycles() {
+      const next = getTodaySeeFlowCycles() + 1;
+      try {
+        localStorage.setItem(KEY_SEEFLOW_DAILY, JSON.stringify({ date: getTodayDateStr(), cycles: next }));
+      } catch (e) {}
+      refreshHomeSeeFlowSubtitle();
+      return next;
+    }
+
+    function refreshHomeSeeFlowSubtitle() {
+      const subEl = document.getElementById('home-seeflow-subtitle');
+      if (!subEl) return;
+      const done = getTodaySeeFlowCycles();
+      subEl.textContent = done > 0
+        ? `今日已完成 ${done} 轮 (${done * 15} 分钟) · 点此继续无重刷冲刺`
+        : '15m 50 块极速吞吐 · 零剧透盲测 · 跨轮不重复';
+    }
+
+    function buildSeeFlowQueue(targetCount = SEEFLOW_CYCLE_SIZE) {
+      const allIndex = typeof buildGlobalChunkSearchIndex === 'function' ? buildGlobalChunkSearchIndex() : [];
+      const spokenPool = allIndex.filter(item => item.zone === 'spoken' || item.zone === 'starter');
+      const now = Date.now();
+      const recentMap = getRecentServedMap();
+
+      const overduePool = [];
+      const rawPool = [];
+      const freshPool = [];
+      const fallbackPool = [];
+
+      // 1. Raw chunks (only unmastered & not recently served in this 12h window)
+      (Array.isArray(rawChunks) ? rawChunks : []).forEach(r => {
+        if (!r || !r.chunk || r.mastered) return;
+        const norm = normalizeRawItem(r);
+        const key = getChunkFsrsKey('raw_book', norm.chunk);
+        const rec = fsrsRecords[key];
+        const lower = norm.chunk.toLowerCase();
+        const isOverdue = rec && rec.dueAt <= now;
+        if (sfSessionServed.has(lower) && !isOverdue) return;
+        if (recentMap[lower] && !isOverdue) return;
+
+        const firstEx = (norm.examples && norm.examples[0]) || { en: '', cn: '' };
+        rawPool.push({
+          chunk: norm.chunk,
+          meaning: norm.meaning || '生语块本自收表达',
+          note: '来自你的生语块本',
+          phonetic: '',
+          en: firstEx.en || '',
+          cn: firstEx.cn || '',
+          subNum: inferChunkCategory(norm.chunk, norm.zone, ''),
+          subTitle: '生语块本',
+          topicId: 'raw_book',
+          topicName: '生语块本',
+          fsrsKey: key,
+          isNew: !rec,
+          sourceType: 'raw'
+        });
+      });
+
+      // 2. Spoken + Starter corpus: strictly separate truly OVERDUE vs UNSEEN FRESH vs RECENTLY REVIEWED
+      spokenPool.forEach(item => {
+        const key = getChunkFsrsKey(item.topicId, item.chunk);
+        const rec = fsrsRecords[key];
+        const lower = String(item.chunk || '').toLowerCase();
+        const topics = SUBCATEGORY_TOPICS[item.subId] || [];
+        const topic = topics.find(t => t.id === item.topicId);
+        const fullChunkObj = topic && topic.chunks ? topic.chunks[item.chunkIdx] : null;
+        const entry = {
+          chunk: item.chunk,
+          meaning: item.meaning,
+          note: fullChunkObj ? (fullChunkObj.note || '') : '',
+          phonetic: fullChunkObj ? (fullChunkObj.phonetic || '') : '',
+          en: item.en || '',
+          cn: item.cn || '',
+          subNum: String(item.subNum || '01').padStart(2, '0'),
+          subTitle: item.subTitle || '口语区',
+          topicId: item.topicId,
+          topicName: item.topicName || '口语精选',
+          fsrsKey: key,
+          isNew: !rec,
+          dueAt: rec ? (rec.dueAt || 0) : 0,
+          stability: rec ? (rec.S || 0) : 0,
+          sourceType: 'corpus'
+        };
+
+        const alreadyServedThisWindow = sfSessionServed.has(lower) || Boolean(recentMap[lower]);
+        if (rec && rec.dueAt <= now && !sfSessionServed.has(lower)) {
+          overduePool.push(entry);
+        } else if (!rec && !alreadyServedThisWindow) {
+          freshPool.push(entry);
+        } else if (!sfSessionServed.has(lower)) {
+          fallbackPool.push(entry);
+        }
+      });
+
+      overduePool.sort((a, b) => (a.stability - b.stability) || (a.dueAt - b.dueAt));
+
+      const shuffle = (arr) => {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const picked = [];
+      const seenChunks = new Set();
+      const addItem = (item) => {
+        if (!item || !item.chunk) return false;
+        const k = item.chunk.toLowerCase();
+        if (seenChunks.has(k)) return false;
+        seenChunks.add(k);
+        picked.push(item);
+        return true;
+      };
+
+      // High-throughput allocation for 50 chunks:
+      // 1) Up to 20 genuinely overdue items (0% if none due yet!)
+      // 2) Up to 6 unmastered raw chunks
+      // 3) Fill remaining slots with brand-new unseen spoken chunks (shuffled)
+      overduePool.slice(0, 20).forEach(addItem);
+      shuffle(rawPool).slice(0, 6).forEach(addItem);
+      shuffle(freshPool).forEach(it => {
+        if (picked.length < targetCount) addItem(it);
+      });
+
+      // Only if the entire unseen spoken pool is exhausted, top up from fallbackPool
+      if (picked.length < targetCount) {
+        shuffle(fallbackPool).forEach(it => {
+          if (picked.length < targetCount) addItem(it);
+        });
+      }
+
+      // If user has brushed through everything, clear 12h recent cache and refill
+      if (picked.length < targetCount) {
+        sfSessionServed.clear();
+        try { localStorage.removeItem(KEY_SEEFLOW_RECENT); } catch (e) {}
+        shuffle(spokenPool).forEach(item => {
+          if (picked.length < targetCount) {
+            const key = getChunkFsrsKey(item.topicId, item.chunk);
+            addItem({
+              chunk: item.chunk,
+              meaning: item.meaning,
+              note: '',
+              phonetic: '',
+              en: item.en || '',
+              cn: item.cn || '',
+              subNum: String(item.subNum || '01').padStart(2, '0'),
+              subTitle: item.subTitle || '口语区',
+              topicId: item.topicId,
+              topicName: item.topicName || '口语精选',
+              fsrsKey: key,
+              isNew: !fsrsRecords[key],
+              sourceType: 'corpus'
+            });
+          }
+        });
+      }
+
+      return shuffle(picked).slice(0, targetCount);
+    }
+
+    const HIGH_FREQ_EXTERNAL_SPOKEN_CHUNKS = [
+      { chunk: 'let me double-check', subNum: '03', meaning: '让我再确认一下', en: "Hold on, let me double-check the time before we leave.", cn: '等一下，出门前我再确认一遍时间。' },
+      { chunk: 'sounds like a plan', subNum: '03', meaning: '听起来不错；就这么定了', en: "Dinner at seven and a movie after? Sounds like a plan.", cn: '七点吃晚饭然后看电影？听起来不错，就这么定了。' },
+      { chunk: "it's up to you", subNum: '03', meaning: '由你决定；看你方便', en: "We can eat in or go out—it's completely up to you.", cn: '在家吃还是出去吃都行——完全由你决定。' },
+      { chunk: 'no rush at all', subNum: '03', meaning: '一点也不着急；慢慢来', en: "Take your time finishing the draft, there's no rush at all.", cn: '慢慢写完初稿就行，一点也不急。' },
+      { chunk: "I'll get back to you", subNum: '04', meaning: '我回头再回复你', en: "Let me check with my team and I'll get back to you this afternoon.", cn: '我跟团队核对一下，今天下午再回复你。' },
+      { chunk: 'might as well', subNum: '01', meaning: '倒不如；顺便也行', en: "Since we're already near the mall, we might as well grab coffee.", cn: '既然都到商场附近了，我们倒不如顺便买杯咖啡。' },
+      { chunk: 'bear with me', subNum: '03', meaning: '请稍等片刻；多包涵一下', en: "Bear with me for a second while I pull up the file.", cn: '稍等我一秒钟，我把文件调出来。' },
+      { chunk: 'just in case', subNum: '01', meaning: '以防万一', en: "Bring a light jacket just in case it gets chilly tonight.", cn: '带件薄外套吧，以防今晚变凉。' },
+      { chunk: 'long story short', subNum: '03', meaning: '长话短说', en: "Long story short, we missed the last train and had to take a cab.", cn: '长话短说，我们错过了末班车，只能打车回来。' },
+      { chunk: 'running a bit late', subNum: '02', meaning: '稍微晚一点；有点迟到', en: "Hey, traffic is awful—I'm running a bit late, be there in ten.", cn: '嗨，路上堵得厉害——我要稍微晚点到，十分钟后到。' },
+      { chunk: 'count me in', subNum: '03', meaning: '算我一个', en: "If you guys are ordering pizza tonight, definitely count me in.", cn: '你们今晚要是点披萨，一定算我一个。' },
+      { chunk: 'play it by ear', subNum: '02', meaning: '随机应变；到时候再看', en: "We don't have a strict itinerary—we'll just play it by ear.", cn: '我们没有死板的行程——到时候看情况随机应变。' },
+      { chunk: 'that makes total sense', subNum: '03', meaning: '那完全说得通；太有道理了', en: "Oh, now that you explain it, that makes total sense.", cn: '哦，你这么一解释就完全说得通了。' },
+      { chunk: 'speaking of which', subNum: '04', meaning: '说到这个；顺便提一句', en: "Speaking of which, did you ever hear back from the landlord?", cn: '说到这个，房东后来回复你了吗？' },
+      { chunk: 'hang in there', subNum: '03', meaning: '挺住；再坚持一下', en: "I know this week is brutal, just hang in there until Friday.", cn: '我知道这周忙得要命，再挺一挺就到周五了。' },
+      { chunk: 'fair enough', subNum: '03', meaning: '有道理；行吧，我理解', en: "You'd rather stay home and rest tonight? Fair enough.", cn: '你今晚更想在家休息？行，完全理解。' },
+      { chunk: 'get the hang of ...', subNum: '02', meaning: '掌握……的窍门；上手……', en: "Driving feels tricky at first, but you'll get the hang of it quickly.", cn: '刚开始开车觉得挺难，但你很快就会上手的。' },
+      { chunk: 'end up doing ...', subNum: '04', meaning: '结果最终还是做了……', en: "We planned to stay for an hour, but ended up talking until midnight.", cn: '我们本打算只待一小时，结果聊到了半夜。' },
+      { chunk: 'take ... for granted', subNum: '02', meaning: '把……视为理所当然', en: "Don't take good health for granted until you actually get sick.", cn: '别把健康当成理所当然，真生病了才知道珍贵。' },
+      { chunk: 'keep an eye on ...', subNum: '02', meaning: '照看一下；留意……', en: "Could you keep an eye on my bag while I grab a napkin?", cn: '我去拿张纸巾，能帮我看一下包吗？' }
+    ];
+
+    async function prefetchAiHighFreqChunksForSeeFlow() {
+      const recentMap = getRecentServedMap();
+      const existingLower = new Set(sfState.queue.map(x => x.chunk.toLowerCase()));
+      const scenarios = ['朋友聚会闲聊', '日常通勤与出行', '职场快速沟通', '点餐购物与生活琐事', '表达情绪与立场'];
+      const chosenScene = scenarios[Math.floor(Math.random() * scenarios.length)];
+
+      let aiChunks = [];
+      try {
+        const resp = await apiCloudRequest('/api/chat', {
+          messages: [{
+            role: 'user',
+            content: `请围绕「${chosenScene}」生成 8 个真实英语世界中最高频、母语者每周都会用到的地道口语语块（严禁生僻俚语或书面晦涩词）。请返回 JSON：{ "reply": "ok", "chunks": [ { "chunk": "...", "cat": "01/02/03/04", "meaning": "纯中文释义(不含任何英文)", "examples": [{ "en": "...", "cn": "..." }] } ] }`
+          }]
+        });
+        if (resp && resp.ok && resp.data) {
+          const d = resp.data;
+          const cand = (d.reply && typeof d.reply === 'object') ? d.reply : (d.response && typeof d.response === 'object') ? d.response : d;
+          let list = Array.isArray(cand.chunks) ? cand.chunks : (Array.isArray(d.chunks) ? d.chunks : []);
+          if (!list.length && typeof (d.reply || d.response) === 'string') {
+            const rawStr = String(d.reply || d.response);
+            const m = rawStr.match(/(\{[\s\S]*"chunks"[\s\S]*\})/);
+            if (m) {
+              try { list = JSON.parse(m[1]).chunks || []; } catch (e) {}
+            }
+          }
+          aiChunks = list;
+        }
+      } catch (e) {}
+
+      // Fallback to external high-frequency spoken pool if cloud AI unavailable
+      const incoming = (aiChunks.length ? aiChunks : HIGH_FREQ_EXTERNAL_SPOKEN_CHUNKS)
+        .filter(it => it && it.chunk && !existingLower.has(it.chunk.toLowerCase()) && !sfSessionServed.has(it.chunk.toLowerCase()) && !recentMap[it.chunk.toLowerCase()])
+        .slice(0, 8)
+        .map(it => {
+          const ex = (it.examples && it.examples[0]) || { en: it.en || '', cn: it.cn || '' };
+          return {
+            chunk: it.chunk,
+            meaning: it.meaning || '高频口语表达',
+            note: aiChunks.length ? '来自云端 AI 实时高频扩库' : '全网真实高频口语扩展库',
+            phonetic: '',
+            en: ex.en || '',
+            cn: ex.cn || '',
+            subNum: CHUNK_CAT_STYLES[it.cat] ? it.cat : (it.subNum || inferChunkCategory(it.chunk, 'spoken', '')),
+            subTitle: '口语扩展',
+            topicId: 'ai_highfreq',
+            topicName: aiChunks.length ? '🤖 AI 高频扩库' : '🌐 高频口语扩展',
+            fsrsKey: getChunkFsrsKey('ai_highfreq', it.chunk),
+            isNew: true,
+            isAiExpanded: true,
+            sourceType: 'ai_external'
+          };
+        });
+
+      if (!sfState.active || !incoming.length) return;
+      // Inject fresh external high-frequency chunks right into the upcoming queue (starting after cursor + 3)
+      const insertStart = Math.min(sfState.queue.length, sfState.cursor + 3);
+      sfState.queue.splice(insertStart, 0, ...incoming);
+      if (sfState.queue.length > SEEFLOW_CYCLE_SIZE + 8) {
+        sfState.queue = sfState.queue.slice(0, SEEFLOW_CYCLE_SIZE + 8);
+      }
+    }
+
+    function saveSeeFlowItemToRawBook(btnEl) {
+      const item = sfState.queue[sfState.cursor];
+      if (!item || !item.chunk) return;
+      const clean = String(item.chunk).trim();
+      const exists = rawChunks.some(r => r.chunk.toLowerCase() === clean.toLowerCase());
+      if (!exists) {
+        rawChunks.unshift({
+          id: 'raw_' + Date.now(),
+          chunk: clean,
+          zone: 'spoken',
+          meaning: item.meaning || '来自 SeeFlow 高频扩展',
+          examples: item.en ? [{ en: item.en, cn: item.cn || '' }] : [],
+          mastered: false
+        });
+        persistRawChunks();
+        refreshRawBookIfVisible();
+      }
+      if (btnEl) {
+        btnEl.textContent = '✓ 已存语块本';
+        btnEl.className = 'px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-[11px] font-bold text-obsidian-mint';
+      }
+      showToast(`📒 已将「${clean}」存入生语块本`);
+    }
+
+    function formatSeeFlowTimer(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function startSeeFlowCycle() {
+      const queue = buildSeeFlowQueue(SEEFLOW_CYCLE_SIZE);
+      if (!queue.length) {
+        showToast('暂无可用语块');
+        return;
+      }
+
+      clearInterval(sfState.timerId);
+      sfState = {
+        active: true,
+        queue,
+        cursor: 0,
+        revealed: false,
+        autoAudio: sfState.autoAudio !== false,
+        streak: 0,
+        maxStreak: 0,
+        completedCount: 0,
+        newCount: 0,
+        reviewCount: 0,
+        studiedItems: [],
+        secondsLeft: 15 * 60,
+        timerId: null,
+        phase: 'cards',
+        bossQuestions: [],
+        bossIdx: 0,
+        bossScore: 0,
+        bossPicked: []
+      };
+
+      document.getElementById('view-zone-select').classList.add('hidden');
+      const sfView = document.getElementById('view-seeflow-speedrun');
+      sfView.classList.remove('hidden');
+      sfView.classList.add('flex');
+
+      sfState.timerId = setInterval(() => {
+        if (!sfState.active) return;
+        sfState.secondsLeft = Math.max(0, sfState.secondsLeft - 1);
+        const tEl = document.getElementById('sf-timer-text');
+        if (tEl) tEl.textContent = formatSeeFlowTimer(sfState.secondsLeft);
+      }, 1000);
+
+      renderSeeFlowStage();
+      prefetchAiHighFreqChunksForSeeFlow();
+    }
+
+    function exitSeeFlowCycle() {
+      clearInterval(sfState.timerId);
+      sfState.active = false;
+      stopAllAudio();
+      const sfView = document.getElementById('view-seeflow-speedrun');
+      sfView.classList.add('hidden');
+      sfView.classList.remove('flex');
+      backToZoneSelect();
+    }
+
+    function toggleSeeFlowAutoAudio() {
+      sfState.autoAudio = !sfState.autoAudio;
+      const btn = document.getElementById('sf-audio-toggle-btn');
+      if (btn) btn.textContent = sfState.autoAudio ? '🔊' : '🔇';
+      showToast(sfState.autoAudio ? '🔊 已开启翻牌自动播音' : '🔇 已静音自动播音');
+    }
+
+    function revealSeeFlowCard() {
+      if (sfState.phase !== 'cards' || sfState.revealed) return;
+      sfState.revealed = true;
+      renderSeeFlowStage(true);
+      const item = sfState.queue[sfState.cursor];
+      if (item && sfState.autoAudio) {
+        setTimeout(() => {
+          if (sfState.active && sfState.phase === 'cards' && sfState.revealed) {
+            speakRawChunk(item.chunk);
+          }
+        }, 40);
+      }
+    }
+
+    function gradeSeeFlowCard(grade) {
+      if (sfState.phase !== 'cards') return;
+      const item = sfState.queue[sfState.cursor];
+      if (!item) return;
+
+      updateFsrsCardState(item.fsrsKey, grade);
+      markChunkServedInSeeFlow(item.chunk);
+
+      if (!sfState.studiedItems.some(x => x.chunk === item.chunk)) {
+        sfState.studiedItems.push(item);
+        if (item.isNew) sfState.newCount++;
+        else sfState.reviewCount++;
+      }
+
+      if (grade === 1) {
+        sfState.streak = 0;
+        const insertAt = Math.min(sfState.queue.length, sfState.cursor + 5);
+        sfState.queue.splice(insertAt, 0, { ...item, requeued: true });
+      } else if (grade === 2) {
+        sfState.streak = 0;
+        const insertAt = Math.min(sfState.queue.length, sfState.cursor + 13);
+        sfState.queue.splice(insertAt, 0, { ...item, requeued: true });
+      } else {
+        sfState.streak += 1;
+        sfState.maxStreak = Math.max(sfState.maxStreak, sfState.streak);
+        sfState.completedCount += 1;
+      }
+
+      sfState.cursor += 1;
+      sfState.revealed = false;
+
+      if (sfState.cursor >= sfState.queue.length) {
+        startSeeFlowBossStage();
+      } else {
+        renderSeeFlowStage();
+      }
+    }
+
+    function buildBossQuestionsFromStudied() {
+      const pool = (sfState.studiedItems.length >= 3 ? sfState.studiedItems : sfState.queue)
+        .filter(it => it.en && it.en.split(/\s+/).length >= 5);
+      const picked = pool.slice(0, 3);
+      return picked.map(it => {
+        const cleanEn = String(it.en).replace(/[“”"]/g, '').trim();
+        const words = cleanEn.split(/\s+/).filter(Boolean);
+        const pieceCount = Math.min(5, Math.max(3, Math.ceil(words.length / 2)));
+        const step = Math.ceil(words.length / pieceCount);
+        const pieces = [];
+        for (let i = 0; i < words.length; i += step) {
+          pieces.push(words.slice(i, i + step).join(' '));
+        }
+        const shuffled = pieces.map((p, idx) => ({ id: idx, text: p }));
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return {
+          chunk: it.chunk,
+          cn: it.cn || sanitizeSeeFlowChineseCue(it.meaning, it.chunk),
+          fullEn: cleanEn,
+          pieces,
+          shuffled
+        };
+      });
+    }
+
+    function startSeeFlowBossStage() {
+      sfState.phase = 'boss';
+      sfState.bossQuestions = buildBossQuestionsFromStudied();
+      sfState.bossIdx = 0;
+      sfState.bossScore = 0;
+      sfState.bossPicked = [];
+      if (!sfState.bossQuestions.length) {
+        finishSeeFlowCycle();
+        return;
+      }
+      renderSeeFlowStage();
+    }
+
+    function toggleBossPiece(pieceId) {
+      const q = sfState.bossQuestions[sfState.bossIdx];
+      if (!q) return;
+      const pos = sfState.bossPicked.indexOf(pieceId);
+      if (pos >= 0) {
+        sfState.bossPicked.splice(pos, 1);
+      } else {
+        sfState.bossPicked.push(pieceId);
+      }
+      renderSeeFlowStage(true);
+    }
+
+    function submitBossAssembly() {
+      const q = sfState.bossQuestions[sfState.bossIdx];
+      if (!q) return;
+      const assembled = sfState.bossPicked.map(id => q.shuffled.find(p => p.id === id)?.text || '').join(' ').trim();
+      const isCorrect = assembled.toLowerCase() === q.fullEn.toLowerCase();
+      if (isCorrect) {
+        sfState.bossScore += 1;
+        sfState.streak += 1;
+        sfState.maxStreak = Math.max(sfState.maxStreak, sfState.streak);
+        showToast('⚡ 拼句完美！');
+        if (sfState.autoAudio) speakRawChunk(q.fullEn);
+      } else {
+        showToast(`参考原句：${q.fullEn}`);
+      }
+      sfState.bossIdx += 1;
+      sfState.bossPicked = [];
+      if (sfState.bossIdx >= sfState.bossQuestions.length) {
+        finishSeeFlowCycle();
+      } else {
+        renderSeeFlowStage();
+      }
+    }
+
+    function finishSeeFlowCycle() {
+      clearInterval(sfState.timerId);
+      sfState.phase = 'summary';
+      incrementTodaySeeFlowCycles();
+      renderSeeFlowStage();
+    }
+
+    function renderSeeFlowStage(skipAutoAudio = false) {
+      const stage = document.getElementById('seeflow-stage');
+      const phaseBadge = document.getElementById('sf-phase-badge');
+      const streakBadge = document.getElementById('sf-streak-badge');
+      const progLabel = document.getElementById('sf-progress-label');
+      const progBar = document.getElementById('sf-progress-bar');
+      const skipBossBtn = document.getElementById('sf-skip-boss-btn');
+      if (!stage) return;
+
+      if (streakBadge) streakBadge.textContent = `🔥 x${sfState.streak}`;
+
+      if (sfState.phase === 'cards') {
+        const item = sfState.queue[sfState.cursor];
+        if (!item) return;
+        const isWarmup = sfState.cursor < 5;
+        if (phaseBadge) {
+          phaseBadge.textContent = item.requeued ? '🔁 错词重测' : (isWarmup ? '🔥 极速热身' : '⚡ 高密度连刷');
+        }
+        if (skipBossBtn) skipBossBtn.classList.remove('hidden');
+        const total = sfState.queue.length;
+        const pct = Math.min(100, Math.round(((sfState.cursor + 1) / total) * 100));
+        if (progLabel) progLabel.textContent = `本轮 ${sfState.cursor + 1} / ${total} 块（已吞吐 ${sfState.studiedItems.length}）`;
+        if (progBar) progBar.style.width = `${pct}%`;
+
+        const catStyle = CHUNK_CAT_STYLES[item.subNum] || CHUNK_CAT_STYLES['01'];
+        const speakChunkAttr = String(item.chunk || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const speakEnAttr = String(item.en || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const hidePhonetic = item.subNum === '03' || item.subNum === '04' || !item.phonetic;
+        const pureChineseCue = sanitizeSeeFlowChineseCue(item.meaning, item.chunk);
+
+        if (!sfState.revealed) {
+          stage.innerHTML = `
+            <div onclick="revealSeeFlowCard()" class="bento-glass rounded-[28px] p-6 min-h-[320px] flex flex-col justify-between cursor-pointer page-enter">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg text-obsidian-ink" style="background:${catStyle.bg};border-bottom:2px solid ${catStyle.border};">
+                  ${catStyle.label}
+                </span>
+                <span class="text-[11px] font-semibold text-obsidian-sage truncate">${escapeHtmlStr(item.topicName)}</span>
+              </div>
+
+              <div class="py-8 text-center space-y-3">
+                <div class="text-xs font-semibold text-obsidian-sage">盲测回想（0 英文提示）</div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-obsidian-ink leading-snug">
+                  ${escapeHtmlStr(pureChineseCue)}
+                </h2>
+              </div>
+
+              <div class="text-center text-xs font-bold text-obsidian-mint py-2.5 rounded-2xl bg-emerald-400/10 border border-emerald-400/20">
+                👆 点击卡片揭晓英文语块并听音
+              </div>
+            </div>
+          `;
+        } else {
+          stage.innerHTML = `
+            <div class="bento-glass rounded-[28px] p-5 space-y-4 page-enter">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg text-obsidian-ink" style="background:${catStyle.bg};border-bottom:2px solid ${catStyle.border};">
+                  ${catStyle.label}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="saveSeeFlowItemToRawBook(this)"
+                    class="px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-[11px] font-bold text-amber-500 transition"
+                  >
+                    ${rawChunks.some(r => r.chunk.toLowerCase() === item.chunk.toLowerCase()) ? '✓ 已在语块本' : '＋ 存语块本'}
+                  </button>
+                  <button
+                    type="button"
+                    onclick="speakRawChunk('${speakChunkAttr}', this)"
+                    class="px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-xs font-bold text-obsidian-mint transition"
+                  >
+                    🔊 听语块
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <h2 class="text-xl font-extrabold text-obsidian-ink tracking-tight">${escapeHtmlStr(item.chunk)}</h2>
+                ${hidePhonetic ? '' : `<div class="text-xs font-mono text-obsidian-sage">${escapeHtmlStr(item.phonetic)}</div>`}
+                <p class="text-xs font-semibold text-obsidian-ink/85 pt-1">${escapeHtmlStr(item.meaning)}</p>
+                ${item.note ? `<p class="text-[11px] text-obsidian-sage leading-relaxed">💡 ${escapeHtmlStr(item.note)}</p>` : ''}
+              </div>
+
+              ${item.en ? `
+                <div class="p-3 rounded-2xl bg-black/30 border border-white/[0.08] flex items-center justify-between gap-2.5">
+                  <div class="space-y-1 flex-1 min-w-0">
+                    <div class="example-selectable-text select-none text-xs text-obsidian-ink/90 italic leading-relaxed">
+                      “${highlightChunkInSentence(item.en, item.chunk, { cat: item.subNum, type: item.subTitle })}”
+                    </div>
+                    ${item.cn ? `<div class="text-[11px] text-obsidian-sage leading-relaxed">${escapeHtmlStr(item.cn)}</div>` : ''}
+                  </div>
+                  <button
+                    type="button"
+                    onclick="speakRawChunk('${speakEnAttr}', this)"
+                    class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white/[0.08] text-xs font-semibold text-obsidian-ink transition cursor-pointer"
+                  >
+                    🔊
+                  </button>
+                </div>
+              ` : ''}
+
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                <button
+                  type="button"
+                  onclick="gradeSeeFlowCard(1)"
+                  class="py-3 px-2 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-xs font-extrabold text-rose-500 transition"
+                >
+                  😅 卡壳
+                  <div class="text-[10px] font-normal opacity-80 mt-0.5">4张后重出</div>
+                </button>
+                <button
+                  type="button"
+                  onclick="gradeSeeFlowCard(2)"
+                  class="py-3 px-2 rounded-2xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-xs font-extrabold text-amber-500 transition"
+                >
+                  🤔 勉强
+                  <div class="text-[10px] font-normal opacity-80 mt-0.5">12张后重测</div>
+                </button>
+                <button
+                  type="button"
+                  onclick="gradeSeeFlowCard(4)"
+                  class="py-3 px-2 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-xs font-extrabold text-obsidian-mint transition"
+                >
+                  ⚡ 秒出
+                  <div class="text-[10px] font-normal opacity-80 mt-0.5">连击 +1</div>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      if (sfState.phase === 'boss') {
+        if (phaseBadge) phaseBadge.textContent = '🧩 Boss 拼句实战';
+        if (skipBossBtn) skipBossBtn.classList.add('hidden');
+        const q = sfState.bossQuestions[sfState.bossIdx];
+        if (!q) return;
+        if (progLabel) progLabel.textContent = `Boss 实战 ${sfState.bossIdx + 1} / ${sfState.bossQuestions.length}`;
+        if (progBar) progBar.style.width = '100%';
+
+        const assembledHtml = sfState.bossPicked.length
+          ? sfState.bossPicked.map(id => {
+              const p = q.shuffled.find(x => x.id === id);
+              return `<button type="button" onclick="toggleBossPiece(${id})" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-xs font-bold text-obsidian-ink">${escapeHtmlStr(p ? p.text : '')}</button>`;
+            }).join(' ')
+          : '<span class="text-xs text-obsidian-sage">点击下方语块积木，按语序搭出整句...</span>';
+
+        const poolHtml = q.shuffled.map(p => {
+          const used = sfState.bossPicked.includes(p.id);
+          return `
+            <button
+              type="button"
+              onclick="toggleBossPiece(${p.id})"
+              class="px-3 py-2 rounded-xl text-xs font-bold border transition ${
+                used
+                  ? 'opacity-35 bg-white/[0.03] border-white/10 text-obsidian-sage'
+                  : 'bento-glass border-amber-300/35 text-obsidian-ink'
+              }"
+            >
+              ${escapeHtmlStr(p.text)}
+            </button>
+          `;
+        }).join('');
+
+        stage.innerHTML = `
+          <div class="bento-glass rounded-[28px] p-5 space-y-4 page-enter">
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold text-amber-500">用刚刷过的「${escapeHtmlStr(q.chunk)}」把这句英文搭出来：</div>
+              <h2 class="text-base font-extrabold text-obsidian-ink">${escapeHtmlStr(q.cn)}</h2>
+            </div>
+
+            <div class="min-h-[72px] p-3 rounded-2xl bg-black/30 border border-white/10 flex flex-wrap items-center gap-1.5">
+              ${assembledHtml}
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${poolHtml}
+            </div>
+
+            <button
+              type="button"
+              onclick="submitBossAssembly()"
+              class="primary-cta-btn w-full py-3 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-sm font-extrabold shadow-md transition"
+            >
+              ✓ 核对拼句
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (sfState.phase === 'summary') {
+        if (phaseBadge) phaseBadge.textContent = '🏆 Cycle 完成';
+        if (skipBossBtn) skipBossBtn.classList.add('hidden');
+        const elapsedSec = Math.max(1, 15 * 60 - sfState.secondsLeft);
+        const mins = Math.floor(elapsedSec / 60);
+        const secs = elapsedSec % 60;
+        const todayCycles = getTodaySeeFlowCycles();
+
+        stage.innerHTML = `
+          <div class="bento-glass rounded-[28px] p-6 text-center space-y-5 page-enter">
+            <div class="space-y-1">
+              <div class="text-3xl">⚡</div>
+              <h2 class="text-xl font-extrabold text-obsidian-ink">本轮 SeeFlow Speedrun 完成！</h2>
+              <p class="text-xs text-obsidian-sage">用时 ${mins} 分 ${secs} 秒 · 今日已完成 ${todayCycles} 个 Cycle</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="p-3 rounded-2xl bg-black/30 border border-white/10">
+                <div class="text-lg font-extrabold text-obsidian-mint">${sfState.studiedItems.length}</div>
+                <div class="text-[10.5px] text-obsidian-sage">本轮语块</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-black/30 border border-white/10">
+                <div class="text-lg font-extrabold text-amber-500">x${sfState.maxStreak}</div>
+                <div class="text-[10.5px] text-obsidian-sage">最高连击</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-black/30 border border-white/10">
+                <div class="text-lg font-extrabold text-sky-400">${sfState.bossScore}/${Math.max(1, sfState.bossQuestions.length)}</div>
+                <div class="text-[10.5px] text-obsidian-sage">Boss 拼句</div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <button
+                type="button"
+                onclick="startSeeFlowCycle()"
+                class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-sm font-extrabold shadow-lg transition"
+              >
+                ⚡ 再来 1 个 Cycle（冲 ${todayCycles * 15 + 15} 分钟 · 100 块）
+              </button>
+              <button
+                type="button"
+                onclick="exitSeeFlowCycle()"
+                class="w-full py-3 rounded-2xl bg-white/[0.08] hover:bg-white/[0.15] text-xs font-bold text-obsidian-ink transition"
+              >
+                ✓ 今日收工，返回首页
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    refreshHomeSeeFlowSubtitle();
+    Object.assign(window, {
+      startSeeFlowCycle,
+      exitSeeFlowCycle,
+      toggleSeeFlowAutoAudio,
+      revealSeeFlowCard,
+      gradeSeeFlowCard,
+      startSeeFlowBossStage,
+      toggleBossPiece,
+      submitBossAssembly
+    });
+    // =========================================================================
+    // 📊 LEXICAL CHUNK BENCHMARK (Bayesian CAT / IRT + 100% Objective Timed Traps)
+    // =========================================================================
+    const KEY_BENCHMARK_BAYES = 'lexislab_benchmark_bayes_v2';
+    const KEY_BENCHMARK_HISTORY = 'lexislab_benchmark_history_v2';
+
+    // 80-item Continuous-Difficulty Real-World High-Frequency Objective Pool (b: 300 -> 4800)
+    // Every item is 100% objective (4-option Collocation/Chunk Trap with L1 interference distractors)
+    const BENCHMARK_ITEM_BANK = [
+      {"b": 280, "cat": "02", "promptCn": "犯错误", "prev": "I felt awful after sending the wrong invoice to our client.", "sentence": "My manager smiled and said everyone ____ mistakes when they start.", "next": "She walked me through how to double-check the numbers next time.", "options": ["makes", "does", "takes", "gets"], "answer": "makes", "fullChunk": "make mistakes"},
+      {"b": 320, "cat": "02", "promptCn": "注意听 / 专心看", "prev": "The boarding gate had already changed twice since we arrived.", "sentence": "Please ____ attention to the gate announcement so we don't miss it.", "next": "I'll keep an eye on the departure board while you grab water.", "options": ["pay", "give", "make", "keep"], "answer": "pay", "fullChunk": "pay attention"},
+      {"b": 360, "cat": "01", "promptCn": "和朋友聚会消磨时间", "prev": "We haven't seen each other since your birthday last month.", "sentence": "Do you want to ____ out at my place this weekend?", "next": "We can order Thai food and catch up on that show you recommended.", "options": ["hang", "stay", "play", "drop"], "answer": "hang", "fullChunk": "hang out"},
+      {"b": 400, "cat": "03", "promptCn": "完全说得通 / 很有道理", "prev": "At first I couldn't understand why the delivery fee was so high.", "sentence": "Oh, now that you explain the customs rule, that ____ total sense.", "next": "Thanks for breaking it down—I'll go ahead and place the order.", "options": ["makes", "has", "gives", "takes"], "answer": "makes", "fullChunk": "make total sense"},
+      {"b": 440, "cat": "02", "promptCn": "下大雨", "prev": "My umbrella flipped inside out the second I stepped off the subway.", "sentence": "We got completely soaked because of the ____ rain last night.", "next": "Even my sneakers are still drying by the heater this morning.", "options": ["heavy", "big", "large", "tall"], "answer": "heavy", "fullChunk": "heavy rain"},
+      {"b": 480, "cat": "03", "promptCn": "别着急，慢慢来", "prev": "I know there are a lot of dishes on the menu and you just got here.", "sentence": "____ your time deciding what you want—there's no rush at all.", "next": "I'll flag the waiter down whenever you're ready to order.", "options": ["Take", "Spend", "Use", "Keep"], "answer": "Take", "fullChunk": "take your time"},
+      {"b": 520, "cat": "02", "promptCn": "休息一会儿", "prev": "You've been staring at that spreadsheet for three hours straight.", "sentence": "Let's ____ a break and go stretch our legs downstairs.", "next": "You'll spot those formula errors way faster with fresh eyes.", "options": ["take", "make", "do", "rest"], "answer": "take", "fullChunk": "take a break"},
+      {"b": 560, "cat": "02", "promptCn": "迷路了", "prev": "My phone battery died right as we entered the old town alleys.", "sentence": "We took one wrong turn and ____ completely lost.", "next": "Thankfully a local bakery owner pointed us back toward the main square.", "options": ["got", "went", "made", "had"], "answer": "got", "fullChunk": "get lost"},
+      {"b": 600, "cat": "03", "promptCn": "算我一个", "prev": "Everyone in the group chat is talking about doing a hotpot night.", "sentence": "If you guys are booking a table for Friday, ____ me in!", "next": "Just let me know the address and I'll head over right after work.", "options": ["count", "add", "join", "put"], "answer": "count", "fullChunk": "count me in"},
+      {"b": 640, "cat": "02", "promptCn": "赶时间 / 很匆忙", "prev": "My taxi is already waiting outside with the meter running.", "sentence": "Sorry I can't stop to chat right now, I'm ____ a hurry.", "next": "Text me later tonight and I'll call you back once I'm home.", "options": ["in", "on", "at", "with"], "answer": "in", "fullChunk": "in a hurry"},
+      {"b": 680, "cat": "02", "promptCn": "保持联系", "prev": "I can't believe you're moving to Singapore next week.", "sentence": "It's been amazing working together—let's definitely ____ in touch.", "next": "Send me your new number as soon as you settle in.", "options": ["keep", "hold", "make", "have"], "answer": "keep", "fullChunk": "keep in touch"},
+      {"b": 720, "cat": "02", "promptCn": "做决定", "prev": "Both apartments have their pros and cons, and the landlord wants an answer.", "sentence": "We need to ____ a decision before Friday or we'll lose the deposit.", "next": "Let's list the commute times side by side tonight and pick one.", "options": ["make", "do", "take", "give"], "answer": "make", "fullChunk": "make a decision"},
+      {"b": 760, "cat": "01", "promptCn": "照顾；照料", "prev": "I'm flying out to visit my parents for ten days next Tuesday.", "sentence": "Could you ____ care of my plants while I'm away?", "next": "They only need water twice a week, and I'll leave you a spare key.", "options": ["take", "make", "give", "keep"], "answer": "take", "fullChunk": "take care of ..."},
+      {"b": 800, "cat": "03", "promptCn": "由你决定；看你方便", "prev": "I honestly don't mind whether we watch the thriller or the comedy.", "sentence": "Both start around eight, so it's completely ____ to you.", "next": "Pick whichever one you're more in the mood for tonight.", "options": ["up", "on", "for", "with"], "answer": "up", "fullChunk": "it's up to you"},
+      {"b": 840, "cat": "01", "promptCn": "以防万一", "prev": "The forecast says it'll stay clear, though mountain weather flips fast.", "sentence": "Pack a light rain jacket just ____ case it starts pouring.", "next": "It barely takes up any room in your backpack anyway.", "options": ["in", "for", "on", "by"], "answer": "in", "fullChunk": "just in case"},
+      {"b": 880, "cat": "01", "promptCn": "用光；耗尽", "prev": "I went to pour my morning coffee and found the carton almost empty.", "sentence": "We're about to ____ out of milk—can you grab some on your way back?", "next": "While you're at the corner store, pick up a dozen eggs too.", "options": ["run", "use", "go", "finish"], "answer": "run", "fullChunk": "run out of ..."},
+      {"b": 930, "cat": "01", "promptCn": "想明白；弄懂", "prev": "I've pressed every button on this espresso machine and it still blinks red.", "sentence": "I just can't ____ out how to switch it from steam back to brew.", "next": "Let me scan the QR code on the side and pull up the manual.", "options": ["figure", "think", "solve", "make"], "answer": "figure", "fullChunk": "figure out"},
+      {"b": 980, "cat": "02", "promptCn": "下定决心", "prev": "I've watched ten laptop reviews and now I'm even more confused.", "sentence": "I still cannot ____ up my mind between the 14-inch and the 16-inch.", "next": "Maybe I should just walk into the store and feel the weight myself.", "options": ["make", "do", "set", "take"], "answer": "make", "fullChunk": "make up my mind"},
+      {"b": 1030, "cat": "02", "promptCn": "交通严重拥堵", "prev": "A delivery truck stalled in the middle lane right before the tunnel.", "sentence": "Sorry I missed the opening slides—there was ____ traffic on the bridge.", "next": "It took me forty minutes just to move two kilometers.", "options": ["heavy", "big", "crowded", "thick"], "answer": "heavy", "fullChunk": "heavy traffic"},
+      {"b": 1080, "cat": "04", "promptCn": "结果最后还是……", "prev": "We swore we'd only grab a quick drink and head home by nine.", "sentence": "Once we started swapping college stories, we ____ up staying until midnight.", "next": "I'm paying for it this morning, though it was totally worth it.", "options": ["ended", "finished", "came", "went"], "answer": "ended", "fullChunk": "end up doing ..."},
+      {"b": 1130, "cat": "02", "promptCn": "开车捎我一程", "prev": "My bike got a flat tire this morning and the bus line is packed.", "sentence": "Are you heading downtown? Any chance you could ____ me a ride?", "next": "You don't need to detour—just drop me near the main intersection.", "options": ["give", "take", "bring", "send"], "answer": "give", "fullChunk": "give me a ride"},
+      {"b": 1180, "cat": "02", "promptCn": "稍微晚一点到", "prev": "My previous dentist appointment took longer than expected.", "sentence": "Hey, I'm ____ about ten minutes late—go ahead and order your coffee.", "next": "I'm two blocks away now and walking as fast as I can.", "options": ["running", "going", "coming", "walking"], "answer": "running", "fullChunk": "running late"},
+      {"b": 1230, "cat": "02", "promptCn": "顺路把我放下来", "prev": "Traffic near my apartment gate is a nightmare at six o'clock.", "sentence": "You can just ____ me off right outside the subway entrance.", "next": "It's only a three-minute walk from there and saves you the U-turn.", "options": ["drop", "put", "leave", "let"], "answer": "drop", "fullChunk": "drop me off"},
+      {"b": 1280, "cat": "03", "promptCn": "回头再回复你", "prev": "That sounds like a great date for the workshop, though I need to check my flights.", "sentence": "Let me confirm with my co-founder and I'll ____ back to you tonight.", "next": "I'll send a calendar invite as soon as everything is locked in.", "options": ["get", "come", "give", "reply"], "answer": "get", "fullChunk": "get back to you"},
+      {"b": 1330, "cat": "02", "promptCn": "有很大影响 / 截然不同", "prev": "I used to scroll on my phone until 1 a.m. and wake up groggy.", "sentence": "Getting a full eight hours of sleep really ____ a big difference.", "next": "I don't even need a second cup of coffee in the afternoon anymore.", "options": ["makes", "does", "gives", "has"], "answer": "makes", "fullChunk": "make a big difference"},
+      {"b": 1380, "cat": "01", "promptCn": "提前预订", "prev": "Cherry blossom season is the busiest week of the year in Kyoto.", "sentence": "We should book our hotel rooms well ____ advance before prices double.", "next": "Most places offer free cancellation anyway, so there's zero risk.", "options": ["in", "at", "by", "on"], "answer": "in", "fullChunk": "in advance"},
+      {"b": 1430, "cat": "02", "promptCn": "照看一下我的包", "prev": "I need to run to the restroom before our boarding group gets called.", "sentence": "Could you ____ an eye on my backpack for two minutes?", "next": "My laptop is inside, so I'd rather not drag it into the stall.", "options": ["keep", "hold", "put", "watch"], "answer": "keep", "fullChunk": "keep an eye on ..."},
+      {"b": 1480, "cat": "01", "promptCn": "倒不如 / 顺便也行", "prev": "The museum we wanted to visit is closed for renovations today.", "sentence": "Since we're already downtown, we ____ as well check out that new bookstore.", "next": "It's right across the street and has a great café on the top floor.", "options": ["might", "could", "should", "would"], "answer": "might", "fullChunk": "might as well"},
+      {"b": 1530, "cat": "01", "promptCn": "结果证明；原来是", "prev": "I was nervous about partnering with someone from a totally different department.", "sentence": "It ____ out that we both grew up in the same coastal town.", "next": "That broke the tension immediately and made the whole project way smoother.", "options": ["turned", "came", "worked", "found"], "answer": "turned", "fullChunk": "turn out"},
+      {"b": 1580, "cat": "01", "promptCn": "推迟；拖延", "prev": "The tax filing deadline is now less than forty-eight hours away.", "sentence": "I really need to stop ____ off my paperwork until the last minute.", "next": "Every year I promise myself I'll start in February, and every year I forget.", "options": ["putting", "pushing", "holding", "leaving"], "answer": "putting", "fullChunk": "put off"},
+      {"b": 1630, "cat": "01", "promptCn": "想出（主意/方案）", "prev": "The client felt our first three taglines sounded too generic.", "sentence": "We have until tomorrow morning to ____ up with a fresher slogan.", "next": "Let's grab a whiteboard and throw out twenty rough ideas right now.", "options": ["come", "think", "make", "bring"], "answer": "come", "fullChunk": "come up with ..."},
+      {"b": 1700, "cat": "02", "promptCn": "到时候随机应变 / 看情况再说", "prev": "We don't know how tired we'll be after the six-hour flight.", "sentence": "Rather than booking every restaurant ahead, let's just ____ it by ear.", "next": "Half the fun of traveling is wandering into a neighborhood spot spontaneously.", "options": ["play", "do", "make", "take"], "answer": "play", "fullChunk": "play it by ear"},
+      {"b": 1760, "cat": "02", "promptCn": "上手 / 掌握窍门", "prev": "Learning the keyboard shortcuts in Figma felt super awkward on day one.", "sentence": "Don't worry—give it a week and you'll get the ____ of it.", "next": "Once it clicks, you'll wonder how you ever designed without them.", "options": ["hang", "hand", "hold", "point"], "answer": "hang", "fullChunk": "get the hang of ..."},
+      {"b": 1820, "cat": "03", "promptCn": "请稍等片刻 / 多包涵", "prev": "My screen-sharing window froze right as I opened the Q3 dashboard.", "sentence": "____ with me for ten seconds while I rejoin the call.", "next": "Can everyone see the revenue chart clearly now?", "options": ["Bear", "Wait", "Stay", "Hold"], "answer": "Bear", "fullChunk": "bear with me"},
+      {"b": 1880, "cat": "02", "promptCn": "赶上紧迫的截止日期", "prev": "The client moved the product launch forward by an entire week.", "sentence": "The whole design team stayed late to ____ a tight deadline.", "next": "Thankfully we shipped on time and everyone took Friday afternoon off.", "options": ["meet", "finish", "arrive", "catch"], "answer": "meet", "fullChunk": "meet a tight deadline"},
+      {"b": 1940, "cat": "02", "promptCn": "把……视为理所当然", "prev": "When the power went out for two days, I realized how helpless we are without Wi-Fi.", "sentence": "We often ____ everyday conveniences for granted until they suddenly disappear.", "next": "That storm honestly made me appreciate hot showers a lot more.", "options": ["take", "think", "keep", "put"], "answer": "take", "fullChunk": "take ... for granted"},
+      {"b": 2000, "cat": "03", "promptCn": "对齐思路 / 达成共识", "prev": "Marketing thought we were launching in May, while engineering aimed for June.", "sentence": "Let's do a quick ten-minute sync so everyone is on the same ____.", "next": "Clearing that up now will save us weeks of wasted back-and-forth.", "options": ["page", "line", "side", "step"], "answer": "page", "fullChunk": "on the same page"},
+      {"b": 2060, "cat": "02", "promptCn": "手头事情很多、忙不过来", "prev": "Thanks for asking if I can help organize the annual offsite.", "sentence": "I'd love to pitch in, but I already have a lot on my ____ this month.", "next": "Once the Q4 audit wraps up next week, I'll have way more bandwidth.", "options": ["plate", "desk", "table", "hand"], "answer": "plate", "fullChunk": "have a lot on my plate"},
+      {"b": 2120, "cat": "03", "promptCn": "有消息随时通知我", "prev": "Good luck with the final-round interview this afternoon—you've got this!", "sentence": "Let me know as soon as HR reaches out, and ____ me posted.", "next": "If you get the offer, dinner is definitely on me this weekend.", "options": ["keep", "let", "make", "hold"], "answer": "keep", "fullChunk": "keep me posted"},
+      {"b": 2180, "cat": "02", "promptCn": "偷工减料；图省事走捷径", "prev": "The supplier offered a cheaper battery that skipped thermal testing.", "sentence": "Our founder refused immediately and said we never ____ corners on product safety.", "next": "One recall would destroy years of customer trust overnight.", "options": ["cut", "chop", "break", "save"], "answer": "cut", "fullChunk": "cut corners"},
+      {"b": 2240, "cat": "04", "promptCn": "从长远来看", "prev": "Hiring a senior engineer costs more upfront than patching code with contractors.", "sentence": "Still, investing in clean architecture always saves money in the ____ run.", "next": "You won't have to rewrite the entire backend two years from now.", "options": ["long", "far", "deep", "wide"], "answer": "long", "fullChunk": "in the long run"},
+      {"b": 2300, "cat": "01", "promptCn": "今天先收工 / 到此为止", "prev": "It's past eight and we've been staring at the same bug since lunch.", "sentence": "Our brains are fried—let's ____ it a day and come back fresh tomorrow.", "next": "Half the time the fix jumps right out at you after a good night's sleep.", "options": ["call", "make", "name", "end"], "answer": "call", "fullChunk": "call it a day"},
+      {"b": 2360, "cat": "01", "promptCn": "在此期间 / 与此同时", "prev": "Your replacement credit card has been mailed and should arrive by Friday.", "sentence": "In the ____, you can add the virtual card to Apple Pay right away.", "next": "Let us know if any recurring subscriptions fail to go through.", "options": ["meantime", "middle", "between", "interval"], "answer": "meantime", "fullChunk": "in the meantime"},
+      {"b": 2420, "cat": "04", "promptCn": "说到……；在……方面", "prev": "My sister can whip up a four-course Thai dinner without checking a recipe.", "sentence": "Me? When it ____ to cooking, I can barely boil pasta without burning it.", "next": "That's why I'm always in charge of washing the dishes instead.", "options": ["comes", "goes", "gets", "turns"], "answer": "comes", "fullChunk": "when it comes to ..."},
+      {"b": 2460, "cat": "01", "promptCn": "忍受；容忍", "prev": "The neighbor upstairs has been drilling every morning at seven sharp.", "sentence": "I really can't ____ up with this construction noise any longer.", "next": "I'm going to leave a polite note with building management today.", "options": ["put", "stand", "hold", "take"], "answer": "put", "fullChunk": "put up with ..."},
+      {"b": 2520, "cat": "04", "promptCn": "把……考虑进去", "prev": "On paper the new apartment is only fifteen minutes from the office.", "sentence": "Still, you have to ____ rush-hour traffic into account before signing the lease.", "next": "Try driving that exact route at 8:30 a.m. on a Monday first.", "options": ["take", "bring", "think", "count"], "answer": "take", "fullChunk": "take ... into account"},
+      {"b": 2590, "cat": "02", "promptCn": "权衡利弊", "prev": "The startup offered way more equity, while the big tech role has higher base pay.", "sentence": "Before jumping ship, take a weekend to ____ the pros and cons carefully.", "next": "Writing down your worst-case scenario usually clarifies what you actually want.", "options": ["weigh", "measure", "scale", "count"], "answer": "weigh", "fullChunk": "weigh the pros and cons"},
+      {"b": 2660, "cat": "04", "promptCn": "归根结底；说到底", "prev": "People argue endlessly about which flashcard app or grammar book is best.", "sentence": "At the ____ of the day, showing up for fifteen minutes daily beats everything.", "next": "No fancy method can replace steady, real-world repetition.", "options": ["end", "bottom", "last", "close"], "answer": "end", "fullChunk": "at the end of the day"},
+      {"b": 2730, "cat": "02", "promptCn": "达成某种平衡", "prev": "If we ship too fast, bugs pile up; if we over-polish, competitors beat us to market.", "sentence": "Every product team has to ____ a balance between speed and quality.", "next": "Setting a clear bar for launch-blocking bugs usually helps.", "options": ["strike", "hit", "beat", "build"], "answer": "strike", "fullChunk": "strike a balance"},
+      {"b": 2800, "cat": "04", "promptCn": "归根结底就是……", "prev": "We spent two hours debating pricing tiers, logos, and referral bonuses.", "sentence": "Honestly, it really ____ down to whether users feel real value in week one.", "next": "If the core loop isn't sticky, no growth hack will save it.", "options": ["boils", "cooks", "melts", "drops"], "answer": "boils", "fullChunk": "it boils down to ..."},
+      {"b": 2870, "cat": "02", "promptCn": "（事态）失控", "prev": "We started with a simple cloud server that cost twenty dollars a month.", "sentence": "Without usage alerts, API bills can quickly get ____ of hand.", "next": "Let's put a hard spending cap on the account before we go public.", "options": ["out", "off", "away", "over"], "answer": "out", "fullChunk": "get out of hand"},
+      {"b": 2940, "cat": "02", "promptCn": "明确划定原则底线", "prev": "I don't mind answering an occasional urgent Slack message on weekday evenings.", "sentence": "That said, I ____ the line at taking work calls on Sunday mornings.", "next": "Protecting at least one offline day keeps me from burning out.", "options": ["draw", "paint", "mark", "set"], "answer": "draw", "fullChunk": "draw the line at ..."},
+      {"b": 3010, "cat": "04", "promptCn": "说到这个；顺便提一句", "prev": "We finally got the signed contract back from the legal team this morning.", "sentence": "____ of which, did you ever hear back from the vendor about the invoice?", "next": "Finance needs that PDF before they can close out the month.", "options": ["Speaking", "Talking", "Saying", "Telling"], "answer": "Speaking", "fullChunk": "speaking of which"},
+      {"b": 3080, "cat": "02", "promptCn": "培养责任感", "prev": "Our neighbor lets her ten-year-old walk the dog and feed it every evening.", "sentence": "Giving kids small daily chores really helps ____ a sense of responsibility.", "next": "You can already tell how much more independent he's become.", "options": ["foster", "grow", "raise", "plant"], "answer": "foster", "fullChunk": "foster a sense of responsibility"},
+      {"b": 3150, "cat": "02", "promptCn": "按计划推进 / 保持进度", "prev": "Two of our backend engineers were out sick earlier this sprint.", "sentence": "We trimmed a few nice-to-have animations just to ____ on schedule.", "next": "We can always polish those micro-interactions in the follow-up release.", "options": ["stay", "walk", "hold", "go"], "answer": "stay", "fullChunk": "stay on schedule"},
+      {"b": 3220, "cat": "03", "promptCn": "改天再约 / 这次先谢绝", "prev": "I was really looking forward to trying that new jazz bar with you tonight.", "sentence": "An urgent client demo just popped up—can I take a ____ check on dinner?", "next": "How does next Thursday look? First round is on me.", "options": ["rain", "wind", "time", "date"], "answer": "rain", "fullChunk": "take a rain check"},
+      {"b": 3290, "cat": "04", "promptCn": "换个角度讲 / 换句话说", "prev": "Running three hours a day without proper form will only injure your knees.", "sentence": "To ____ it another way, raw effort without direction just wastes energy.", "next": "Focus on twenty clean, focused minutes instead of chasing vanity hours.", "options": ["put", "say", "tell", "place"], "answer": "put", "fullChunk": "put it another way"},
+      {"b": 3360, "cat": "02", "promptCn": "突然想起 / 脑中闪过", "prev": "We were already halfway to the airport when I went strangely quiet.", "sentence": "It just ____ my mind that I never unplugged the iron before leaving.", "next": "Let me text our roommate right now so she can check my room.", "options": ["crossed", "passed", "walked", "went"], "answer": "crossed", "fullChunk": "cross my mind"},
+      {"b": 3450, "cat": "02", "promptCn": "达成妥协 / 各退一步", "prev": "Sales wanted a massive discount, while finance insisted on protecting margins.", "sentence": "After an hour of debate, both teams managed to ____ a compromise.", "next": "They agreed to offer a smaller discount bundled with annual billing.", "options": ["reach", "arrive", "touch", "catch"], "answer": "reach", "fullChunk": "reach a compromise"},
+      {"b": 3530, "cat": "02", "promptCn": "引起严重担忧", "prev": "The app silently updated its privacy policy to share location data by default.", "sentence": "Within hours, the sudden change ____ serious concerns among longtime users.", "next": "By evening, the company had to issue an apology and roll it back.", "options": ["raised", "lifted", "rose", "grew"], "answer": "raised", "fullChunk": "raise serious concerns"},
+      {"b": 3610, "cat": "04", "promptCn": "就……而言 / 在……方面", "prev": "The camera on this phone is pretty average compared to the flagship model.", "sentence": "However, in ____ of battery life, it easily lasts two full days.", "next": "For someone who travels constantly, that trade-off is a no-brainer.", "options": ["terms", "words", "parts", "ways"], "answer": "terms", "fullChunk": "in terms of ..."},
+      {"b": 3690, "cat": "02", "promptCn": "产生深远影响", "prev": "Few people expected voice assistants to replace traditional search so quickly.", "sentence": "AI automation is already starting to ____ a profound impact on entry-level roles.", "next": "Universities are scrambling to redesign their curricula around it.", "options": ["have", "make", "do", "give"], "answer": "have", "fullChunk": "have a profound impact"},
+      {"b": 3770, "cat": "02", "promptCn": "失去对……的关注/初心", "prev": "Every dashboard in the office tracks clicks, retention, and ad impressions.", "sentence": "When you chase short-term KPIs, it's easy to lose ____ of the actual user.", "next": "Talking to five real customers a week keeps the whole team grounded.", "options": ["sight", "view", "look", "eye"], "answer": "sight", "fullChunk": "lose sight of ..."},
+      {"b": 3850, "cat": "02", "promptCn": "减轻负担 / 缓解压力", "prev": "Our two accountants used to spend every Friday manually typing receipts.", "sentence": "Automating expense approvals helped ____ the burden on the finance team.", "next": "Now they can actually focus on forecasting instead of data entry.", "options": ["ease", "soften", "drop", "calm"], "answer": "ease", "fullChunk": "ease the burden"},
+      {"b": 3930, "cat": "04", "promptCn": "话虽如此 / 不过话说回来", "prev": "The ergonomic chair costs nearly twice as much as standard office models.", "sentence": "That ____ said, my lower back pain vanished within two weeks of using it.", "next": "Considering I sit here eight hours a day, it's easily been worth every cent.", "options": ["being", "been", "having", "was"], "answer": "being", "fullChunk": "that being said"},
+      {"b": 4010, "cat": "02", "promptCn": "引发激烈争论", "prev": "The CEO announced that all hybrid employees must return five days a week.", "sentence": "Unsurprisingly, the memo immediately ____ a heated debate on social media.", "next": "Half the comments praised in-person mentorship, while the rest called it outdated.", "options": ["sparked", "burned", "fired", "lit"], "answer": "sparked", "fullChunk": "spark a heated debate"},
+      {"b": 4090, "cat": "02", "promptCn": "弥合分歧 / 缩小差距", "prev": "Fresh graduates often ace textbook exams yet freeze during real client calls.", "sentence": "Hands-on mentorship programs help ____ the gap between theory and practice.", "next": "Shadowing a senior teammate for one month teaches more than a whole semester.", "options": ["bridge", "cross", "fix", "connect"], "answer": "bridge", "fullChunk": "bridge the gap"},
+      {"b": 4170, "cat": "02", "promptCn": "得出结论", "prev": "Only forty users have tried the new checkout flow since we launched yesterday.", "sentence": "It's still way too early to ____ any firm conclusions from such a small sample.", "next": "Let's wait until we have at least two weeks of clean data.", "options": ["draw", "pull", "write", "take"], "answer": "draw", "fullChunk": "draw conclusions"},
+      {"b": 4250, "cat": "04", "promptCn": "显而易见 / 不言而喻", "prev": "We're expanding into three new markets next quarter with a lean team.", "sentence": "It ____ without saying that customer trust remains our top priority.", "next": "No growth target is worth shipping an unreliable experience.", "options": ["goes", "comes", "runs", "says"], "answer": "goes", "fullChunk": "it goes without saying"},
+      {"b": 4330, "cat": "02", "promptCn": "提出强烈反对", "prev": "The city council unveiled plans to turn the neighborhood park into a parking lot.", "sentence": "Hundreds of local residents ____ strong objections at the town hall meeting.", "next": "By the end of the night, the mayor promised to revisit the proposal.", "options": ["voiced", "spoke", "talked", "told"], "answer": "voiced", "fullChunk": "voice strong objections"},
+      {"b": 4410, "cat": "02", "promptCn": "揭示真相 / 阐明问题", "prev": "Analytics showed users dropping off on step two, though nobody knew why.", "sentence": "Recording five usability sessions finally ____ light on the hidden bug.", "next": "Turns out the submit button was completely covered by the mobile keyboard.", "options": ["shed", "shone", "gave", "put"], "answer": "shed", "fullChunk": "shed light on ..."},
+      {"b": 4490, "cat": "02", "promptCn": "承担全部责任", "prev": "A misconfigured database migration took the payment system offline for an hour.", "sentence": "Instead of blaming a junior engineer, the CTO stepped up to ____ full responsibility.", "next": "That kind of ownership immediately earned the whole team's respect.", "options": ["shoulder", "carry", "lift", "back"], "answer": "shoulder", "fullChunk": "shoulder full responsibility"},
+      {"b": 4570, "cat": "02", "promptCn": "施加巨大压力", "prev": "Rent and raw ingredient costs have jumped thirty percent since last winter.", "sentence": "Rising interest rates continue to ____ immense pressure on family-run restaurants.", "next": "Many owners have had to shrink their menus just to stay profitable.", "options": ["exert", "push", "press", "force"], "answer": "exert", "fullChunk": "exert immense pressure"},
+      {"b": 4650, "cat": "02", "promptCn": "首当其冲 / 承受主要冲击", "prev": "Shipping delays hit every retailer before the holidays, though big chains had stockpiles.", "sentence": "Independent boutique shops ____ the brunt of the sudden supply shortage.", "next": "Several had to rely on local artisans just to keep shelves full.", "options": ["bore", "took", "felt", "held"], "answer": "bore", "fullChunk": "bear the brunt of ..."},
+      {"b": 4730, "cat": "02", "promptCn": "经得起时间考验", "prev": "Flashy UI trends come and go every couple of years.", "sentence": "Yet clean typography and generous whitespace always ____ the test of time.", "next": "You can open an app designed like that five years later and it still feels fresh.", "options": ["stand", "pass", "hold", "keep"], "answer": "stand", "fullChunk": "stand the test of time"},
+      {"b": 4810, "cat": "02", "promptCn": "与……形成鲜明对比", "prev": "Everyone in the conference room was shouting over each other about the delay.", "sentence": "Her calm, measured tone ____ in stark contrast to the chaotic room.", "next": "Within thirty seconds, the whole table quieted down to hear her plan.", "options": ["stood", "sat", "laid", "stayed"], "answer": "stood", "fullChunk": "stand in stark contrast to ..."},
+      {"b": 4880, "cat": "02", "promptCn": "根深蒂固的习惯", "prev": "Switching from translating word-by-word to thinking in chunks feels strange at first.", "sentence": "Breaking deeply ____ habits takes consistent daily friction and patience.", "next": "Once the new neural pathway sticks, though, speaking feels effortless.", "options": ["ingrained", "planted", "buried", "rooted"], "answer": "ingrained", "fullChunk": "deeply ingrained habits"}
+    ];
+
+    let bmState = {
+      active: false,
+      pool: [],
+      usedInRun: new Set(),
+      currentItem: null,
+      idx: 0,
+      totalTarget: 15,
+      qStartMs: 0,
+      runResults: [],
+      thetaBeforeRun: 1500,
+      sigmaBeforeRun: 850
+    };
+
+    function loadBayesProfile() {
+      let profile = {
+        theta: 1600,
+        sigma: 850,
+        totalAnswered: 0,
+        roundsCompleted: 0,
+        lastTestedAt: 0,
+        catStats: {
+          '01': { sum: 0, n: 0 },
+          '02': { sum: 0, n: 0 },
+          '03': { sum: 0, n: 0 },
+          '04': { sum: 0, n: 0 }
+        },
+        avgSec: 0
+      };
+      try {
+        const raw = localStorage.getItem(KEY_BENCHMARK_BAYES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.theta === 'number') {
+            profile = { ...profile, ...parsed };
+            // Natural time decay of certainty so 10 days later genuine progress moves theta smoothly
+            if (profile.lastTestedAt) {
+              const daysElapsed = Math.max(0, (Date.now() - profile.lastTestedAt) / 86400000);
+              if (daysElapsed >= 1) {
+                profile.sigma = Math.min(680, Math.round(profile.sigma + daysElapsed * 28));
+              }
+            }
+          }
+        }
+      } catch (e) {}
+      return profile;
+    }
+
+    function saveBayesProfile(profile) {
+      try {
+        localStorage.setItem(KEY_BENCHMARK_BAYES, JSON.stringify(profile));
+      } catch (e) {}
+      refreshHomeBenchmarkSubtitle();
+    }
+
+    function resetBenchmarkBayesProfile() {
+      try {
+        localStorage.removeItem(KEY_BENCHMARK_BAYES);
+        localStorage.removeItem(KEY_BENCHMARK_HISTORY);
+      } catch (e) {}
+      refreshHomeBenchmarkSubtitle();
+      renderBenchmarkIntro();
+      showToast('已重置贝叶斯标定基线');
+    }
+
+    function getBenchmarkHistorySet() {
+      try {
+        const raw = localStorage.getItem(KEY_BENCHMARK_HISTORY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function appendBenchmarkHistory(chunks) {
+      try {
+        const set = getBenchmarkHistorySet();
+        chunks.forEach(c => { if (c) set.add(String(c).toLowerCase()); });
+        const arr = Array.from(set).slice(-200);
+        localStorage.setItem(KEY_BENCHMARK_HISTORY, JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function getInternalFsrsStatsSummary() {
+      const keys = Object.keys(fsrsRecords || {});
+      let stableCount = 0;
+      keys.forEach(k => {
+        const rec = fsrsRecords[k];
+        if (rec && Number(rec.S || 0) >= 7) stableCount++;
+      });
+      return {
+        touched: keys.length,
+        stable: stableCount,
+        todayCycles: typeof getTodaySeeFlowCycles === 'function' ? getTodaySeeFlowCycles() : 0
+      };
+    }
+
+    function getLevelLabelFromTheta(theta) {
+      return theta >= 3000 ? 'L4 高阶流利表达（C1）'
+        : theta >= 1500 ? 'L3 职场与观点自如（B2）'
+        : theta >= 600 ? 'L2 日常沟通顺畅（B1）'
+        : 'L1 核心生存起步（A2）';
+    }
+
+    function refreshHomeBenchmarkSubtitle() {
+      const subEl = document.getElementById('home-benchmark-subtitle');
+      if (!subEl) return;
+      const p = loadBayesProfile();
+      if (p.totalAnswered > 0) {
+        const rCount = p.roundsCompleted || Math.max(1, Math.round(p.totalAnswered / 15));
+        subEl.textContent = `第 ${rCount} 轮标定：${Math.round(p.theta)} ± ${Math.round(p.sigma)} 块 · 累计 ${p.totalAnswered} 题`;
+      } else {
+        subEl.textContent = '贝叶斯自适应客观计时测算（越测越收敛）';
+      }
+    }
+
+    function openBenchmarkModal() {
+      const modal = document.getElementById('benchmark-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      renderBenchmarkIntro();
+    }
+
+    function closeBenchmarkModal() {
+      const modal = document.getElementById('benchmark-modal');
+      if (modal) modal.classList.add('hidden');
+      bmState.active = false;
+    }
+
+    function renderBenchmarkIntro() {
+      const body = document.getElementById('benchmark-body');
+      if (!body) return;
+      const p = loadBayesProfile();
+      const fsrsSummary = getInternalFsrsStatsSummary();
+      const historyCount = getBenchmarkHistorySet().size;
+
+      const bayesCardHtml = p.totalAnswered > 0 ? `
+        <div class="ai-chat-card rounded-2xl p-4 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-obsidian-sage">第 ${p.roundsCompleted || Math.max(1, Math.round(p.totalAnswered / 15))} 轮结果 · 累计 ${p.totalAnswered} 题</span>
+            <button type="button" onclick="resetBenchmarkBayesProfile()" class="text-[10.5px] font-semibold text-obsidian-sage hover:text-rose-400">重置</button>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <div class="text-2xl font-extrabold text-sky-500">${Math.round(p.theta)} <span class="text-xs font-bold text-obsidian-sage">± ${Math.round(p.sigma)} 块</span></div>
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500">${getLevelLabelFromTheta(p.theta)}</span>
+          </div>
+          <p class="text-[10.5px] text-obsidian-sage">误差区间会随测试轮次持续收窄；间隔数天后会自动放宽权重以灵敏捕捉进步。</p>
+        </div>
+      ` : '';
+
+      body.innerHTML = `
+        <div class="space-y-3">
+          ${bayesCardHtml}
+
+          <div class="ai-chat-card rounded-2xl p-3.5 grid grid-cols-3 gap-2 text-center">
+            <div>
+              <div class="text-base font-extrabold text-obsidian-mint">${fsrsSummary.touched}</div>
+              <div class="text-[10px] text-obsidian-sage">FSRS 已刷</div>
+            </div>
+            <div>
+              <div class="text-base font-extrabold text-amber-500">${fsrsSummary.stable}</div>
+              <div class="text-[10px] text-obsidian-sage">已稳固(S≥7天)</div>
+            </div>
+            <div>
+              <div class="text-base font-extrabold text-sky-500">${Math.max(0, BENCHMARK_ITEM_BANK.length - historyCount)}</div>
+              <div class="text-[10px] text-obsidian-sage">题库未考余量</div>
+            </div>
+          </div>
+
+          <div class="ai-chat-card rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-extrabold text-obsidian-ink">活跃高频语块储量标尺（前 5,000 级核心交际区）</div>
+            <div class="grid grid-cols-1 gap-1.5 text-[11px]">
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25">
+                <span class="font-extrabold text-obsidian-ink">L1 核心生存起步（A2）</span>
+                <span class="font-mono font-bold text-emerald-600">0 – 600 块</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-sky-500/10 border border-sky-400/25">
+                <span class="font-extrabold text-obsidian-ink">L2 日常沟通顺畅（B1）</span>
+                <span class="font-mono font-bold text-sky-600">600 – 1,500 块</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/25">
+                <span class="font-extrabold text-obsidian-ink">L3 职场与观点自如（B2）</span>
+                <span class="font-mono font-bold text-amber-600">1,500 – 3,000 块</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-violet-500/10 border border-violet-400/25">
+                <span class="font-extrabold text-obsidian-ink">L4 高阶流利表达（C1）</span>
+                <span class="font-mono font-bold text-violet-600">3,000 – 5,000 块</span>
+              </div>
+            </div>
+            <p class="text-[10.5px] text-obsidian-sage leading-relaxed pt-0.5">
+              100% 客观限时搭配陷阱题（无主观自评偏差）· 每答 1 题实时二分微调下一题难度 · 多次测算自动收敛误差区间。
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <button
+              type="button"
+              onclick="startBenchmarkTest(false)"
+              class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0284C7] to-[#2563EB] text-white text-sm font-extrabold shadow-lg transition"
+            >
+              🚀 开始 15 题贝叶斯自适应测算（约 1.5 分钟）
+            </button>
+            <button
+              type="button"
+              onclick="startBenchmarkTest(true)"
+              class="w-full py-2.5 rounded-2xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/35 text-xs font-extrabold text-obsidian-ink transition"
+            >
+              🤖 让云端 AI 按你当前水位（≈${Math.round(p.theta)}）现出 15 道全新防重题
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectNextAdaptiveItem(currentTheta, pool, usedInRun, historySet) {
+      const candidates = pool.filter(q => !usedInRun.has(q.fullChunk.toLowerCase()));
+      if (!candidates.length) return null;
+      const unseen = candidates.filter(q => !historySet.has(q.fullChunk.toLowerCase()));
+      const activePool = unseen.length ? unseen : candidates;
+      // Pick item whose calibrated difficulty b is closest to currentTheta (with tiny jitter for variety)
+      const jitter = (Math.random() - 0.5) * 260;
+      const targetB = Math.max(300, Math.min(4800, currentTheta + jitter));
+      activePool.sort((a, b) => Math.abs(a.b - targetB) - Math.abs(b.b - targetB));
+      return activePool[0];
+    }
+
+    async function startBenchmarkTest(useAiMode = false) {
+      const profile = loadBayesProfile();
+      const historySet = getBenchmarkHistorySet();
+      let pool = BENCHMARK_ITEM_BANK.slice();
+
+      if (useAiMode) {
+        const body = document.getElementById('benchmark-body');
+        if (body) {
+          body.innerHTML = `<div class="ai-chat-card rounded-2xl p-6 text-center text-xs font-bold text-obsidian-ink">🤖 正在围绕你的当前水位（≈${Math.round(profile.theta)} 块）生成 15 道全新客观搭配陷阱题...</div>`;
+        }
+        try {
+          const blacklist = Array.from(historySet).slice(-50).join(', ');
+          const targetMin = Math.max(300, Math.round(profile.theta - 900));
+          const targetMax = Math.min(4800, Math.round(profile.theta + 900));
+          const resp = await apiCloudRequest('/api/chat', {
+            messages: [{
+              role: 'user',
+              content: `请生成 15 道纯客观的英文高频语块搭配填空题，难度值 b 均匀分布在 ${targetMin} 到 ${targetMax}（满分 5000 代表 C1 核心高频区），必须全选母语者现实生活必用表达、3个干扰项为中国学习者常见直译误区，严格避开以下已测语块：${blacklist}。每道题必须包含三句连贯语境（prev 前一句 + sentence 含 ____ 挖空的题目句 + next 后一句）。返回 JSON：{ "reply": "ok", "chunks": [ { "b": 2200, "cat": "01/02/03/04", "promptCn": "纯中文意图", "prev": "自然衔接的前一句英文", "sentence": "含 ____ 挖空的题目句", "next": "自然衔接的后一句英文", "options": ["正确词","干扰1","干扰2","干扰3"], "answer": "正确词", "fullChunk": "完整语块" } ] }`
+            }]
+          });
+          if (resp && resp.ok && resp.data) {
+            const d = resp.data;
+            const cand = (d.reply && typeof d.reply === 'object') ? d.reply : (d.response && typeof d.response === 'object') ? d.response : d;
+            const aiList = (Array.isArray(cand.chunks) ? cand.chunks : (Array.isArray(d.chunks) ? d.chunks : []))
+              .filter(q => q && q.fullChunk && q.sentence && Array.isArray(q.options) && q.options.length >= 4 && q.answer)
+              .map(q => ({ ...q, b: Math.max(300, Math.min(4800, Number(q.b) || profile.theta)) }));
+            if (aiList.length >= 6) {
+              pool = aiList.concat(BENCHMARK_ITEM_BANK);
+              showToast(`🤖 已挂载 ${aiList.length} 道全新 AI 客观标定题`);
+            } else {
+              showToast('当前为预览环境，已从 ${BENCHMARK_ITEM_BANK.length} 题高频锚点库自适应抽题');
+            }
+          } else {
+            showToast('未连接云端 AI，已从内置高频锚点库自适应抽题');
+          }
+        } catch (e) {
+          showToast('已从内置高频锚点库自适应抽题');
+        }
+      }
+
+      bmState = {
+        active: true,
+        pool,
+        profile: { ...profile, catStats: JSON.parse(JSON.stringify(profile.catStats || {})) },
+        usedInRun: new Set(),
+        currentItem: null,
+        idx: 0,
+        totalTarget: 15,
+        qStartMs: 0,
+        runResults: [],
+        thetaBeforeRun: profile.theta,
+        sigmaBeforeRun: profile.sigma,
+        historySet
+      };
+
+      loadNextBenchmarkQuestion();
+    }
+
+    function getBenchmarkThreeSentences(q) {
+      return {
+        prev: String(q.prev || '').trim(),
+        mid: String(q.sentence || '').trim(),
+        next: String(q.next || '').trim()
+      };
+    }
+
+    function loadNextBenchmarkQuestion() {
+      const nextItem = selectNextAdaptiveItem(bmState.profile.theta, bmState.pool, bmState.usedInRun, bmState.historySet);
+      if (!nextItem || bmState.idx >= bmState.totalTarget) {
+        finalizeBenchmarkRun();
+        return;
+      }
+      bmState.currentItem = nextItem;
+      bmState.usedInRun.add(nextItem.fullChunk.toLowerCase());
+      bmState.qStartMs = Date.now();
+      bmState.optionsRevealed = false;
+      bmState.optionsRevealedAt = 0;
+
+      const opts = (nextItem.options || []).slice();
+      for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+      }
+      bmState.shuffledOpts = opts;
+      renderBenchmarkQuestion();
+    }
+
+    function revealBenchmarkOptions() {
+      if (bmState.optionsRevealed) return;
+      bmState.optionsRevealed = true;
+      bmState.optionsRevealedAt = Date.now();
+      renderBenchmarkQuestion();
+    }
+
+    function submitBenchmarkTypedAnswer() {
+      const inp = document.getElementById('bm-fill-input');
+      const typed = String(inp ? inp.value : '').trim();
+      if (!typed) {
+        showToast('请先输入单词，或点击下方「给出选项」');
+        return;
+      }
+      answerBenchmarkCollocation(typed, true);
+    }
+
+    function answerBenchmarkCollocation(chosen, isTypedDirect = false) {
+      const q = bmState.currentItem;
+      if (!q) return;
+      const now = Date.now();
+      const totalSec = Math.max(0.4, (now - bmState.qStartMs) / 1000);
+      const isSkipped = chosen === '__SKIP__';
+      const normalizedChosen = String(chosen || '').trim().toLowerCase();
+      const normalizedAnswer = String(q.answer || '').trim().toLowerCase();
+      const isRight = !isSkipped && normalizedChosen === normalizedAnswer;
+
+      let y = 0;
+      let cGuess = 0;
+
+      if (isSkipped) {
+        // 不会直接跳过 -> 扣分 (y = 0)
+        y = 0;
+        cGuess = 0;
+      } else if (isTypedDirect && !bmState.optionsRevealed) {
+        // 不看选项直接填空：主动提取，不扣分！
+        cGuess = 0;
+        if (isRight) {
+          y = totalSec <= 8.0 ? 1.0 : 0.88;
+        } else {
+          y = 0;
+        }
+      } else {
+        // 点出选项后作答：先扣“查看选项”分（上限 0.70），看选项时间太长继续扣分，选对不额外扣错题分
+        cGuess = 0.25;
+        const optSec = bmState.optionsRevealedAt ? Math.max(0.3, (now - bmState.optionsRevealedAt) / 1000) : totalSec;
+        if (isRight) {
+          if (optSec <= 2.5) y = 0.70;
+          else if (optSec <= 6.0) y = Number((0.70 - 0.25 * ((optSec - 2.5) / 3.5)).toFixed(3));
+          else y = 0.30;
+        } else {
+          y = 0;
+        }
+      }
+
+      const theta = bmState.profile.theta;
+      const sigma = bmState.profile.sigma;
+      const baseP = 1 / (1 + Math.exp(-(theta - q.b) / 620));
+      const expectedScore = cGuess + (1 - cGuess) * baseP;
+
+      const K = Math.max(90, Math.min(390, sigma * 0.45));
+      bmState.profile.theta = Math.max(200, Math.min(5000, theta + K * (y - expectedScore)));
+
+      const info = ((1 - cGuess) * (1 - cGuess) * baseP * (1 - baseP)) / (520 * 520);
+      const newVar = 1 / ((1 / (sigma * sigma)) + Math.max(1e-9, info));
+      bmState.profile.sigma = Math.max(95, Math.sqrt(newVar));
+      bmState.profile.totalAnswered = (bmState.profile.totalAnswered || 0) + 1;
+
+      const catKey = CHUNK_CAT_STYLES[q.cat] ? q.cat : '02';
+      if (!bmState.profile.catStats[catKey]) bmState.profile.catStats[catKey] = { sum: 0, n: 0 };
+      bmState.profile.catStats[catKey].sum += y;
+      bmState.profile.catStats[catKey].n += 1;
+
+      bmState.runResults.push({
+        item: q,
+        isRight,
+        isSkipped,
+        usedOptions: Boolean(bmState.optionsRevealed),
+        typedDirect: Boolean(isTypedDirect && !bmState.optionsRevealed),
+        y,
+        timeSec: totalSec,
+        thetaAfter: bmState.profile.theta
+      });
+
+      if (!isRight) {
+        showToast(`地道搭配：${q.fullChunk}（答案：${q.answer}）`);
+      } else if (isTypedDirect && !bmState.optionsRevealed) {
+        showToast(`⚡ 主动盲填命中：${q.fullChunk}`);
+      }
+
+      bmState.idx += 1;
+      loadNextBenchmarkQuestion();
+    }
+
+    function renderBenchmarkQuestion() {
+      const body = document.getElementById('benchmark-body');
+      const q = bmState.currentItem;
+      if (!body || !q) return;
+
+      const catStyle = CHUNK_CAT_STYLES[q.cat] || CHUNK_CAT_STYLES['02'];
+      const ctx = getBenchmarkThreeSentences(q);
+      const highlightedMid = escapeHtmlStr(ctx.mid).replace(
+        '____',
+        '<span class="inline-block px-2.5 py-0.5 mx-0.5 rounded-lg bg-sky-500/20 border-b-2 border-sky-500 text-sky-600 font-extrabold">____</span>'
+      );
+
+      const pct = Math.round(((bmState.idx + 1) / bmState.totalTarget) * 100);
+      const curRound = (bmState.profile.roundsCompleted || Math.floor((bmState.profile.totalAnswered || 0) / 15)) + 1;
+
+      const optsHtml = (bmState.shuffledOpts || q.options || []).map(opt => {
+        const safeOpt = String(opt).replace(/'/g, "\\'");
+        return `
+          <button
+            type="button"
+            onclick="answerBenchmarkCollocation('${safeOpt}', false)"
+            class="ai-chat-card py-3 px-3 rounded-2xl text-sm font-extrabold text-obsidian-ink hover:border-sky-400 transition"
+          >
+            ${escapeHtmlStr(opt)}
+          </button>
+        `;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="space-y-3 page-enter">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span class="px-2 py-0.5 rounded-md text-obsidian-ink" style="background:${catStyle.bg};border-bottom:1.5px solid ${catStyle.border};">${catStyle.label}</span>
+              <span class="text-obsidian-sage font-mono">第 ${curRound} 轮 · b=${q.b} · ${bmState.idx + 1}/${bmState.totalTarget}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-black/20 overflow-hidden">
+              <div class="h-full rounded-full bg-sky-500 transition-all duration-300" style="width:${pct}%;"></div>
+            </div>
+          </div>
+
+          <!-- 3-Sentence Full Context Card -->
+          <div class="ai-chat-card rounded-2xl p-4 space-y-2.5">
+            <div class="text-[11px] font-bold text-sky-500">
+              ${bmState.optionsRevealed ? '已展开选项（点选计时中，看太久会继续扣分）：' : '不看选项直接填入最地道搭配词（主动填对不扣分）：'}
+            </div>
+            <div class="space-y-1.5 text-[13.5px] leading-relaxed">
+              ${ctx.prev ? `<p class="text-obsidian-sage">${escapeHtmlStr(ctx.prev)}</p>` : ''}
+              <p class="font-bold text-obsidian-ink text-[15px]">${highlightedMid}</p>
+              ${ctx.next ? `<p class="text-obsidian-sage">${escapeHtmlStr(ctx.next)}</p>` : ''}
+            </div>
+            <div class="text-xs text-amber-600 font-semibold pt-1 border-t border-white/10">
+              中文意图：${escapeHtmlStr(q.promptCn)}
+            </div>
+          </div>
+
+          ${!bmState.optionsRevealed ? `
+            <!-- Stage 1: Active Fill-in-the-Blank (No Options Yet) -->
+            <div class="flex items-center gap-2">
+              <input
+                id="bm-fill-input"
+                type="text"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitBenchmarkTypedAnswer(); }"
+                placeholder="直接输入空格处的英文单词..."
+                class="ai-chat-input-field flex-1 px-3.5 py-3 rounded-2xl text-sm font-bold focus:outline-none focus:border-sky-500"
+              />
+              <button
+                type="button"
+                onclick="submitBenchmarkTypedAnswer()"
+                class="primary-cta-btn shrink-0 px-4 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold transition"
+              >
+                ✓ 提交
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onclick="revealBenchmarkOptions()"
+                class="py-2.5 px-3 rounded-2xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-xs font-extrabold text-amber-600 transition"
+              >
+                💡 给出选项（扣分）
+              </button>
+              <button
+                type="button"
+                onclick="answerBenchmarkCollocation('__SKIP__', false)"
+                class="py-2.5 px-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-obsidian-sage hover:text-obsidian-ink transition"
+              >
+                🤷 不会，下一题（扣分）
+              </button>
+            </div>
+          ` : `
+            <!-- Stage 2: Options Revealed (Deducted Receptive Mode) -->
+            <div class="grid grid-cols-2 gap-2.5">
+              ${optsHtml}
+            </div>
+            <button
+              type="button"
+              onclick="answerBenchmarkCollocation('__SKIP__', false)"
+              class="w-full py-2.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-obsidian-sage hover:text-obsidian-ink transition"
+            >
+              🤷 还是不确定，直接下一题（扣分）
+            </button>
+          `}
+        </div>
+      `;
+
+      if (!bmState.optionsRevealed) {
+        setTimeout(() => {
+          const inp = document.getElementById('bm-fill-input');
+          if (inp) inp.focus();
+        }, 40);
+      }
+    }
+
+    function saveBenchmarkWeakChunksToRaw() {
+      const weak = bmState.runResults.filter(r => !r.isRight || r.timeSec > 5.0).map(r => r.item);
+      let added = 0;
+      weak.forEach(it => {
+        const clean = String(it.fullChunk || '').trim();
+        if (!clean || rawChunks.some(r => r.chunk.toLowerCase() === clean.toLowerCase())) return;
+        rawChunks.unshift({
+          id: 'raw_bm_' + Date.now() + '_' + added,
+          chunk: clean,
+          zone: 'spoken',
+          meaning: it.promptCn || 'Benchmark 薄弱搭配',
+          examples: [{ en: it.sentence.replace('____', it.answer), cn: it.promptCn }],
+          mastered: false
+        });
+        added++;
+      });
+      if (added > 0) {
+        persistRawChunks();
+        refreshRawBookIfVisible();
+      }
+      showToast(added > 0 ? `📒 已将 ${added} 个错题/慢反应语块存入生语块本` : '这些语块已在你的生语块本中');
+    }
+
+    function finalizeBenchmarkRun() {
+      const body = document.getElementById('benchmark-body');
+      if (!body) return;
+
+      const avgSec = Number((bmState.runResults.reduce((a, r) => a + r.timeSec, 0) / Math.max(1, bmState.runResults.length)).toFixed(1));
+      const activeDirectCount = bmState.runResults.filter(r => r.isRight && r.typedDirect).length;
+      const optionAssistedCount = bmState.runResults.filter(r => r.isRight && r.usedOptions).length;
+      const rightCount = bmState.runResults.filter(r => r.isRight).length;
+
+      bmState.profile.roundsCompleted = (bmState.profile.roundsCompleted || Math.floor(Math.max(0, (bmState.profile.totalAnswered || 0) - bmState.runResults.length) / 15)) + 1;
+      bmState.profile.lastTestedAt = Date.now();
+      bmState.profile.avgSec = avgSec;
+      saveBayesProfile(bmState.profile);
+      appendBenchmarkHistory(bmState.runResults.map(r => r.item.fullChunk));
+
+      const estTheta = Math.round(bmState.profile.theta);
+      const estSigma = Math.round(bmState.profile.sigma);
+      const deltaTheta = Math.round(bmState.profile.theta - bmState.thetaBeforeRun);
+      const fsrsSummary = getInternalFsrsStatsSummary();
+
+      const catBarsHtml = ['01', '02', '03', '04'].map(cat => {
+        const stat = bmState.profile.catStats[cat] || { sum: 0, n: 0 };
+        const pct = stat.n > 0 ? Math.round((stat.sum / stat.n) * 100) : 0;
+        const st = CHUNK_CAT_STYLES[cat];
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span class="text-obsidian-ink">${st.label}</span>
+              <span class="text-obsidian-sage">${stat.n > 0 ? `${pct}% (${stat.n}题)` : '待测'}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-black/20 overflow-hidden">
+              <div class="h-full rounded-full" style="width:${pct}%;background:${st.border};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const weakCount = bmState.runResults.filter(r => !r.isRight || r.timeSec > 5.0).length;
+
+      body.innerHTML = `
+        <div class="space-y-3 page-enter">
+          <div class="ai-chat-card rounded-2xl p-4 text-center space-y-1.5">
+            <div class="text-[11px] font-bold text-obsidian-sage">第 ${bmState.profile.roundsCompleted} 轮完成 · 贝叶斯收敛估算（累计 ${bmState.profile.totalAnswered} 题）</div>
+            <div class="text-3xl font-extrabold text-sky-500">${estTheta} <span class="text-sm font-bold text-obsidian-sage">± ${estSigma} 块</span></div>
+            <div class="inline-block px-3 py-1 rounded-full bg-sky-500/15 text-xs font-extrabold text-sky-500">${getLevelLabelFromTheta(estTheta)}</div>
+            <div class="text-[11px] text-obsidian-sage pt-1">
+              主动盲填对 ${activeDirectCount} · 看选项对 ${optionAssistedCount} · 总对 ${rightCount}/${bmState.runResults.length} · 均速 ${avgSec}s
+            </div>
+            <div class="text-[11px] font-bold ${deltaTheta >= 0 ? 'text-emerald-500' : 'text-amber-500'}">
+              本轮收敛微调：${deltaTheta >= 0 ? '+' : ''}${deltaTheta} 块（误差已从 ±${Math.round(bmState.sigmaBeforeRun)} 缩至 ±${estSigma}）
+            </div>
+          </div>
+
+          <div class="ai-chat-card rounded-2xl p-3 flex items-center justify-between text-[11px]">
+            <span class="font-bold text-obsidian-ink">内部 FSRS 精确账本</span>
+            <span class="text-obsidian-sage">已刷 <strong class="text-obsidian-mint">${fsrsSummary.touched}</strong> 块 · 稳固 <strong class="text-amber-500">${fsrsSummary.stable}</strong> 块</span>
+          </div>
+
+          <div class="ai-chat-card rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-extrabold text-obsidian-ink">四类语块累积自动化雷达</div>
+            ${catBarsHtml}
+          </div>
+
+          ${weakCount > 0 ? `
+            <button
+              type="button"
+              onclick="saveBenchmarkWeakChunksToRaw()"
+              class="w-full py-2.5 rounded-2xl bg-amber-400/20 border border-amber-400/40 text-xs font-extrabold text-amber-500 transition"
+            >
+              📒 一键把本次 ${weakCount} 个错题/慢反应语块存进生语块本
+            </button>
+          ` : ''}
+
+          <button
+            type="button"
+            onclick="startBenchmarkTest(false)"
+            class="primary-cta-btn w-full py-3 rounded-2xl bg-gradient-to-r from-[#0284C7] to-[#2563EB] text-white text-xs font-extrabold transition"
+          >
+            🎯 再测 15 题进一步收窄误差区间
+          </button>
+        </div>
+      `;
+    }
+
+    refreshHomeBenchmarkSubtitle();
+    Object.assign(window, {
+      saveSeeFlowItemToRawBook,
+      openBenchmarkModal,
+      closeBenchmarkModal,
+      startBenchmarkTest,
+      answerBenchmarkCollocation,
+      revealBenchmarkOptions,
+      submitBenchmarkTypedAnswer,
+      resetBenchmarkBayesProfile,
+      saveBenchmarkWeakChunksToRaw
+    });
+    // =========================================================================
+    // 🎭 MICRO-DISCOURSE TERMINAL ARENA (Co-text Closed Loop: D1 -> Reformulation -> D2 -> Transfer)
+    // =========================================================================
+    const DISCOURSE_SCENARIOS = [
+      {
+        id: 'alex_q3',
+        tabLabel: '💼 委婉推迟死线',
+        category: '职场协商 · 拒绝并给替代方案',
+        context: '周三下午 4 点，同事 Alex 突然发消息，想把原定下周交的 Q3 报告提前到明早。',
+        speaker: 'Alex（项目同事）',
+        triggerEn: "Hey, I know this is last minute, but could you finish the Q3 report by tomorrow morning? The client really wants to see it early.",
+        triggerCn: '嘿，我知道这很临时，但你明早能把 Q3 报告赶出来吗？客户特别想早点看到。',
+        goalSteps: ['① 先表示理解对方处境', '② 说明自己手头任务已满', '③ 给出明确的替代交付时间'],
+        chunkPack: [
+          { chunk: 'I see what you mean, but...', cat: '03', meaning: '先认可对方再自然转折' },
+          { chunk: 'have a lot on my plate', cat: '02', meaning: '手头事情已排满、忙不过来' },
+          { chunk: 'push this back to ...', cat: '01', meaning: '把死线/安排往后推到……' },
+          { chunk: 'get back to you as soon as I can', cat: '04', meaning: '尽快给你回复（带时间锚点更安抚）' }
+        ],
+        nativeReformulation: "I see what you mean, and I know the client is eager to see it. The thing is, I've got a lot on my plate right now with the product launch. Could we push this back to Friday afternoon? I'll get back to you with a rough draft as soon as I can.",
+        nativeCn: '我理解你的意思，也知道客户急着看。问题是，我这会儿手头的产品上线任务实在排得太满了。我们能推迟到周五下午吗？我会尽快先把初稿发给你。',
+        diagnostics: [
+          { label: 'Context 情景边界', detail: '职场推迟工作死线请用 push this back / move the deadline，不要用偏社交聚会改期的 take a rain check。' },
+          { label: 'Co-text 跨句衔接', detail: '单说 I will get back to you 略显敷衍，顺手补上时间锚点（by Friday / as soon as I can）能显著增强闭环与安抚感。' }
+        ],
+        transferTargetId: 'client_scope'
+      },
+      {
+        id: 'mark_workflow',
+        tabLabel: '⚙️ 吐槽抵制新流程',
+        category: '职场共识 · 表达观点与后果预判',
+        context: '茶水间里，同事 Sarah 跟你聊起团队里 Mark 一直不肯切换新协作系统。',
+        speaker: 'Sarah（同组同事）',
+        triggerEn: "I really don't get why Mark is still against the new workflow. The old system clearly isn't working anymore.",
+        triggerCn: '我真搞不懂 Mark 为什么还在反对新流程，旧系统明显已经跑不通了。',
+        goalSteps: ['① 迅速接话表示同感', '② 指出他死守旧习惯（回应 old system）', '③ 委婉指出拖慢进度的后果'],
+        chunkPack: [
+          { chunk: 'I know, right?', cat: '03', meaning: '就是说啊！（极地道的口语共鸣开场）' },
+          { chunk: 'clinging to the old way of doing things', cat: '02', meaning: '死守旧做法不放（带执拗感，区别于中性 stick to）' },
+          { chunk: 'If he keeps this up, ...', cat: '04', meaning: '如果他继续这样下去……' },
+          { chunk: 'slow us all down / hold us back', cat: '01', meaning: '拖慢团队进度 / 扯我们后腿' }
+        ],
+        nativeReformulation: "I know, right? He's still clinging to the old way of doing things even though everyone else has moved on. If he keeps this up, he's going to hold the whole team back.",
+        nativeCn: '就是说啊！别人都切过来了，他还死守着以前那套做法不放。再这样下去，他会把整个团队的进度都拖慢的。',
+        diagnostics: [
+          { label: 'Co-text 跨句呼应', detail: '前文提到了 new workflow / old system，回复时用 the old way of doing things 或 his old habits 形成精准的语义照应。' },
+          { label: '搭配精准度', detail: 'drag us down 偏情绪/士气拖累；职场拖慢交付进度用 hold us back 或 slow us down 更精准。' }
+        ],
+        transferTargetId: 'leo_breakup'
+      },
+      {
+        id: 'leo_breakup',
+        tabLabel: '💔 劝好友放下过去',
+        category: '跨场景迁移 · 情感共鸣与行动提议',
+        context: '周末咖啡馆，共同好友跟你聊起 Leo 分手好几个月还走不出来。',
+        speaker: 'Emma（共同好友）',
+        triggerEn: "Honestly, I'm a bit worried about Leo. She moved to London months ago and hasn't reached out once, yet he's still talking about flying over to see her.",
+        triggerCn: '老实说我有点担心 Leo。她几个月前搬去伦敦后一次都没联系过，他居然还在说要飞过去看她。',
+        goalSteps: ['① 自然接话表示赞同', '② 点出他一直执着于过去、该向前看', '③ 提议找个时间约他出来聊聊'],
+        chunkPack: [
+          { chunk: "I'm totally with you.", cat: '03', meaning: '我完全同意你的看法（母语质感极强）' },
+          { chunk: 'clinging to the past', cat: '02', meaning: '死守过去不放（注意不加 old / his）' },
+          { chunk: 'move on', cat: '01', meaning: '翻篇；向前看（与 clinging to the past 形成反义呼应）' },
+          { chunk: 'grab a coffee and talk things through', cat: '02', meaning: '约杯咖啡把事情好好聊透' }
+        ],
+        nativeReformulation: "I'm totally with you. He's just clinging to the past, and he really needs to move on. Maybe we can grab a coffee with him this weekend and talk things through.",
+        nativeCn: '我完全同意。他就是在死守着过去，真的该往前看了。要不这周末咱们约他喝杯咖啡，陪他把心里话好好聊透。',
+        diagnostics: [
+          { label: '警惕语块迁移惯性', detail: '切忌把上一场景的 his old habits 惯性带成 his old past——past 本身不配 old，固定说 clinging to the past。' },
+          { label: '场景动词匹配', detail: '开导失恋朋友用 talk things through 或 check in on him，比泛泛叙旧的 catch up 更贴切。' }
+        ],
+        transferTargetId: 'alex_q3'
+      },
+      {
+        id: 'client_scope',
+        tabLabel: '🛡️ 守住项目范围',
+        category: '跨场景迁移 · 商务礼貌拒加需求',
+        context: '项目评审会上，客户突然提出想在不加预算的前提下，顺带把移动端 App 也一起做了。',
+        speaker: 'David（甲方负责人）',
+        triggerEn: "The web dashboard looks awesome! Since we're already building this, could your team throw in a companion iOS app before launch next month?",
+        triggerCn: '网页端看板太棒了！既然都在做了，你们团队能不能顺手在下个月上线前把配套 iOS App 也加上？',
+        goalSteps: ['① 肯定对方想法', '② 明确点出超出当前范围/时间', '③ 提出拆到下一阶段评估'],
+        chunkPack: [
+          { chunk: 'That makes total sense, though...', cat: '03', meaning: '想法完全合理，不过……' },
+          { chunk: 'out of scope', cat: '01', meaning: '超出当前项目范围' },
+          { chunk: 'stay on schedule', cat: '02', meaning: '按原定进度推进' },
+          { chunk: 'revisit this in phase two', cat: '04', meaning: '在二期重新评估推进这件事' }
+        ],
+        nativeReformulation: "I'm glad you love the dashboard, and a mobile app makes total sense down the line. The thing is, that's out of scope for this sprint if we want to stay on schedule for next month. How about we revisit this in phase two once the web version is live?",
+        nativeCn: '很高兴你喜欢这个看板，长远来看做个移动端确实很有道理。不过如果下个月要按期上线，这超出了本阶段的范围。要不网页版一上线，我们在二期立刻重新评估启动？',
+        diagnostics: [
+          { label: '礼貌软化转折', detail: '直接说 No, we cannot do that 会显得对抗；用 makes total sense down the line 先肯定长远价值，再切入 out of scope。' },
+          { label: '行动收口框架', detail: '用 How about we revisit this in phase two... 给出明确落点，既守住边界又不伤客户关系。' }
+        ],
+        transferTargetId: 'rent_negotiation'
+      },
+      {
+        id: 'rent_negotiation',
+        tabLabel: '🏠 房东涨租协商',
+        category: '生活谈判 · 有理有据谈条件',
+        context: '租约快到期，房东发邮件说下个月要把房租涨 15%。',
+        speaker: '房东 Mrs. Chen',
+        triggerEn: "Hi there, your lease is up at the end of the month. Due to rising market rates in the neighborhood, I'll need to raise the rent by 15% if you'd like to renew.",
+        triggerCn: '你好，月底租约到期。因为周边租金上涨，如果续租的话房租需要上调 15%。',
+        goalSteps: ['① 表达喜欢房子、想继续长租', '② 说明 15% 涨幅超出预算', '③ 提出折中方案（如涨 5% 或签两年）'],
+        chunkPack: [
+          { chunk: 'I really enjoy living here, and...', cat: '03', meaning: '我真的很喜欢住在这里，而且……' },
+          { chunk: 'a bit steep for my budget', cat: '02', meaning: '对我的预算来说有点太高了' },
+          { chunk: 'meet in the middle', cat: '02', meaning: '各退一步、折中一下' },
+          { chunk: 'sign a longer lease', cat: '02', meaning: '签一份更长的租约（作为筹码）' }
+        ],
+        nativeReformulation: "Thanks for reaching out—I've really enjoyed living here and would love to renew. Honestly, a 15% jump is a bit steep for my budget right now. Would you be open to meeting in the middle at 5% if I sign a two-year lease?",
+        nativeCn: '感谢联系——我一直很喜欢住在这里，也很想续租。老实说，涨 15% 对我目前的预算有点太高了。如果我签两年长约，您愿不愿意各退一步，按 5% 来续？',
+        diagnostics: [
+          { label: '避免生硬用词', detail: '说 too expensive 偏直白；用 a bit steep for my budget 更地道且保留协商余地。' },
+          { label: '筹码句式框架', detail: 'Would you be open to ... if I ...? 是英语谈判里极高情商的互惠句型。' }
+        ],
+        transferTargetId: 'alex_q3'
+      }
+    ];
+
+    let dcState = {
+      scenarios: DISCOURSE_SCENARIOS.slice(),
+      activeIdx: 0,
+      step: 'draft1', // 'draft1' | 'reformulation' | 'draft2' | 'done'
+      hidePack: false, // true during Cross-Scenario Transfer
+      draft1Text: '',
+      draft2Text: '',
+      feedback: null,
+      loading: false,
+      doubtAnswer: '',
+      editingGoals: false,
+      echoTimer: null
+    };
+
+    function initDiscourseArena() {
+      renderDiscourseScenarioPills();
+      renderDiscourseStage();
+    }
+
+    function selectDiscourseScenario(idx, isTransfer = false) {
+      if (idx < 0 || idx >= dcState.scenarios.length) return;
+      clearTimeout(dcState.echoTimer);
+      dcState.activeIdx = idx;
+      dcState.step = 'draft1';
+      dcState.hidePack = Boolean(isTransfer);
+      dcState.draft1Text = '';
+      dcState.draft2Text = '';
+      dcState.feedback = null;
+      dcState.loading = false;
+      dcState.doubtAnswer = '';
+      dcState.editingGoals = false;
+      renderDiscourseScenarioPills();
+      renderDiscourseStage();
+    }
+
+    function renderDiscourseScenarioPills() {
+      const wrap = document.getElementById('discourse-scenario-pills');
+      if (!wrap) return;
+      wrap.innerHTML = dcState.scenarios.map((sc, i) => {
+        const active = i === dcState.activeIdx;
+        return `
+          <button
+            type="button"
+            onclick="selectDiscourseScenario(${i}, false)"
+            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              active
+                ? 'bg-violet-500/20 border-violet-400/50 text-obsidian-ink'
+                : 'bg-white/[0.04] border-white/10 text-obsidian-sage hover:text-obsidian-ink'
+            }"
+          >
+            ${escapeHtmlStr(sc.tabLabel)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleDiscourseChunkPack() {
+      dcState.hidePack = !dcState.hidePack;
+      renderDiscourseStage();
+    }
+
+    function playDiscourseAuditoryEcho(textStr, btnEl) {
+      // Michael Lewis Ch.9 p.159: listen -> 2.5s silent auditory echo -> repeat aloud
+      speakRawChunk(textStr, btnEl);
+      clearTimeout(dcState.echoTimer);
+      showToast('🎧 先听原声，停顿 2–3 秒用“听觉回声”回味节奏后再开口跟读');
+      dcState.echoTimer = setTimeout(() => {
+        showToast('🗣️ 现在趁回声还在，用自然语速说一遍！');
+      }, 2800);
+    }
+
+    function saveDiscourseChunkToRaw(chunkText, meaningText, exampleEn, btnEl) {
+      const clean = String(chunkText || '').trim();
+      if (!clean) return;
+      if (!rawChunks.some(r => r.chunk.toLowerCase() === clean.toLowerCase())) {
+        rawChunks.unshift({
+          id: 'raw_dc_' + Date.now(),
+          chunk: clean,
+          zone: 'spoken',
+          meaning: meaningText || '来自真实语篇实战重构',
+          examples: exampleEn ? [{ en: exampleEn, cn: '' }] : [],
+          mastered: false
+        });
+        persistRawChunks();
+        refreshRawBookIfVisible();
+      }
+      if (btnEl) {
+        btnEl.textContent = '✓ 已收录';
+        btnEl.className = 'shrink-0 px-2 py-0.5 rounded-lg bg-emerald-400/20 border border-emerald-400/40 text-[10.5px] font-bold text-obsidian-mint';
+      }
+      showToast(`📒 已将「${clean}」分流收录进生语块本`);
+    }
+
+    async function submitDiscourseDraft(isDraft2 = false) {
+      const sc = dcState.scenarios[dcState.activeIdx];
+      const ta = document.getElementById(isDraft2 ? 'discourse-draft2-input' : 'discourse-draft1-input');
+      const userDraft = String(ta ? ta.value : '').trim();
+      if (!userDraft || userDraft.split(/\s+/).length < 3) {
+        showToast('请写出至少 1–2 句完整的英文回复再提交');
+        return;
+      }
+
+      if (isDraft2) {
+        dcState.draft2Text = userDraft;
+      } else {
+        dcState.draft1Text = userDraft;
+      }
+      dcState.loading = true;
+      dcState.doubtAnswer = '';
+      renderDiscourseStage();
+
+      let aiFeedback = null;
+      try {
+        const resp = await apiCloudRequest('/api/chat', {
+          messages: [{
+            role: 'user',
+            content: `你是遵循 Michael Lewis《The Lexical Approach》的英语语篇教练（只做 Reformulation 整段地道重构对比与 Context/Co-text 诊断，不做机械语法红笔纠错）。
+场景：${sc.context}
+对方说：${sc.triggerEn}
+交际任务：${sc.goalSteps.join(' -> ')}
+用户${isDraft2 ? '第二稿(Draft 2 重演)' : '初稿(Draft 1)'}：${userDraft}
+
+请严格返回合法 JSON：
+{
+  "reply": "一句话评估交际意图达成度与自发亮点",
+  "chunks": [
+    { "chunk": "重构中值得收录的核心语块", "cat": "01/02/03/04", "meaning": "中文释义与边界", "examples": [{ "en": "同场景自然例句", "cn": "中文" }] }
+  ],
+  "assembly": {
+    "en": "保留用户原意但最地道的母语者整段重构版本(2-3句)",
+    "cn": "重构版的自然中文意译",
+    "parts": [
+      { "text": "诊断标题(如 Context错配/Co-text衔接)", "cat": "诊断说明文字" }
+    ]
+  }
+}`
+          }]
+        });
+
+        if (resp && resp.ok && resp.data) {
+          const d = resp.data;
+          const cand = (d.reply && typeof d.reply === 'object') ? d.reply : (d.response && typeof d.response === 'object') ? d.response : d;
+          const asm = (cand && cand.assembly && typeof cand.assembly === 'object') ? cand.assembly : (d.assembly || null);
+          const chs = Array.isArray(cand.chunks) ? cand.chunks : (Array.isArray(d.chunks) ? d.chunks : []);
+          if (asm && asm.en) {
+            aiFeedback = {
+              source: 'cloud',
+              verdict: String(cand.reply || d.reply || '交际意图已达成，以下是母语者同情景整段重构对比：'),
+              reformulationEn: String(asm.en),
+              reformulationCn: String(asm.cn || ''),
+              diagnostics: Array.isArray(asm.parts) && asm.parts.length
+                ? asm.parts.map(p => ({ label: String(p.text || '语境诊断'), detail: String(p.cat || '') }))
+                : sc.diagnostics,
+              extractedChunks: chs.length ? chs : sc.chunkPack.map(c => ({ chunk: c.chunk, cat: c.cat, meaning: c.meaning, examples: [{ en: sc.nativeReformulation, cn: '' }] }))
+            };
+          }
+        }
+      } catch (e) {}
+
+      if (!aiFeedback) {
+        // Rich local fallback diagnostic comparing user draft against scenario's native reformulation & chunks
+        const lowerDraft = userDraft.toLowerCase();
+        const usedPacks = sc.chunkPack.filter(p => {
+          const core = p.chunk.replace(/\.\.\./g, '').trim().toLowerCase().split(/\s+/).slice(0, 2).join(' ');
+          return core && lowerDraft.includes(core);
+        });
+        const localDiags = sc.diagnostics.slice();
+        if (/rain check/i.test(userDraft) && sc.id === 'alex_q3') {
+          localDiags.unshift({ label: 'Context 情景错配提醒', detail: '你用到了 take a rain check——它适合婉拒社交邀约，推迟客户报告死线建议改为 push this back to Friday。' });
+        }
+        aiFeedback = {
+          source: 'local',
+          verdict: isDraft2
+            ? `✨ Draft 2 重演完成！${usedPacks.length ? `你自然融入了 ${usedPacks.length} 个核心语块（${usedPacks.map(x => x.chunk).join(' / ')}），语篇流畅度明显提升。` : '整段逻辑闭环完整，已成功内化该情景的话语节奏。'}`
+            : `交际意图已表达出来${usedPacks.length ? `（亮点：主动调用了 ${usedPacks.map(x => x.chunk).join(' / ')}）` : ''}。请对照下方母语者整段重构，注意上下文衔接与搭配边界，然后立刻带着新体感再演一遍（Draft 2）！`,
+          reformulationEn: sc.nativeReformulation,
+          reformulationCn: sc.nativeCn,
+          diagnostics: localDiags,
+          extractedChunks: sc.chunkPack.map(c => ({ chunk: c.chunk, cat: c.cat, meaning: c.meaning, examples: [{ en: sc.nativeReformulation, cn: sc.nativeCn }] }))
+        };
+      }
+
+      dcState.feedback = aiFeedback;
+      dcState.loading = false;
+      dcState.step = isDraft2 ? 'done' : 'reformulation';
+      renderDiscourseStage();
+    }
+
+    function startDiscourseDraft2() {
+      dcState.step = 'draft2';
+      renderDiscourseStage();
+      setTimeout(() => {
+        const ta = document.getElementById('discourse-draft2-input');
+        if (ta) ta.focus();
+      }, 60);
+    }
+
+    function startCrossScenarioTransfer() {
+      const sc = dcState.scenarios[dcState.activeIdx];
+      let nextIdx = dcState.scenarios.findIndex(s => s.id === sc.transferTargetId);
+      if (nextIdx < 0 || nextIdx === dcState.activeIdx) {
+        nextIdx = (dcState.activeIdx + 1) % dcState.scenarios.length;
+      }
+      selectDiscourseScenario(nextIdx, true);
+      showToast('🚀 已进入跨场景迁移模式（已默认隐藏语块提示，逼出自主调用）');
+    }
+
+    async function askDiscourseDoubt() {
+      const sc = dcState.scenarios[dcState.activeIdx];
+      const inp = document.getElementById('discourse-doubt-input');
+      const q = String(inp ? inp.value : '').trim();
+      if (!q) return;
+      dcState.doubtAnswer = '⏳ 正在按 Lexical Approach 核对搭配与语境边界...';
+      renderDiscourseStage();
+
+      try {
+        const resp = await apiCloudRequest('/api/chat', {
+          messages: [{
+            role: 'user',
+            content: `在场景「${sc.context}」下，用户刚写了「${dcState.draft2Text || dcState.draft1Text}」，现在主动追问拿不准的表达：「${q}」。请用 2–3 句简洁中文从搭配习惯（Co-text）与情景得体度（Context）直接回答行不行、以及母语者怎么说。`
+          }]
+        });
+        if (resp && resp.ok && resp.data) {
+          const d = resp.data;
+          const ans = typeof d.reply === 'string' ? d.reply : (typeof d.response === 'string' ? d.response : JSON.stringify(d.reply || d));
+          dcState.doubtAnswer = ans;
+        } else {
+          dcState.doubtAnswer = `（本地预览模式）部署到 Cloudflare 线上后，这里会实时调用云端 AI 核对「${q}」在该情景下的搭配边界与自然度。`;
+        }
+      } catch (e) {
+        dcState.doubtAnswer = '网络暂不可用，请稍后重试。';
+      }
+      renderDiscourseStage();
+    }
+
+    function toggleDiscourseBuilder(forceClose = false) {
+      const drawer = document.getElementById('discourse-builder-drawer');
+      if (!drawer) return;
+      if (forceClose) {
+        drawer.classList.add('hidden');
+      } else {
+        drawer.classList.toggle('hidden');
+      }
+    }
+
+    function setDiscourseBuilderMode(mode) {
+      const aiBtn = document.getElementById('dc-bmode-ai');
+      const manBtn = document.getElementById('dc-bmode-manual');
+      const aiPanel = document.getElementById('dc-builder-ai-panel');
+      const manPanel = document.getElementById('dc-builder-manual-panel');
+      if (!aiPanel || !manPanel) return;
+      const isAi = mode !== 'manual';
+      aiPanel.classList.toggle('hidden', !isAi);
+      manPanel.classList.toggle('hidden', isAi);
+      if (aiBtn) {
+        aiBtn.className = isAi
+          ? 'px-2.5 py-1 rounded-lg font-extrabold bg-amber-400/20 border border-amber-400/40 text-amber-600 transition'
+          : 'px-2.5 py-1 rounded-lg font-semibold bg-white/[0.06] border border-white/10 text-obsidian-sage transition';
+      }
+      if (manBtn) {
+        manBtn.className = !isAi
+          ? 'px-2.5 py-1 rounded-lg font-extrabold bg-violet-500/20 border border-violet-400/40 text-obsidian-ink transition'
+          : 'px-2.5 py-1 rounded-lg font-semibold bg-white/[0.06] border border-white/10 text-obsidian-sage transition';
+      }
+    }
+
+    function createManualDiscourseScenario() {
+      const ctxVal = String(document.getElementById('dc-manual-context')?.value || '').trim();
+      const trigVal = String(document.getElementById('dc-manual-trigger')?.value || '').trim();
+      const goalVal = String(document.getElementById('dc-manual-goal')?.value || '').trim();
+      if (!trigVal) {
+        showToast('请先粘贴或输入对方的英文触发话语');
+        return;
+      }
+      const shortTitle = ctxVal ? ctxVal.slice(0, 8) : '自建真实对话';
+      const newSc = {
+        id: 'manual_sc_' + Date.now(),
+        tabLabel: `✍️ ${shortTitle}`,
+        category: '用户自建 · 真实世界语篇实战',
+        context: ctxVal || '你在真实生活中遇到的对话场景',
+        speaker: '真实对话方',
+        triggerEn: trigVal,
+        triggerCn: '（你手动输入的真实触发语境）',
+        goalSteps: goalVal ? goalVal.split(/[，,、|]/).map(s => s.trim()).filter(Boolean) : ['自然承接对方话头', '清晰表达核心立场', '给出自然收尾'],
+        chunkPack: [],
+        nativeReformulation: '提交你的 Draft 1 后，云端 AI 将直接为你生成该真实场景的母语者整段重构（Reformulation）。',
+        nativeCn: '',
+        diagnostics: [{ label: '真实语境实战', detail: '部署在线上 Cloudflare 后，提交 Draft 1 会针对你粘贴的这段真实对话做逐句 Reformulation 诊断。' }],
+        transferTargetId: 'alex_q3'
+      };
+      dcState.scenarios.unshift(newSc);
+      toggleDiscourseBuilder(true);
+      selectDiscourseScenario(0, true);
+      showToast('✨ 已载入你自建的真实场景，直接写出你的回复吧！');
+    }
+
+    function parseGoalStepsInput(raw) {
+      return String(raw || '')
+        .split(/[\n/｜|，,、]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function toggleEditDiscourseGoals() {
+      dcState.editingGoals = !dcState.editingGoals;
+      renderDiscourseStage();
+      if (dcState.editingGoals) {
+        setTimeout(() => {
+          const inp = document.getElementById('dc-edit-goals-input');
+          if (inp) inp.focus();
+        }, 40);
+      }
+    }
+
+    function saveEditedDiscourseGoals() {
+      const sc = dcState.scenarios[dcState.activeIdx];
+      const inp = document.getElementById('dc-edit-goals-input');
+      if (!sc || !inp) return;
+      const steps = parseGoalStepsInput(inp.value);
+      if (!steps.length) {
+        showToast('请至少填写 1 个交际闭环步骤');
+        return;
+      }
+      sc.goalSteps = steps;
+      dcState.editingGoals = false;
+      renderDiscourseStage();
+      showToast('✓ 已更新交际闭环步骤');
+    }
+
+    async function generateAiDiscourseScenario() {
+      const topicVal = String(document.getElementById('dc-ai-topic-input')?.value || '').trim();
+      const customGoalsRaw = String(document.getElementById('dc-ai-goals-input')?.value || '').trim();
+      const customGoalSteps = parseGoalStepsInput(customGoalsRaw);
+      const blindMode = Boolean(document.getElementById('dc-ai-blind-toggle')?.checked);
+      const userSpec = (topicVal ? `围绕用户指定的主题或目标语块「${topicVal}」` : '随机挑选一个高频真实生活或职场场景')
+        + (customGoalSteps.length ? `，并严格按照用户指定的交际闭环步骤「${customGoalSteps.join(' -> ')}」来设计对白与重构范例` : '，并由你自动设计最贴合该场景的 3 步交际闭环');
+
+      showToast(topicVal ? `🤖 正在围绕「${topicVal}」构筑真实微语篇场景...` : '🤖 正在让云端 AI 构筑全新真实微语篇场景...');
+      try {
+        const resp = await apiCloudRequest('/api/chat', {
+          messages: [{
+            role: 'user',
+            content: `请${userSpec}，创建一个遵循 Michael Lewis Co-text 理论的真实微语篇实战场景（Minimum Co-text Unit）。返回合法 JSON：{ "reply": "场景短标题(6字内)", "assembly": { "en": "母语者2-3句整段重构范例", "cn": "重构范例中文意译", "parts": [{ "text": "情景设定(中文1句)", "cat": "对方触发话语(地道英文2句)" }, { "text": "交际3步目标(用|分隔)", "cat": "对方触发话语中文翻译" }] }, "chunks": [{ "chunk": "核心共现语块", "cat": "01/02/03/04", "meaning": "中文释义" }] }`
+          }]
+        });
+        if (resp && resp.ok && resp.data) {
+          const d = resp.data;
+          const cand = (d.reply && typeof d.reply === 'object') ? d.reply : (d.response && typeof d.response === 'object') ? d.response : d;
+          const asm = cand.assembly || d.assembly;
+          const chs = Array.isArray(cand.chunks) ? cand.chunks : (Array.isArray(d.chunks) ? d.chunks : []);
+          if (asm && asm.en && Array.isArray(asm.parts) && asm.parts.length >= 2) {
+            const labelBase = (typeof cand.reply === 'string' && cand.reply.length <= 12) ? cand.reply : (topicVal ? topicVal.slice(0, 8) : 'AI 定制场景');
+            const newSc = {
+              id: 'ai_sc_' + Date.now(),
+              tabLabel: `✨ ${labelBase}`,
+              category: 'AI 定向构筑 · 真实微语篇',
+              context: String(asm.parts[0].text || (topicVal ? `围绕「${topicVal}」的真实沟通场景` : '真实日常沟通情景')),
+              speaker: '对话伙伴',
+              triggerEn: String(asm.parts[0].cat || ''),
+              triggerCn: String(asm.parts[1].cat || ''),
+              goalSteps: customGoalSteps.length ? customGoalSteps : String(asm.parts[1].text || '承接话头|说明核心意图|自然收尾').split('|').map(s => s.trim()).filter(Boolean),
+              chunkPack: chs.map(c => ({ chunk: c.chunk, cat: c.cat || '02', meaning: c.meaning || '' })),
+              nativeReformulation: String(asm.en),
+              nativeCn: String(asm.cn || ''),
+              diagnostics: [{ label: '语篇重构对照', detail: '对比母语者重构版的开头承接词与句末收口搭配，注意保持跨句 Co-text 连贯。' }],
+              transferTargetId: 'alex_q3'
+            };
+            dcState.scenarios.unshift(newSc);
+            toggleDiscourseBuilder(true);
+            selectDiscourseScenario(0, blindMode);
+            showToast(`✨ 已构筑场景「${labelBase}」！`);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // Offline preview fallback: if user typed a custom topic, still build a usable preview scenario immediately!
+      if (topicVal) {
+        const previewSc = {
+          id: 'preview_custom_' + Date.now(),
+          tabLabel: `✨ ${topicVal.slice(0, 8)}`,
+          category: '自定义场景预览（线上连 AI 自动生成完整对白）',
+          context: `你指定的练习主题 / 目标语块：「${topicVal}」。`,
+          speaker: '对话伙伴',
+          triggerEn: `Hey, I wanted to quickly check in with you about "${topicVal}"—what do you think we should do next?`,
+          triggerCn: `嗨，我想快速跟你聊一下关于「${topicVal}」的事——你觉得我们接下来该怎么办？`,
+          goalSteps: customGoalSteps.length ? customGoalSteps : ['① 自然承接话头', `② 主动调用「${topicVal}」相关表达`, '③ 给出清晰收尾'],
+          chunkPack: [{ chunk: topicVal, cat: '02', meaning: '你指定的目标表达 / 主题核心' }],
+          nativeReformulation: '部署到 Cloudflare 线上后，AI 会根据你输入的主题自动生成逼真的 2 句触发对白，并对你的 Draft 1 给出专属母语者整段重构。',
+          nativeCn: '',
+          diagnostics: [{ label: '预览提示', detail: '当前为本地预览环境；推送到 Cloudflare 后即可实时生成专属场景与 AI 重构诊断。' }],
+          transferTargetId: 'alex_q3'
+        };
+        dcState.scenarios.unshift(previewSc);
+        toggleDiscourseBuilder(true);
+        selectDiscourseScenario(0, blindMode);
+        showToast(`✨ 已创建「${topicVal}」自定义场景`);
+        return;
+      }
+
+      const nextIdx = (dcState.activeIdx + 1) % dcState.scenarios.length;
+      toggleDiscourseBuilder(true);
+      selectDiscourseScenario(nextIdx, blindMode);
+      showToast('已切换到下一个真实语篇场景');
+    }
+
+    function renderDiscourseStage() {
+      const stage = document.getElementById('practice-stage');
+      const stepPill = document.getElementById('discourse-step-pill');
+      const sc = dcState.scenarios[dcState.activeIdx];
+      if (!stage || !sc) return;
+
+      const stepLabels = {
+        draft1: 'Step 1/3 · D1 初稿实战',
+        reformulation: 'Step 2/3 · 地道重构对比',
+        draft2: 'Step 3/3 · D2 带着新语块重演',
+        done: '🏆 闭环达成 · 可跨场景迁移'
+      };
+      if (stepPill) stepPill.textContent = stepLabels[dcState.step] || '真实语篇实战';
+
+      const speakTriggerAttr = String(sc.triggerEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const goalsHtml = sc.goalSteps.map(g => `<span class="px-2 py-0.5 rounded-lg bg-violet-500/10 border border-violet-400/25 text-[11px] font-bold text-obsidian-ink">${escapeHtmlStr(g)}</span>`).join('');
+
+      const packChipsHtml = sc.chunkPack.map(p => {
+        const st = CHUNK_CAT_STYLES[p.cat] || CHUNK_CAT_STYLES['02'];
+        return `
+          <div class="ai-chat-example-box px-2.5 py-1.5 rounded-xl space-y-0.5">
+            <span class="text-xs font-extrabold text-obsidian-ink px-1.5 py-0.5 rounded" style="background:${st.bg};border-bottom:1.5px solid ${st.border};">${escapeHtmlStr(p.chunk)}</span>
+            <div class="text-[10.5px] text-obsidian-sage">${escapeHtmlStr(p.meaning)}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Context + Trigger Card (always visible at top)
+      const triggerCardHtml = `
+        <div class="bento-glass rounded-[24px] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-violet-500">${escapeHtmlStr(sc.category)}</span>
+            <button type="button" onclick="toggleDiscourseChunkPack()" class="text-[11px] font-bold text-obsidian-sage hover:text-obsidian-ink">
+              ${dcState.hidePack ? '👁️ 展开语块弹药' : '🙈 隐藏提示(盲写)'}
+            </button>
+          </div>
+          <p class="text-xs text-obsidian-sage leading-relaxed">📍 ${escapeHtmlStr(sc.context)}</p>
+
+          <!-- Co-text Speaker Bubble -->
+          <div class="ai-chat-example-box p-3.5 rounded-2xl space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-obsidian-mint">💬 ${escapeHtmlStr(sc.speaker)} 刚说：</span>
+              <button type="button" onclick="speakRawChunk('${speakTriggerAttr}', this)" class="px-2.5 py-1 rounded-lg bg-emerald-400/15 text-[11px] font-bold text-obsidian-mint cursor-pointer">🔊 听原声</button>
+            </div>
+            <div class="example-selectable-text select-none text-xs sm:text-[13px] font-bold text-obsidian-ink leading-relaxed">“${highlightChunkInSentence(sc.triggerEn, '', {})}”</div>
+            <div class="text-[11px] text-obsidian-sage">${escapeHtmlStr(sc.triggerCn)}</div>
+          </div>
+
+          <!-- Communicative Goal (AI-filled + User Editable) -->
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold text-obsidian-sage">交际闭环：</span>
+              ${goalsHtml}
+              <button
+                type="button"
+                onclick="toggleEditDiscourseGoals()"
+                class="px-2 py-0.5 rounded-lg bg-white/[0.08] hover:bg-violet-500/15 border border-white/10 text-[10.5px] font-bold text-obsidian-sage hover:text-violet-500 transition"
+                title="修改交际闭环步骤"
+              >
+                ${dcState.editingGoals ? '取消' : '✎ 修改'}
+              </button>
+            </div>
+            ${dcState.editingGoals ? `
+              <div class="flex items-center gap-1.5 pt-1">
+                <input
+                  id="dc-edit-goals-input"
+                  type="text"
+                  value="${escapeHtmlStr(sc.goalSteps.join(' / '))}"
+                  onkeydown="if (event.key === 'Enter') { event.preventDefault(); saveEditedDiscourseGoals(); }"
+                  placeholder="用 / 或逗号分隔每一步目标..."
+                  class="ai-chat-input-field flex-1 px-2.5 py-1.5 rounded-xl text-xs"
+                />
+                <button
+                  type="button"
+                  onclick="saveEditedDiscourseGoals()"
+                  class="shrink-0 px-3 py-1.5 rounded-xl bg-violet-500 hover:bg-violet-600 text-white text-[11px] font-extrabold transition"
+                >
+                  ✓ 保存
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          ${!dcState.hidePack ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 border-t border-white/10">
+              ${packChipsHtml}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      if (dcState.loading) {
+        stage.innerHTML = triggerCardHtml + `
+          <div class="bento-glass rounded-[24px] p-6 text-center space-y-2 page-enter">
+            <div class="text-sm font-extrabold text-obsidian-ink">⏳ 正在生成母语者整段重构对比（Reformulation）...</div>
+            <p class="text-xs text-obsidian-sage">正在诊断你的 Context 情景得体度与 Co-text 跨句衔接</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (dcState.step === 'draft1') {
+        stage.innerHTML = triggerCardHtml + `
+          <div class="bento-glass rounded-[24px] p-4 space-y-3 page-enter">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-obsidian-ink">✍️ 你的真实回复（Draft 1 · 写出 2–3 句完整话语）</span>
+              <span class="text-[10.5px] text-obsidian-sage">当作真在发消息，不必纠结完美</span>
+            </div>
+            <textarea
+              id="discourse-draft1-input"
+              rows="4"
+              placeholder="顺着对方的话头直接回 2–3 句英文，例如：I see what you mean, but..."
+              class="ai-chat-input-field w-full p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-violet-400"
+            >${escapeHtmlStr(dcState.draft1Text)}</textarea>
+            <button
+              type="button"
+              onclick="submitDiscourseDraft(false)"
+              class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white text-sm font-extrabold shadow-lg transition"
+            >
+              发送并查看母语者重构对比 →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (dcState.step === 'draft2') {
+        stage.innerHTML = triggerCardHtml + `
+          <div class="bento-glass rounded-[24px] p-4 space-y-3 border border-emerald-400/40 page-enter">
+            <div class="space-y-1">
+              <span class="text-xs font-extrabold text-obsidian-mint">🔁 Draft 2 带着新语块立刻重演（内化成功体感）</span>
+              <p class="text-[11px] text-obsidian-sage">不要机械背诵，用自己的语气把刚吸收的地道语块自然组织进这 2–3 句话里。</p>
+            </div>
+            <textarea
+              id="discourse-draft2-input"
+              rows="4"
+              placeholder="带着刚才的新语块，再完整自然地说一遍..."
+              class="ai-chat-input-field w-full p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-emerald-400"
+            >${escapeHtmlStr(dcState.draft2Text)}</textarea>
+            <button
+              type="button"
+              onclick="submitDiscourseDraft(true)"
+              class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-sm font-extrabold shadow-lg transition"
+            >
+              ✓ 提交 Draft 2 完成内化验收
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Reformulation OR Done screen
+      const fb = dcState.feedback;
+      const isDone = dcState.step === 'done';
+      const userTextShown = isDone ? dcState.draft2Text : dcState.draft1Text;
+      const speakRefAttr = String(fb.reformulationEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+      const diagHtml = (fb.diagnostics || []).map(d => `
+        <div class="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/25 space-y-0.5">
+          <div class="text-[11px] font-extrabold text-amber-600">🔎 ${escapeHtmlStr(d.label)}</div>
+          <div class="text-[11.5px] text-obsidian-ink/85 leading-relaxed">${escapeHtmlStr(d.detail)}</div>
+        </div>
+      `).join('');
+
+      const extractHtml = (fb.extractedChunks || []).map(ch => {
+        const st = CHUNK_CAT_STYLES[ch.cat] || CHUNK_CAT_STYLES['02'];
+        const already = rawChunks.some(r => r.chunk.toLowerCase() === String(ch.chunk || '').toLowerCase());
+        const safeC = String(ch.chunk || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const safeM = String(ch.meaning || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const safeE = String((ch.examples && ch.examples[0] && ch.examples[0].en) || fb.reformulationEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/20 border border-white/10">
+            <div class="min-w-0">
+              <span class="text-xs font-extrabold text-obsidian-ink px-1.5 py-0.5 rounded" style="background:${st.bg};border-bottom:1.5px solid ${st.border};">${escapeHtmlStr(ch.chunk)}</span>
+              <span class="text-[11px] text-obsidian-sage ml-1.5">${escapeHtmlStr(ch.meaning)}</span>
+            </div>
+            <button
+              type="button"
+              onclick="saveDiscourseChunkToRaw('${safeC}', '${safeM}', '${safeE}', this)"
+              class="shrink-0 px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold transition ${
+                already
+                  ? 'bg-emerald-400/20 border border-emerald-400/40 text-obsidian-mint'
+                  : 'bg-amber-300 hover:bg-amber-200 text-[#1D1504]'
+              }"
+            >
+              ${already ? '✓ 已收录' : '＋ 存语块本'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      stage.innerHTML = `
+        <div class="bento-glass rounded-[24px] p-4 space-y-3.5 page-enter">
+          <div class="text-xs font-bold text-obsidian-ink leading-relaxed">${escapeHtmlStr(fb.verdict)}</div>
+
+          <!-- Side-by-Side Reformulation Comparison -->
+          <div class="grid grid-cols-1 gap-2.5">
+            <div class="p-3.5 rounded-2xl bg-black/20 border border-white/10 space-y-1">
+              <div class="text-[10.5px] font-bold text-obsidian-sage">${isDone ? '✨ 你的 Draft 2（重演版）' : '📝 你的 Draft 1（初稿）'}</div>
+              <div class="text-xs sm:text-[13px] text-obsidian-ink leading-relaxed">${escapeHtmlStr(userTextShown)}</div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/35 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold text-obsidian-mint">🌟 母语者同情景整段重构（Reformulation）</span>
+                <button
+                  type="button"
+                  onclick="playDiscourseAuditoryEcho('${speakRefAttr}', this)"
+                  class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-400/20 border border-emerald-400/40 text-[11px] font-bold text-obsidian-mint cursor-pointer"
+                >
+                  🎧 2秒听觉回声跟读
+                </button>
+              </div>
+              <div class="example-selectable-text select-none text-xs sm:text-[13.5px] font-bold text-obsidian-ink leading-relaxed">“${highlightChunkInSentence(fb.reformulationEn, '', {})}”</div>
+              ${fb.reformulationCn ? `<div class="text-[11px] text-obsidian-sage">${escapeHtmlStr(fb.reformulationCn)}</div>` : ''}
+            </div>
+          </div>
+
+          <!-- Context & Co-text Diagnostics -->
+          <div class="space-y-2">
+            ${diagHtml}
+          </div>
+
+          <!-- Active Doubt Check (Lewis Ch.11 p.178) -->
+          <div class="p-3 rounded-2xl bg-black/20 border border-white/10 space-y-2">
+            <div class="text-[11px] font-bold text-obsidian-sage">❓ 主动核对拿不准的表达（如：我写的 xxx 地道吗？）</div>
+            <div class="flex items-center gap-2">
+              <input
+                id="discourse-doubt-input"
+                type="text"
+                onkeydown="if (event.key === 'Enter') { event.preventDefault(); askDiscourseDoubt(); }"
+                placeholder="输入你想核对的表达..."
+                class="ai-chat-input-field flex-1 px-3 py-2 rounded-xl text-xs"
+              />
+              <button type="button" onclick="askDiscourseDoubt()" class="shrink-0 px-3 py-2 rounded-xl bg-violet-500/20 border border-violet-400/40 text-xs font-bold text-obsidian-ink">核对</button>
+            </div>
+            ${dcState.doubtAnswer ? `<div class="text-[11.5px] text-obsidian-ink/90 leading-relaxed pt-1">${escapeHtmlStr(dcState.doubtAnswer)}</div>` : ''}
+          </div>
+
+          <!-- Chunk Triage to Raw Book -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold text-obsidian-sage">📒 语块分流收录（点按直接收入生语块本）：</div>
+            ${extractHtml}
+          </div>
+
+          <!-- Core Action Buttons -->
+          <div class="pt-1 space-y-2">
+            ${!isDone ? `
+              <button
+                type="button"
+                onclick="startDiscourseDraft2()"
+                class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-sm font-extrabold shadow-lg transition"
+              >
+                🔁 带着新语块再演一遍（Draft 2 · 核心内化）
+              </button>
+            ` : `
+              <button
+                type="button"
+                onclick="startCrossScenarioTransfer()"
+                class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white text-sm font-extrabold shadow-lg transition"
+              >
+                🚀 跨场景迁移验收（无语块提示盲演）→
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    Object.assign(window, {
+      initDiscourseArena,
+      selectDiscourseScenario,
+      toggleDiscourseChunkPack,
+      playDiscourseAuditoryEcho,
+      saveDiscourseChunkToRaw,
+      submitDiscourseDraft,
+      startDiscourseDraft2,
+      startCrossScenarioTransfer,
+      askDiscourseDoubt,
+      toggleDiscourseBuilder,
+      setDiscourseBuilderMode,
+      toggleEditDiscourseGoals,
+      saveEditedDiscourseGoals,
+      createManualDiscourseScenario,
+      generateAiDiscourseScenario
+    });
   </script>
+
+  <!-- 📊 Lexical Chunk Benchmark Modal -->
+  <div
+    id="benchmark-modal"
+    class="hidden fixed inset-0 z-[9550] bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+    onclick="if (event.target === this) closeBenchmarkModal()"
+  >
+    <div class="ai-chat-surface w-full sm:max-w-lg max-h-[88vh] rounded-t-[28px] sm:rounded-[28px] border border-sky-400/30 flex flex-col overflow-hidden shadow-2xl">
+      <div class="ai-chat-header px-4 py-3.5 border-b flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-base">📊</span>
+            <h3 class="text-sm font-extrabold text-obsidian-ink">语块水平 Benchmark</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-400/15 border border-sky-400/35 text-sky-500">
+              学测分离 · 真实高频
+            </span>
+          </div>
+          <p class="text-[11px] text-obsidian-sage truncate mt-0.5">基于 Michael Lewis 语块理论：测广度 × 搭配精确度 × 提取速度</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeBenchmarkModal()"
+          class="w-8 h-8 rounded-xl bg-white/[0.08] hover:bg-white/[0.16] text-xs font-bold text-obsidian-sage hover:text-obsidian-ink flex items-center justify-center transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="benchmark-body" class="flex-1 overflow-y-auto p-4 space-y-3.5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
 
   <!-- AI Inspiration Quick-Ask Modal -->
   <div
@@ -19123,6 +21984,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       <!-- Quick Prompt Chips -->
       <div class="ai-chat-header px-4 py-2 border-b flex items-center gap-1.5 overflow-x-auto shrink-0">
         <span class="text-[10.5px] text-obsidian-sage shrink-0">试试问：</span>
+        <button type="button" onclick="askAiChatPreset('我对于“上班”的概念越来越模糊，对于“职业”的执念也没有了。教我语块拼装这句话')" class="shrink-0 px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/35 text-[11px] font-bold text-obsidian-ink transition">🧩 语块拼装示范</button>
         <button type="button" onclick="askAiChatPreset('我崴脚了，英文怎么说？')" class="shrink-0 px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-amber-300/20 border border-white/10 text-[11px] font-semibold text-obsidian-ink transition">🦶 崴脚怎么说</button>
         <button type="button" onclick="askAiChatPreset('昨晚没睡好怎么用英文表达？')" class="shrink-0 px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-amber-300/20 border border-white/10 text-[11px] font-semibold text-obsidian-ink transition">😴 昨晚没睡好</button>
         <button type="button" onclick="askAiChatPreset('想礼貌推掉加班怎么说？')" class="shrink-0 px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-amber-300/20 border border-white/10 text-[11px] font-semibold text-obsidian-ink transition">💼 礼貌推掉加班</button>
