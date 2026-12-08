@@ -21309,6 +21309,94 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       showToast(`📒 已将「${clean}」分流收录进生语块本`);
     }
 
+    const DISCOURSE_EXPANSION_BANK = {
+      alex_q3: [
+        { chunk: 'buy us a bit more breathing room', cat: '02', meaning: '帮我们多争取一点缓冲时间（职场委婉延期）', examples: [{ en: 'Pushing the review to Friday would buy us a bit more breathing room.', cn: '把评审推到周五能给我们多争取一点缓冲时间。' }] },
+        { chunk: 'deliver a half-baked version', cat: '02', meaning: '交一个半成品/粗糙版本（用来解释为何宁愿延期也不凑合）', examples: [{ en: "I'd rather take an extra day than deliver a half-baked version.", cn: '我宁愿多花一天，也不想交个半成品。' }] },
+        { chunk: 'keep you in the loop', cat: '03', meaning: '随时向你同步最新进展（职场安抚高频收尾）', examples: [{ en: "I'll keep you in the loop as soon as the final numbers come in.", cn: '最终数据一出来，我立刻向你同步进展。' }] }
+      ],
+      mark_workflow: [
+        { chunk: 'play devil’s advocate', cat: '03', meaning: '唱个反调/从反面提个醒（职场温和提不同意见）', examples: [{ en: "Just to play devil's advocate, what if the new tool slows down onboarding?", cn: '我先唱个反调：万一新工具拖慢了新人上手速度怎么办？' }] },
+        { chunk: 'run a quick pilot', cat: '02', meaning: '先小范围试跑一下（化解全面切换风险）', examples: [{ en: 'Why don’t we run a quick pilot with one team before rolling it out?', cn: '全面推行前，我们先拿一个团队小范围试跑一下怎么样？' }] },
+        { chunk: 'iron out the kinks', cat: '02', meaning: '把小毛病/细节漏洞理顺（流程优化地道表达）', examples: [{ en: 'Give us a week to iron out the kinks in the handoff process.', cn: '给我们一周时间把交接流程里的细节问题理顺。' }] }
+      ],
+      leo_breakup: [
+        { chunk: 'take it one day at a time', cat: '03', meaning: '一步一步慢慢来，别急着一下子走出来（走心安慰）', examples: [{ en: 'You don’t have to feel okay overnight—just take it one day at a time.', cn: '你不用一夜之间就振作起来，一天一天慢慢来就好。' }] },
+        { chunk: 'get closure', cat: '02', meaning: '给自己一个交代/心里彻底放下（感情语境核心搭配）', examples: [{ en: 'Sometimes we never really get closure, and that’s the hardest part.', cn: '有时候我们根本得不到一个交代，那才是最难熬的部分。' }] },
+        { chunk: 'I’ve got your back', cat: '03', meaning: '我一直挺你/随时都在（给朋友兜底）', examples: [{ en: "Whenever you feel like talking—or just sitting in silence—I've got your back.", cn: '不管你想倾诉，还是只想安静待着，我都在。' }] }
+      ],
+      client_scope: [
+        { chunk: 'fall outside the original scope', cat: '02', meaning: '超出原定项目范围（专业且不伤和气的界定）', examples: [{ en: 'Those extra dashboards fall outside the original scope of phase one.', cn: '新增的看板超出了第一阶段的原定范围。' }] },
+        { chunk: 'stretch the timeline', cat: '02', meaning: '拉长交付周期（客观说明加需求的后果）', examples: [{ en: 'Adding that feature now would stretch the timeline by at least two weeks.', cn: '现在加这个功能会把交付周期至少拉长两周。' }] },
+        { chunk: 'spin that off into Phase 2', cat: '04', meaning: '把这部分单列进第二期（既守边界又给台阶）', examples: [{ en: "Let's lock in the core launch first and spin that off into Phase 2.", cn: '咱们先把核心上线稳住，把这部分单列进第二期。' }] }
+      ],
+      rent_negotiation: [
+        { chunk: 'stretch my budget a bit too thin', cat: '02', meaning: '让我的预算绷得太紧（比 too expensive 更委婉地道）', examples: [{ en: 'A 15% jump would stretch my budget a bit too thin right now.', cn: '涨 15% 现在会把我的预算绷得太紧。' }] },
+        { chunk: 'have a bit of wiggle room', cat: '02', meaning: '有一点商量/回旋余地（谈判试探高频语块）', examples: [{ en: 'I was wondering if you might have a bit of wiggle room on the new rate.', cn: '我想问问新的租金标准有没有一点商量余地。' }] },
+        { chunk: 'save you the hassle of...', cat: '04', meaning: '省去您……的麻烦（用对方利益做筹码，极其地道）', examples: [{ en: 'Signing a two-year lease would save you the hassle of finding a new tenant.', cn: '签两年长租也能省去您重新找租客的麻烦。' }] },
+        { chunk: 'lock in a longer lease', cat: '02', meaning: '锁定一份更长期的租约（比 sign a longer lease 更有商务感）', examples: [{ en: "I'd be more than happy to lock in a longer lease if we can land around 7%.", cn: '如果我们能谈到 7% 左右，我很乐意锁定一份长期租约。' }] }
+      ],
+      _default: [
+        { chunk: 'just to be upfront with you', cat: '03', meaning: '坦白跟你讲/先把话说在前头（自然铺垫转折）', examples: [{ en: 'Just to be upfront with you, that timeline feels a little tight on my end.', cn: '先把话说在前头，这个时间表在我这边有点紧。' }] },
+        { chunk: 'find a middle ground', cat: '02', meaning: '找到折中方案（协商通用高频搭配）', examples: [{ en: "I'm sure we can find a middle ground that works for both of us.", cn: '我相信我们能找到一个双方都满意的折中方案。' }] },
+        { chunk: 'does that sound fair to you?', cat: '03', meaning: '你看这样公平/合适吗？（温和礼貌的收尾确认）', examples: [{ en: 'How about we split the difference—does that sound fair to you?', cn: '咱们各让一步怎么样——你看这样合适吗？' }] }
+      ]
+    };
+
+    function getFallbackExpansions(sc) {
+      const bank = DISCOURSE_EXPANSION_BANK[sc && sc.id] || DISCOURSE_EXPANSION_BANK._default;
+      return bank.map(item => ({ ...item, kind: 'expansion' }));
+    }
+
+    function buildDetailedLocalDiagnostics(sc, userDraft, usedPacks) {
+      const diags = [];
+      if (usedPacks.length) {
+        diags.push({
+          label: `✨ 亮点保留：自然调用了 ${usedPacks.map(x => x.chunk).join(' / ')}`,
+          detail: '你主动把目标语块融入了整段表达里，语篇连贯度和地道感已经很有起色。'
+        });
+      } else if (userDraft.split(/\s+/).length >= 18) {
+        diags.push({
+          label: '✨ 亮点保留：信息完整、交际意图清晰',
+          detail: '你的回复篇幅充分、立场明确，对方能一眼看懂你的诉求与诚意。'
+        });
+      }
+
+      if (/how about\s+let'?s/i.test(userDraft)) {
+        diags.push({
+          label: `🔧 逐句打磨："How about let's..." → "Would it be possible to... / How about we..."`,
+          detail: `How about 和 let's 都是提建议的句型，叠用会显得重复；改为 "How about we meet in the middle?" 或更客气的 "Would you be open to meeting in the middle?" 会立刻自然很多。`
+        });
+      }
+      if (/not for long/i.test(userDraft)) {
+        diags.push({
+          label: `🔧 逐句打磨："not for long" → "recently / not too long ago"`,
+          detail: `"not for long" 在英语里通常表示“不会持续太久”（如 It won't last for long）；表达“刚毕业没多久”地道说法是 "I only graduated recently" 或 "I'm a recent grad"。`
+        });
+      }
+      if (/finding new lease|find new lease/i.test(userDraft)) {
+        diags.push({
+          label: '🔧 逐句打磨："finding new lease" → "finding a new tenant / dealing with turnover"',
+          detail: '房东头疼的不是“找租约(lease)”，而是“找新租客(finding a new tenant)”或“空置期(vacancy)”，用 "save you the hassle of finding a new tenant" 更贴合母语者视角。'
+        });
+      }
+      if (/rain check/i.test(userDraft) && sc.id === 'alex_q3') {
+        diags.push({
+          label: '🔧 Context 情景错配提醒："take a rain check"',
+          detail: 'take a rain check 适合婉拒社交邀约，推迟客户报告死线建议改为 push this back to Friday。'
+        });
+      }
+
+      const baseDiags = Array.isArray(sc.diagnostics) ? sc.diagnostics : [];
+      baseDiags.forEach(d => {
+        diags.push({
+          label: d.label.startsWith('✨') || d.label.startsWith('🔧') ? d.label : `🔧 ${d.label}`,
+          detail: d.detail
+        });
+      });
+      return diags;
+    }
+
     async function submitDiscourseDraft(isDraft2 = false) {
       const sc = dcState.scenarios[dcState.activeIdx];
       const ta = document.getElementById(isDraft2 ? 'discourse-draft2-input' : 'discourse-draft1-input');
@@ -21332,69 +21420,112 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const resp = await apiCloudRequest('/api/chat', {
           messages: [{
             role: 'user',
-            content: `你是遵循 Michael Lewis《The Lexical Approach》的英语语篇教练（只做 Reformulation 整段地道重构对比与 Context/Co-text 诊断，不做机械语法红笔纠错）。
+            content: `你是遵循 Michael Lewis《The Lexical Approach》的资深英语语篇教练。请务必仔细逐句阅读用户的真实回复，既要基于用户的具体原话做深入细致的逐句点评，又要补充本场景下母语者高频使用的拓展地道表达。
 场景：${sc.context}
 对方说：${sc.triggerEn}
-交际任务：${sc.goalSteps.join(' -> ')}
+交际闭环任务：${sc.goalSteps.join(' -> ')}
 用户${isDraft2 ? '第二稿(Draft 2 重演)' : '初稿(Draft 1)'}：${userDraft}
 
-请严格返回合法 JSON：
+请严格返回合法 JSON（不要省略字段）：
 {
-  "reply": "一句话评估交际意图达成度与自发亮点",
-  "chunks": [
-    { "chunk": "重构中值得收录的核心语块", "cat": "01/02/03/04", "meaning": "中文释义与边界", "examples": [{ "en": "同场景自然例句", "cn": "中文" }] }
-  ],
+  "reply": "3-4句详细总评：1) 具体夸奖用户回复中用得好的真实原句/词块（直接引用原文）并说明好在哪；2) 评估交际闭环是否完整、语气得体度与语篇流畅度；3) 指出最值得优先升级的1-2个关键方向。",
   "assembly": {
-    "en": "保留用户原意但最地道的母语者整段重构版本(2-3句)",
+    "en": "完全保留用户原本的具体数字、理由和立场，但用最地道母语者语块重构后的整段回复(3-5句)",
     "cn": "重构版的自然中文意译",
     "parts": [
-      { "text": "诊断标题(如 Context错配/Co-text衔接)", "cat": "诊断说明文字" }
+      { "text": "✨ 亮点保留：「直接引用用户写得好的原表达」", "cat": "详细说明为什么这个表达自然/加分，以及它在语境中的效果" },
+      { "text": "🔧 逐句打磨：「用户原句中的问题表达」→「更地道替换」", "cat": "详细指出搭配偏差/中式表达/句型叠用/语域不够委婉等问题，并解释母语者为何这样说" },
+      { "text": "🔧 逐句打磨：「用户另一处可升级表达」→「更地道替换」", "cat": "详细点评与语境差异说明（请根据用户实际回复给出 2-4 条具体的逐句打磨，切忌泛泛而谈）" }
     ]
-  }
+  },
+  "chunks": [
+    { "kind": "core", "chunk": "重构版核心语块1", "cat": "01/02/03/04", "meaning": "中文释义与使用边界", "examples": [{ "en": "同场景自然例句", "cn": "中文" }] },
+    { "kind": "core", "chunk": "重构版核心语块2", "cat": "01/02/03/04", "meaning": "中文释义与使用边界", "examples": [{ "en": "同场景自然例句", "cn": "中文" }] },
+    { "kind": "expansion", "chunk": "拓展地道表达1（本场景更高阶/可替换的母语者高频语块）", "cat": "01/02/03/04", "meaning": "【拓展】中文释义 + 适用细微语境（例如更委婉/更有谈判筹码/对方反驳时怎么接）", "examples": [{ "en": "同场景完整自然例句", "cn": "中文翻译" }] },
+    { "kind": "expansion", "chunk": "拓展地道表达2", "cat": "01/02/03/04", "meaning": "【拓展】中文释义 + 使用场景说明", "examples": [{ "en": "同场景完整自然例句", "cn": "中文翻译" }] },
+    { "kind": "expansion", "chunk": "拓展地道表达3", "cat": "01/02/03/04", "meaning": "【拓展】中文释义 + 使用场景说明", "examples": [{ "en": "同场景完整自然例句", "cn": "中文翻译" }] }
+  ]
 }`
           }]
         });
 
         if (resp && resp.ok && resp.data) {
           const d = resp.data;
-          const cand = (d.reply && typeof d.reply === 'object') ? d.reply : (d.response && typeof d.response === 'object') ? d.response : d;
+          let cand = (d.reply && typeof d.reply === 'object') ? d.reply : (d.response && typeof d.response === 'object') ? d.response : d;
+          if (typeof cand.reply === 'string' && (!cand.assembly || !cand.assembly.en)) {
+            try {
+              const jm = cand.reply.match(/```(?:json)?\s*([\s\S]*?)```/i) || cand.reply.match(/(\{[\s\S]*"assembly"[\s\S]*\})/);
+              if (jm) {
+                const parsedObj = JSON.parse(jm[1]);
+                if (parsedObj && typeof parsedObj === 'object') cand = parsedObj;
+              }
+            } catch (e) {}
+          }
           const asm = (cand && cand.assembly && typeof cand.assembly === 'object') ? cand.assembly : (d.assembly || null);
           const chs = Array.isArray(cand.chunks) ? cand.chunks : (Array.isArray(d.chunks) ? d.chunks : []);
           if (asm && asm.en) {
+            const coreChunks = [];
+            const expansionChunks = [];
+            chs.forEach((ch, idx) => {
+              if (!ch || !ch.chunk) return;
+              const meaningStr = String(ch.meaning || '');
+              const isExp = ch.kind === 'expansion' || /^【拓展/.test(meaningStr) || meaningStr.includes('【拓展】');
+              const cleanMeaning = meaningStr.replace(/^【拓展[·：:\s]*】?\s*/g, '').trim() || meaningStr;
+              const normalized = {
+                chunk: String(ch.chunk).trim(),
+                cat: ch.cat || '02',
+                meaning: cleanMeaning,
+                examples: Array.isArray(ch.examples) && ch.examples.length ? ch.examples : [{ en: String(asm.en), cn: String(asm.cn || '') }]
+              };
+              if (isExp) {
+                expansionChunks.push(normalized);
+              } else {
+                coreChunks.push(normalized);
+              }
+            });
+            // If backend stripped kind & model didn't prefix 【拓展】, split cleanly when >= 4 chunks
+            if (!expansionChunks.length && coreChunks.length >= 4) {
+              expansionChunks.push(...coreChunks.splice(2));
+            }
+            const finalCore = coreChunks.length
+              ? coreChunks
+              : sc.chunkPack.map(c => ({ chunk: c.chunk, cat: c.cat, meaning: c.meaning, examples: [{ en: String(asm.en), cn: String(asm.cn || '') }] }));
+            const finalExpansions = expansionChunks.length ? expansionChunks : getFallbackExpansions(sc);
+
             aiFeedback = {
               source: 'cloud',
-              verdict: String(cand.reply || d.reply || '交际意图已达成，以下是母语者同情景整段重构对比：'),
+              verdict: String(cand.reply || d.reply || '交际意图已达成，以下是基于你原话的深度点评与母语者整段重构对比：'),
               reformulationEn: String(asm.en),
               reformulationCn: String(asm.cn || ''),
               diagnostics: Array.isArray(asm.parts) && asm.parts.length
                 ? asm.parts.map(p => ({ label: String(p.text || '语境诊断'), detail: String(p.cat || '') }))
-                : sc.diagnostics,
-              extractedChunks: chs.length ? chs : sc.chunkPack.map(c => ({ chunk: c.chunk, cat: c.cat, meaning: c.meaning, examples: [{ en: sc.nativeReformulation, cn: '' }] }))
+                : buildDetailedLocalDiagnostics(sc, userDraft, []),
+              extractedChunks: finalCore,
+              expansionChunks: finalExpansions
             };
           }
         }
       } catch (e) {}
 
       if (!aiFeedback) {
-        // Rich local fallback diagnostic comparing user draft against scenario's native reformulation & chunks
         const lowerDraft = userDraft.toLowerCase();
         const usedPacks = sc.chunkPack.filter(p => {
           const core = p.chunk.replace(/\.\.\./g, '').trim().toLowerCase().split(/\s+/).slice(0, 2).join(' ');
           return core && lowerDraft.includes(core);
         });
-        const localDiags = sc.diagnostics.slice();
-        if (/rain check/i.test(userDraft) && sc.id === 'alex_q3') {
-          localDiags.unshift({ label: 'Context 情景错配提醒', detail: '你用到了 take a rain check——它适合婉拒社交邀约，推迟客户报告死线建议改为 push this back to Friday。' });
-        }
+        const localDiags = buildDetailedLocalDiagnostics(sc, userDraft, usedPacks);
         aiFeedback = {
           source: 'local',
           verdict: isDraft2
-            ? `✨ Draft 2 重演完成！${usedPacks.length ? `你自然融入了 ${usedPacks.length} 个核心语块（${usedPacks.map(x => x.chunk).join(' / ')}），语篇流畅度明显提升。` : '整段逻辑闭环完整，已成功内化该情景的话语节奏。'}`
-            : `交际意图已表达出来${usedPacks.length ? `（亮点：主动调用了 ${usedPacks.map(x => x.chunk).join(' / ')}）` : ''}。请对照下方母语者整段重构，注意上下文衔接与搭配边界，然后立刻带着新体感再演一遍（Draft 2）！`,
+            ? `✨ Draft 2 重演完成！${usedPacks.length ? `你自然融入了 ${usedPacks.length} 个核心语块（${usedPacks.map(x => x.chunk).join(' / ')}），整段表达比初稿更紧凑自然。` : '整段交际闭环完整，已成功内化该情景的话语节奏。'}
+下方还为你准备了同场景拓展地道表达，可按需收入生语块本继续举一反三。`
+            : `你的交际意图清晰完整${usedPacks.length ? `，且主动调用了 ${usedPacks.map(x => x.chunk).join(' / ')} 等地道语块` : ''}。
+建议重点对照下方的「逐句打磨」和「母语者整段重构」，感受更自然的搭配与缓冲语气，并顺手挑 1–2 个「拓展地道表达」带入 Draft 2 重演！`,
           reformulationEn: sc.nativeReformulation,
           reformulationCn: sc.nativeCn,
           diagnostics: localDiags,
-          extractedChunks: sc.chunkPack.map(c => ({ chunk: c.chunk, cat: c.cat, meaning: c.meaning, examples: [{ en: sc.nativeReformulation, cn: sc.nativeCn }] }))
+          extractedChunks: sc.chunkPack.map(c => ({ chunk: c.chunk, cat: c.cat, meaning: c.meaning, examples: [{ en: sc.nativeReformulation, cn: sc.nativeCn }] })),
+          expansionChunks: getFallbackExpansions(sc)
         };
       }
 
@@ -21779,43 +21910,81 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const userTextShown = isDone ? dcState.draft2Text : dcState.draft1Text;
       const speakRefAttr = String(fb.reformulationEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
-      const diagHtml = (fb.diagnostics || []).map(d => `
-        <div class="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/25 space-y-0.5">
-          <div class="text-[11px] font-extrabold text-amber-600">🔎 ${escapeHtmlStr(d.label)}</div>
-          <div class="text-[11.5px] text-obsidian-ink/85 leading-relaxed">${escapeHtmlStr(d.detail)}</div>
-        </div>
-      `).join('');
-
-      const extractHtml = (fb.extractedChunks || []).map(ch => {
-        const st = CHUNK_CAT_STYLES[ch.cat] || CHUNK_CAT_STYLES['02'];
-        const already = rawChunks.some(r => r.chunk.toLowerCase() === String(ch.chunk || '').toLowerCase());
-        const safeC = String(ch.chunk || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        const safeM = String(ch.meaning || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        const safeE = String((ch.examples && ch.examples[0] && ch.examples[0].en) || fb.reformulationEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const diagHtml = (fb.diagnostics || []).map(d => {
+        const isPraise = /^✨|亮点/.test(String(d.label || ''));
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/20 border border-white/10">
-            <div class="min-w-0">
-              <span class="text-xs font-extrabold text-obsidian-ink px-1.5 py-0.5 rounded" style="background:${st.bg};border-bottom:1.5px solid ${st.border};">${escapeHtmlStr(ch.chunk)}</span>
-              <span class="text-[11px] text-obsidian-sage ml-1.5">${escapeHtmlStr(ch.meaning)}</span>
-            </div>
-            <button
-              type="button"
-              onclick="saveDiscourseChunkToRaw('${safeC}', '${safeM}', '${safeE}', this)"
-              class="shrink-0 px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold transition ${
-                already
-                  ? 'bg-emerald-400/20 border border-emerald-400/40 text-obsidian-mint'
-                  : 'bg-amber-300 hover:bg-amber-200 text-[#1D1504]'
-              }"
-            >
-              ${already ? '✓ 已收录' : '＋ 存语块本'}
-            </button>
+          <div class="p-3 rounded-xl border space-y-1 ${
+            isPraise
+              ? 'bg-emerald-500/10 border-emerald-400/30'
+              : 'bg-amber-400/10 border-amber-400/25'
+          }">
+            <div class="text-[11.5px] font-extrabold ${isPraise ? 'text-obsidian-mint' : 'text-amber-600'}">${isPraise ? '' : '🔎 '}${escapeHtmlStr(d.label)}</div>
+            <div class="text-[11.5px] text-obsidian-ink/90 leading-relaxed">${escapeHtmlStr(d.detail)}</div>
           </div>
         `;
       }).join('');
 
+      const renderChunkRow = (ch, isExpansion = false) => {
+        const st = CHUNK_CAT_STYLES[ch.cat] || CHUNK_CAT_STYLES['02'];
+        const already = rawChunks.some(r => r.chunk.toLowerCase() === String(ch.chunk || '').toLowerCase());
+        const exObj = (ch.examples && ch.examples[0]) || null;
+        const exEn = (exObj && exObj.en) || '';
+        const exCn = (exObj && exObj.cn) || '';
+        const safeC = String(ch.chunk || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const safeM = String(ch.meaning || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const safeE = String(exEn || fb.reformulationEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return `
+          <div class="p-2.5 rounded-xl border space-y-1.5 ${
+            isExpansion
+              ? 'bg-sky-500/10 border-sky-400/25'
+              : 'bg-black/20 border-white/10'
+          }">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs font-extrabold text-obsidian-ink px-1.5 py-0.5 rounded" style="background:${st.bg};border-bottom:1.5px solid ${st.border};">${escapeHtmlStr(ch.chunk)}</span>
+                  <button
+                    type="button"
+                    onclick="speakRawChunk('${safeC}', this)"
+                    class="px-1.5 py-0.5 rounded-md bg-white/[0.08] hover:bg-white/[0.15] text-[10.5px] text-obsidian-ink transition cursor-pointer"
+                    title="听发音"
+                  >🔊</button>
+                </div>
+                <div class="text-[11px] text-obsidian-sage leading-snug">${escapeHtmlStr(ch.meaning)}</div>
+              </div>
+              <button
+                type="button"
+                onclick="saveDiscourseChunkToRaw('${safeC}', '${safeM}', '${safeE}', this)"
+                class="shrink-0 px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold transition ${
+                  already
+                    ? 'bg-emerald-400/20 border border-emerald-400/40 text-obsidian-mint'
+                    : 'bg-amber-300 hover:bg-amber-200 text-[#1D1504]'
+                }"
+              >
+                ${already ? '✓ 已收录' : '＋ 存语块本'}
+              </button>
+            </div>
+            ${exEn ? `
+              <div class="pl-2 border-l-2 ${isExpansion ? 'border-sky-400/40' : 'border-white/15'} space-y-0.5">
+                <div class="text-[11px] font-semibold text-obsidian-ink/90 leading-relaxed">${escapeHtmlStr(exEn)}</div>
+                ${exCn ? `<div class="text-[10.5px] text-obsidian-sage">${escapeHtmlStr(exCn)}</div>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      };
+
+      const extractHtml = (fb.extractedChunks || []).map(ch => renderChunkRow(ch, false)).join('');
+      const expansionList = (fb.expansionChunks && fb.expansionChunks.length) ? fb.expansionChunks : getFallbackExpansions(sc);
+      const expansionHtml = expansionList.map(ch => renderChunkRow(ch, true)).join('');
+
       stage.innerHTML = `
         <div class="bento-glass rounded-[24px] p-4 space-y-3.5 page-enter">
-          <div class="text-xs font-bold text-obsidian-ink leading-relaxed">${escapeHtmlStr(fb.verdict)}</div>
+          <!-- Detailed Overall Critique -->
+          <div class="p-3.5 rounded-2xl bg-violet-500/10 border border-violet-400/30 space-y-1">
+            <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-violet-500">🎯 AI 深度总评</div>
+            <div class="text-xs font-semibold text-obsidian-ink leading-relaxed whitespace-pre-line">${escapeHtmlStr(fb.verdict)}</div>
+          </div>
 
           <!-- Side-by-Side Reformulation Comparison -->
           <div class="grid grid-cols-1 gap-2.5">
@@ -21840,9 +22009,25 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             </div>
           </div>
 
-          <!-- Context & Co-text Diagnostics -->
+          <!-- Detailed Per-Sentence Critique & Context Diagnostics -->
           <div class="space-y-2">
+            <div class="text-[11px] font-extrabold text-obsidian-sage">🔍 基于你回复的逐句点评与打磨：</div>
             ${diagHtml}
+          </div>
+
+          <!-- Expanded Idiomatic Expressions -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[11px] font-extrabold text-sky-500">🚀 拓展地道表达（同场景举一反三）：</div>
+              <span class="text-[10px] text-obsidian-sage">点 🔊 跟读 · 点 ＋ 存本</span>
+            </div>
+            ${expansionHtml}
+          </div>
+
+          <!-- Core Reformulation Chunks Triage to Raw Book -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold text-obsidian-sage">📒 本篇核心重构语块收录：</div>
+            ${extractHtml}
           </div>
 
           <!-- Active Doubt Check (Lewis Ch.11 p.178) -->
@@ -21859,12 +22044,6 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               <button type="button" onclick="askDiscourseDoubt()" class="shrink-0 px-3 py-2 rounded-xl bg-violet-500/20 border border-violet-400/40 text-xs font-bold text-obsidian-ink">核对</button>
             </div>
             ${dcState.doubtAnswer ? `<div class="text-[11.5px] text-obsidian-ink/90 leading-relaxed pt-1">${escapeHtmlStr(dcState.doubtAnswer)}</div>` : ''}
-          </div>
-
-          <!-- Chunk Triage to Raw Book -->
-          <div class="space-y-1.5">
-            <div class="text-[11px] font-bold text-obsidian-sage">📒 语块分流收录（点按直接收入生语块本）：</div>
-            ${extractHtml}
           </div>
 
           <!-- Core Action Buttons -->
