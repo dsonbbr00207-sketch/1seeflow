@@ -1299,11 +1299,17 @@
 
       <!-- Header & Filter Pills -->
       <div class="bento-glass rounded-[26px] p-5 mb-4 space-y-3.5">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <span class="text-[11px] font-bold tracking-wider uppercase text-amber-200/90">RAW CHUNK BOOK</span>
-            <h2 class="text-xl font-extrabold text-obsidian-ink tracking-tight mt-0.5">生语块本</h2>
-            <p class="text-xs text-obsidian-sage mt-1">沉淀听读中遇到的高价值语块，区分口语与书面语域</p>
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <h2 class="text-xl font-extrabold text-obsidian-ink tracking-tight shrink-0">生语块本</h2>
+            <button
+              type="button"
+              onclick="startRawBookSeeFlow()"
+              class="primary-cta-btn shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] hover:from-[#059669] hover:to-[#0F766E] text-white text-xs font-extrabold shadow-md shadow-emerald-500/20 transition cursor-pointer"
+            >
+              <span>⚡</span>
+              <span>一键 SeeFlow</span>
+            </button>
           </div>
           <div class="text-right shrink-0">
             <div id="raw-book-stats" class="text-lg font-mono font-extrabold text-amber-200">4</div>
@@ -1311,21 +1317,8 @@
           </div>
         </div>
 
-        <!-- Backup Export / Import Row -->
-        <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/[0.06]">
-          <button onclick="openAccountModal()" id="raw-cloud-status-btn" class="text-[11px] font-semibold text-obsidian-mint hover:underline flex items-center gap-1">
-            <span>☁️ 账号云同步</span>
-          </button>
-          <div class="flex items-center gap-1.5">
-            <button onclick="exportRawChunksBackup()" class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-[11px] font-semibold text-obsidian-ink transition">
-              ↓ 导出备份
-            </button>
-            <button onclick="triggerImportRawChunks()" class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-[11px] font-semibold text-obsidian-ink transition">
-              ↑ 导入恢复
-            </button>
-            <input id="raw-import-file" type="file" accept=".json" class="hidden" onchange="handleImportRawChunks(event)" />
-          </div>
-        </div>
+        <!-- Hidden file input retained for account modal restore -->
+        <input id="raw-import-file" type="file" accept=".json" class="hidden" onchange="handleImportRawChunks(event)" />
 
         <!-- Register Filter Tabs -->
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-black/30 border border-white/[0.06]" id="raw-filter-tabs">
@@ -19921,16 +19914,93 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     }
 
-    function startSeeFlowCycle() {
-      const queue = buildSeeFlowQueue(SEEFLOW_CYCLE_SIZE);
+    function buildRawBookSeeFlowQueue(targetCount = SEEFLOW_CYCLE_SIZE) {
+      const now = Date.now();
+      const allRaw = Array.isArray(rawChunks) ? rawChunks : [];
+      if (!allRaw.length) return [];
+
+      const activeFilter = (typeof rawFilter === 'string' && (rawFilter === 'spoken' || rawFilter === 'written')) ? rawFilter : 'all';
+      let scoped = allRaw.filter(r => r && r.chunk && (activeFilter === 'all' || (r.zone || 'spoken') === activeFilter));
+      if (!scoped.length) {
+        scoped = allRaw.filter(r => r && r.chunk);
+      }
+
+      const unmastered = scoped.filter(r => !r.mastered);
+      const workingList = unmastered.length ? unmastered : scoped;
+      if (!unmastered.length && scoped.length) {
+        showToast('✨ 生语块本已全部标记掌握，已为你开启全本复习速刷');
+      }
+
+      const overduePool = [];
+      const freshPool = [];
+      const restPool = [];
+
+      workingList.forEach(r => {
+        const norm = normalizeRawItem(r);
+        const key = getChunkFsrsKey('raw_book', norm.chunk);
+        const rec = fsrsRecords[key];
+        const firstEx = (norm.examples && norm.examples[0]) || { en: '', cn: '' };
+        const entry = {
+          chunk: norm.chunk,
+          meaning: norm.meaning || '生语块本自收表达',
+          note: norm.zone === 'written' ? '生语块本 · 书面语域' : '生语块本 · 口语语域',
+          phonetic: '',
+          en: firstEx.en || '',
+          cn: firstEx.cn || '',
+          subNum: inferChunkCategory(norm.chunk, norm.zone, ''),
+          subTitle: '生语块本',
+          topicId: 'raw_book',
+          topicName: norm.zone === 'written' ? '生语块本 · 书面' : '生语块本 · 口语',
+          fsrsKey: key,
+          isNew: !rec,
+          dueAt: rec ? (rec.dueAt || 0) : 0,
+          stability: rec ? (rec.S || 0) : 0,
+          sourceType: 'raw'
+        };
+
+        if (rec && rec.dueAt <= now) {
+          overduePool.push(entry);
+        } else if (!rec) {
+          freshPool.push(entry);
+        } else {
+          restPool.push(entry);
+        }
+      });
+
+      const shuffleArr = arr => {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      overduePool.sort((a, b) => (a.dueAt || 0) - (b.dueAt || 0));
+      restPool.sort((a, b) => (a.dueAt || 0) - (b.dueAt || 0));
+      const merged = [...overduePool, ...shuffleArr(freshPool), ...restPool];
+      return merged.slice(0, Math.min(targetCount, merged.length));
+    }
+
+    function startRawBookSeeFlow() {
+      startSeeFlowCycle('raw_book');
+    }
+
+    function startSeeFlowCycle(mode = 'global') {
+      const runMode = mode === 'raw_book' ? 'raw_book' : 'global';
+      const queue = runMode === 'raw_book'
+        ? buildRawBookSeeFlowQueue(SEEFLOW_CYCLE_SIZE)
+        : buildSeeFlowQueue(SEEFLOW_CYCLE_SIZE);
       if (!queue.length) {
-        showToast('暂无可用语块');
+        showToast(runMode === 'raw_book' ? '📒 生语块本还是空的，先收录几个语块再来速刷吧！' : '暂无可用语块');
         return;
       }
 
       clearInterval(sfState.timerId);
       sfState = {
         active: true,
+        mode: runMode,
+        returnTo: runMode === 'raw_book' ? 'raw_book' : 'home',
         queue,
         cursor: 0,
         revealed: false,
@@ -19951,6 +20021,11 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       };
 
       document.getElementById('view-zone-select').classList.add('hidden');
+      const rawBookView = document.getElementById('view-raw-book');
+      if (rawBookView) {
+        rawBookView.classList.add('hidden');
+        rawBookView.classList.remove('flex');
+      }
       const sfView = document.getElementById('view-seeflow-speedrun');
       sfView.classList.remove('hidden');
       sfView.classList.add('flex');
@@ -19963,17 +20038,24 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }, 1000);
 
       renderSeeFlowStage();
-      prefetchAiHighFreqChunksForSeeFlow();
+      if (runMode !== 'raw_book') {
+        prefetchAiHighFreqChunksForSeeFlow();
+      }
     }
 
     function exitSeeFlowCycle() {
       clearInterval(sfState.timerId);
+      const returnTo = sfState.returnTo;
       sfState.active = false;
       stopAllAudio();
       const sfView = document.getElementById('view-seeflow-speedrun');
       sfView.classList.add('hidden');
       sfView.classList.remove('flex');
-      backToZoneSelect();
+      if (returnTo === 'raw_book' && typeof openRawBook === 'function') {
+        openRawBook();
+      } else {
+        backToZoneSelect();
+      }
     }
 
     function toggleSeeFlowAutoAudio() {
@@ -20345,7 +20427,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             <div class="space-y-2.5 pt-1">
               <button
                 type="button"
-                onclick="startSeeFlowCycle()"
+                onclick="startSeeFlowCycle(sfState.mode || 'global')"
                 class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-sm font-extrabold shadow-lg transition"
               >
                 ⚡ 再来 1 个 Cycle（冲 ${todayCycles * 15 + 15} 分钟 · 100 块）
@@ -20366,6 +20448,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     refreshHomeSeeFlowSubtitle();
     Object.assign(window, {
       startSeeFlowCycle,
+      startRawBookSeeFlow,
       exitSeeFlowCycle,
       toggleSeeFlowAutoAudio,
       revealSeeFlowCard,
