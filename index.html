@@ -1987,24 +1987,42 @@
     let speechPrimed = false;
     let chromeKeepAliveTimer = null;
 
-    function unlockAudioContextOnce() {
-      if (!audioUnlocked) {
-        audioUnlocked = true;
-        try {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (Ctx) {
-            const ctx = new Ctx();
-            if (ctx.state === 'suspended') ctx.resume();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            gain.gain.value = 0;
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(0);
-            osc.stop(0.01);
+    let sharedWebAudioCtx = null;
+    let activeWebAudioSource = null;
+    let activeWebAudioFetchCtrl = null;
+    const webAudioBufferCache = new Map();
+
+    function getSharedWebAudioCtx() {
+      if (!sharedWebAudioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          try {
+            sharedWebAudioCtx = new Ctx();
+          } catch (e) {
+            sharedWebAudioCtx = null;
           }
-        } catch (e) {}
+        }
       }
+      return sharedWebAudioCtx;
+    }
+
+    function unlockAudioContextOnce() {
+      try {
+        const ctx = getSharedWebAudioCtx();
+        if (ctx) {
+          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            ctx.resume().catch(() => {});
+          }
+          if (!audioUnlocked) {
+            audioUnlocked = true;
+            const buf = ctx.createBuffer(1, 1, 22050);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctx.destination);
+            src.start(0);
+          }
+        }
+      } catch (e) {}
       if (!speechPrimed && 'speechSynthesis' in window) {
         speechPrimed = true;
         try {
@@ -2055,6 +2073,9 @@
 
     function resetAudioSessionOnResume() {
       clearInterval(chromeKeepAliveTimer);
+      if (sharedWebAudioCtx && (sharedWebAudioCtx.state === 'suspended' || sharedWebAudioCtx.state === 'interrupted')) {
+        try { sharedWebAudioCtx.resume().catch(() => {}); } catch (e) {}
+      }
       if (activeStreamAudio) return;
       if (sharedStreamAudio) {
         try {
@@ -2086,6 +2107,18 @@
       clearTimeout(ttsSafetyTimer);
       clearInterval(chromeKeepAliveTimer);
       clearSpeakerBtnHighlight();
+      if (activeWebAudioFetchCtrl) {
+        try { activeWebAudioFetchCtrl.abort(); } catch (e) {}
+        activeWebAudioFetchCtrl = null;
+      }
+      if (activeWebAudioSource) {
+        try {
+          activeWebAudioSource.onended = null;
+          activeWebAudioSource.stop();
+          activeWebAudioSource.disconnect();
+        } catch (e) {}
+        activeWebAudioSource = null;
+      }
       if (activeStreamAudio) {
         try {
           activeStreamAudio.onplaying = null;
@@ -2268,7 +2301,6 @@
         sharedStreamAudio.setAttribute('webkit-playsinline', '');
       }
 
-      // Always prefer natural human/neural <audio> stream first (synchronously invoked inside user tap for iPhone PWA)
       const candidateUrls = buildWholeSentenceUrls(clean, isSentence);
       if (!candidateUrls.length) {
         speakViaNativeTTS(clean, isSentence ? 0.96 : 0.94, () => {
@@ -2277,6 +2309,69 @@
         return;
       }
       let urlIndex = 0;
+
+      const playBufferOnWebAudio = (ctx, audioBuffer) => {
+        if (sessionId !== audioPlaySessionId) return false;
+        try {
+          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            ctx.resume().catch(() => {});
+          }
+          const srcNode = ctx.createBufferSource();
+          srcNode.buffer = audioBuffer;
+          srcNode.connect(ctx.destination);
+          activeWebAudioSource = srcNode;
+          srcNode.onended = () => {
+            if (activeWebAudioSource === srcNode) activeWebAudioSource = null;
+            if (sessionId === audioPlaySessionId) clearSpeakerBtnHighlight();
+          };
+          srcNode.start(0);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      };
+
+      const tryWebAudioFirst = async (url) => {
+        const ctx = getSharedWebAudioCtx();
+        if (!ctx) return false;
+
+        // 0ms instant playback from memory cache (no network, no Dynamic Island)
+        if (webAudioBufferCache.has(url)) {
+          return playBufferOnWebAudio(ctx, webAudioBufferCache.get(url));
+        }
+
+        // Only attempt Web Audio fetch for same-origin (/api/tts) to avoid CORS overhead on cross-origin URLs
+        if (!url.startsWith('/')) return false;
+
+        const ctrl = new AbortController();
+        activeWebAudioFetchCtrl = ctrl;
+        const timer = setTimeout(() => ctrl.abort(), 2800);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal, credentials: 'same-origin' });
+          clearTimeout(timer);
+          if (activeWebAudioFetchCtrl === ctrl) activeWebAudioFetchCtrl = null;
+          if (sessionId !== audioPlaySessionId) return true; // superseded by newer tap
+          if (!res.ok) {
+            if (url.startsWith('/api/tts')) cloudTtsUnavailable = true;
+            return false;
+          }
+          const arrBuf = await res.arrayBuffer();
+          if (!arrBuf || arrBuf.byteLength < 256) return false;
+          const decoded = await ctx.decodeAudioData(arrBuf.slice(0));
+          if (webAudioBufferCache.size >= 80) {
+            const firstKey = webAudioBufferCache.keys().next().value;
+            if (firstKey) webAudioBufferCache.delete(firstKey);
+          }
+          webAudioBufferCache.set(url, decoded);
+          markTtsHostSuccess(url);
+          return playBufferOnWebAudio(ctx, decoded);
+        } catch (e) {
+          clearTimeout(timer);
+          if (activeWebAudioFetchCtrl === ctrl) activeWebAudioFetchCtrl = null;
+          if (e && e.name === 'AbortError' && sessionId !== audioPlaySessionId) return true;
+          return false;
+        }
+      };
 
       const tryNextWholeSentenceStream = () => {
         if (sessionId !== audioPlaySessionId) return;
@@ -2336,7 +2431,17 @@
         }
       };
 
-      tryNextWholeSentenceStream();
+      // If first candidate is same-origin (/api/tts), play via Web Audio API (no Dynamic Island + 0ms cache); fallback to <audio> seamlessly
+      if (candidateUrls[0] && candidateUrls[0].startsWith('/')) {
+        const primaryUrl = candidateUrls[0];
+        tryWebAudioFirst(primaryUrl).then(ok => {
+          if (ok || sessionId !== audioPlaySessionId) return;
+          urlIndex = 1; // skip already-tried /api/tts and continue with fallback streams
+          tryNextWholeSentenceStream();
+        });
+      } else {
+        tryNextWholeSentenceStream();
+      }
     }
 
     const SUBCATEGORY_TOPICS = {
