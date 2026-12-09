@@ -2338,6 +2338,12 @@
         .trim();
       if (!clean) return;
 
+      // Tap the same speaker button again while playing -> stop immediately
+      if (triggerBtn && activeSpeakerBtnEl === triggerBtn) {
+        stopAllAudio(false);
+        return;
+      }
+
       unlockAudioContextOnce();
       stopAllAudio(true);
 
@@ -21835,6 +21841,11 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     }
 
     function playDiscourseAuditoryEcho(textStr, btnEl) {
+      if (btnEl && activeSpeakerBtnEl === btnEl) {
+        clearTimeout(dcState.echoTimer);
+        stopAllAudio(false);
+        return;
+      }
       // Michael Lewis Ch.9 p.159: listen -> 2.5s silent auditory echo -> repeat aloud
       speakRawChunk(textStr, btnEl);
       clearTimeout(dcState.echoTimer);
