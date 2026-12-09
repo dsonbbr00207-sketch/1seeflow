@@ -1993,22 +1993,44 @@
     const webAudioBufferCache = new Map();
 
     let webAudioWatchdog = null;
+    let webAudioNeedsRecreate = false;
+    let streamAudioUnlocked = false;
+    const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+    function escapeJsSingleAttr(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/\r/g, ' ')
+        .replace(/\n/g, ' ')
+        .replace(/[\u2028\u2029]/g, ' ');
+    }
 
     function getSharedWebAudioCtx(forceFresh = false) {
-      if (forceFresh && sharedWebAudioCtx) {
+      const shouldRecreate = forceFresh
+        || webAudioNeedsRecreate
+        || (sharedWebAudioCtx && (sharedWebAudioCtx.state === 'closed' || sharedWebAudioCtx.state === 'interrupted'));
+      if (shouldRecreate && sharedWebAudioCtx) {
+        try { sharedWebAudioCtx.onstatechange = null; } catch (e) {}
         try { sharedWebAudioCtx.close().catch(() => {}); } catch (e) {}
         sharedWebAudioCtx = null;
         audioUnlocked = false;
+        // Clear buffers decoded by the old AudioContext to prevent iOS WebKit cross-context silence
+        webAudioBufferCache.clear();
       }
-      if (sharedWebAudioCtx && sharedWebAudioCtx.state === 'closed') {
-        sharedWebAudioCtx = null;
-        audioUnlocked = false;
-      }
+      webAudioNeedsRecreate = false;
       if (!sharedWebAudioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) {
           try {
-            sharedWebAudioCtx = new Ctx();
+            const ctx = new Ctx();
+            ctx.onstatechange = () => {
+              if (ctx.state === 'interrupted' || ctx.state === 'closed') {
+                webAudioNeedsRecreate = true;
+              }
+            };
+            sharedWebAudioCtx = ctx;
           } catch (e) {
             sharedWebAudioCtx = null;
           }
@@ -2024,34 +2046,23 @@
         try {
           await Promise.race([
             ctx.resume(),
-            new Promise(resolve => setTimeout(resolve, 450))
+            new Promise(resolve => setTimeout(resolve, 400))
           ]);
         } catch (e) {}
-      }
-      // If iOS left the singleton AudioContext wedged in suspended/interrupted/closed, recreate it
-      if (!ctx || ctx.state !== 'running') {
-        ctx = getSharedWebAudioCtx(true);
-        if (!ctx) return null;
-        if (ctx.state !== 'running') {
-          try {
-            await Promise.race([
-              ctx.resume(),
-              new Promise(resolve => setTimeout(resolve, 450))
-            ]);
-          } catch (e) {}
-        }
       }
       return (ctx && ctx.state === 'running') ? ctx : null;
     }
 
     function unlockAudioContextOnce() {
+      // 1. Synchronously recreate/resume Web Audio inside user gesture (critical after iOS alarm/AirPods/background)
       try {
-        const ctx = getSharedWebAudioCtx(false);
+        const wasStale = webAudioNeedsRecreate || (sharedWebAudioCtx && (sharedWebAudioCtx.state === 'interrupted' || sharedWebAudioCtx.state === 'closed'));
+        const ctx = getSharedWebAudioCtx(wasStale);
         if (ctx) {
-          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+          if (ctx.state !== 'running') {
             ctx.resume().catch(() => {});
           }
-          if (!audioUnlocked) {
+          if (!audioUnlocked || wasStale) {
             audioUnlocked = true;
             const buf = ctx.createBuffer(1, 1, 22050);
             const src = ctx.createBufferSource();
@@ -2061,10 +2072,41 @@
           }
         }
       } catch (e) {}
+
+      // 2. Unlock fallback <audio> element once inside user gesture (only when idle)
+      if (!streamAudioUnlocked && !activeStreamAudio) {
+        streamAudioUnlocked = true;
+        try {
+          if (!sharedStreamAudio) {
+            sharedStreamAudio = new Audio();
+            sharedStreamAudio.preload = 'auto';
+            sharedStreamAudio.setAttribute('playsinline', '');
+            sharedStreamAudio.setAttribute('webkit-playsinline', '');
+          }
+          sharedStreamAudio.src = SILENT_WAV_URI;
+          sharedStreamAudio.muted = true;
+          const p = sharedStreamAudio.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              if (!activeStreamAudio) {
+                sharedStreamAudio.pause();
+                sharedStreamAudio.muted = false;
+              }
+            }).catch(() => {
+              sharedStreamAudio.muted = false;
+              streamAudioUnlocked = false;
+            });
+          } else {
+            sharedStreamAudio.muted = false;
+          }
+        } catch (e) {
+          streamAudioUnlocked = false;
+        }
+      }
+
       if (!speechPrimed && 'speechSynthesis' in window) {
         speechPrimed = true;
         try {
-          // Warm voice list without queuing a dummy empty utterance (which wedges iOS WebKit AVSpeechSynthesizer)
           window.speechSynthesis.getVoices();
         } catch (e) {}
       }
@@ -2112,10 +2154,9 @@
     function resetAudioSessionOnResume() {
       clearInterval(chromeKeepAliveTimer);
       if (sharedWebAudioCtx) {
-        if (sharedWebAudioCtx.state === 'closed') {
-          sharedWebAudioCtx = null;
-          audioUnlocked = false;
-        } else if (sharedWebAudioCtx.state === 'suspended' || sharedWebAudioCtx.state === 'interrupted') {
+        if (sharedWebAudioCtx.state === 'closed' || sharedWebAudioCtx.state === 'interrupted') {
+          webAudioNeedsRecreate = true;
+        } else if (sharedWebAudioCtx.state === 'suspended') {
           try { sharedWebAudioCtx.resume().catch(() => {}); } catch (e) {}
         }
       }
@@ -2123,11 +2164,8 @@
       if (sharedStreamAudio) {
         try {
           sharedStreamAudio.pause();
-          sharedStreamAudio.removeAttribute('src');
-          sharedStreamAudio.load();
-        } catch (e) {
-          sharedStreamAudio = null;
-        }
+          sharedStreamAudio.muted = false;
+        } catch (e) {}
       }
       if ('speechSynthesis' in window) {
         try {
@@ -2169,8 +2207,8 @@
           activeStreamAudio.onended = null;
           activeStreamAudio.onerror = null;
           activeStreamAudio.pause();
-          activeStreamAudio.removeAttribute('src');
-          activeStreamAudio.load();
+          activeStreamAudio.muted = false;
+          try { activeStreamAudio.currentTime = 0; } catch (e) {}
         } catch (e) {}
         activeStreamAudio = null;
       }
@@ -2423,6 +2461,11 @@
             }
             return false;
           }
+          const ct = String(res.headers.get('content-type') || '').toLowerCase();
+          if (ct.includes('text/html') || ct.includes('application/json') || ct.includes('text/plain')) {
+            if (url.startsWith('/api/tts')) cloudTtsCooldownUntil = Date.now() + 20000;
+            return false;
+          }
           const arrBuf = await res.arrayBuffer();
           if (!arrBuf || arrBuf.byteLength < 256) return false;
           const ctx = await ensureRunningWebAudioCtx();
@@ -2496,6 +2539,7 @@
         };
         audio.onerror = advanceOnFail;
 
+        audio.muted = false;
         audio.src = currentUrl;
         audioWatchdog = setTimeout(advanceOnFail, 2600);
 
@@ -16655,14 +16699,14 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
         const safeChunk = escapeHtmlStr(normalized.chunk);
         const safeMeaning = escapeHtmlStr(normalized.meaning);
-        const speakAttr = normalized.chunk.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const speakAttr = normalized.chunk.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
 
         const examplesHtml = normalized.examples.length > 0
           ? `<div class="space-y-1.5 pt-0.5">
               ${normalized.examples.map(ex => {
                const safeExEn = highlightChunkInSentence(ex.en, normalized.chunk, { type: normalized.zone, segments: ex.segments });
                 const safeExCn = ex.cn ? escapeHtmlStr(ex.cn) : '';
-                const exSpeakAttr = ex.en.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const exSpeakAttr = ex.en.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
                 return `
                   <div class="p-3 rounded-xl bg-black/30 border border-white/[0.06] flex items-center justify-between gap-2.5 transition">
                     <div class="space-y-1 flex-1 min-w-0">
@@ -17077,7 +17121,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       // TYPE 2: 聚合词 -> 快速听写 / 语境整体替换
       if (q.category === 'polywords') {
-        const speakTarget = q.chunk.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const speakTarget = q.chunk.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
         if (q.subMode === 'dictation') {
           stage.innerHTML = `
             <div class="bento-glass rounded-[28px] p-5 space-y-4 page-enter">
@@ -17156,7 +17200,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       // TYPE 3: 惯用话语 -> 情景对话接龙
       if (q.category === 'fixed') {
-        const speakCtxAttr = q.contextLine.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const speakCtxAttr = q.contextLine.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
         stage.innerHTML = `
           <div class="bento-glass rounded-[28px] p-5 space-y-4 page-enter">
             ${progressHeader}
@@ -17785,8 +17829,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       listEl.innerHTML = filteredTopicChunks.map((c, idx) => {
         const origChunkIdx = topic.chunks.indexOf(c);
         const alreadySaved = rawChunks.some(r => r.chunk.toLowerCase() === c.chunk.toLowerCase());
-        const speakChunkAttr = c.chunk.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        const speakEnAttr = c.en.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const speakChunkAttr = c.chunk.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
+        const speakEnAttr = c.en.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
         const cleanTypeLabel = String(c.type || '').replace(/^(Fixed Expression|Semi-fixed Frame)\s*·\s*/i, '').trim();
         const slotHtml = buildSlotSwapperHtml(c, `study_slot_${idx}`);
         const tierMeta = (!isSpoken && c.tier && WRITTEN_TIER_META[c.tier]) ? WRITTEN_TIER_META[c.tier] : null;
@@ -17897,7 +17941,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const cfg = resolveChunkSlotConfig(chunkObj);
       if (!cfg || !cfg.options || cfg.options.length < 2) return '';
 
-      const safeBase = cfg.base.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const safeBase = cfg.base.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
       return `
         <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] space-y-1.5">
           <div class="flex items-center justify-between">
@@ -17905,7 +17949,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           </div>
           <div class="flex flex-wrap gap-1.5" id="${domPrefix}_pills">
             ${cfg.options.map((opt, i) => {
-              const safeWord = opt.word.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+              const safeWord = opt.word.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
               const isFirst = i === 0;
               return `
                 <button
@@ -17946,7 +17990,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }
 
       if (audioBtnEl) {
-        const safeFull = fullSentence.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const safeFull = fullSentence.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
         audioBtnEl.setAttribute('onclick', `speakRawChunk('${safeFull}', this)`);
       }
 
@@ -18068,7 +18112,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const hasExactChunkMatch = matched.some(item => item.chunk.toLowerCase() === q);
       const renderQuickAddCard = (titleText, descText) => {
         const alreadyInRaw = rawChunks.some(r => r.chunk.toLowerCase() === cleanRaw.toLowerCase());
-        const encodedArg = cleanRaw.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const encodedArg = cleanRaw.replace(/\\/g, '\\\\').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
         return `
           <div class="bento-glass rounded-[22px] p-4 flex items-center justify-between gap-3">
             <div class="min-w-0 space-y-1">
@@ -18120,7 +18164,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${tierMeta.badgeClass}">${tierMeta.icon} ${tierMeta.shortLabel}</span>`
           : '';
 
-        const speakAttr = item.chunk.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const speakAttr = item.chunk.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
 
         return `
           <div
@@ -18699,8 +18743,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const task = memQueue[0];
       const c = task.chunkObj;
       const rec = fsrsRecords[task.key];
-      const speakChunkAttr = c.chunk.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-      const speakEnAttr = c.en.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const speakChunkAttr = c.chunk.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
+      const speakEnAttr = c.en.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
       const alreadySaved = rawChunks.some(r => r.chunk.toLowerCase() === c.chunk.toLowerCase());
 
       if (counterEl) counterEl.textContent = `待过关 ${memQueue.length}`;
@@ -18801,7 +18845,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           </button>
         `;
 
-        setTimeout(() => speakRawChunk(c.chunk), 100);
+        speakRawChunk(c.chunk);
         return;
       }
 
@@ -18833,7 +18877,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             ${choices.map((opt, idx) => `
               <button
                 type="button"
-                onclick="submitMemorizerPhase2Choice(${idx}, '${opt.chunk.replace(/'/g, "\\'").replace(/"/g, '&quot;')}')"
+                onclick="submitMemorizerPhase2Choice(${idx}, '${opt.chunk.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ')}')"
                 class="mem-p2-opt w-full p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-left text-sm font-extrabold text-obsidian-ink transition flex items-center justify-between gap-2"
               >
                 <span>${escapeHtmlStr(opt.chunk)}</span>
@@ -19608,7 +19652,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
         const assemblyHtml = msg.assembly && msg.assembly.en ? (() => {
           const asm = msg.assembly;
-          const speakAsmAttr = String(asm.en || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          const speakAsmAttr = String(asm.en || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
           const partsHtml = Array.isArray(asm.parts) && asm.parts.length
             ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">
                 ${asm.parts.map(p => {
@@ -20524,8 +20568,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         if (progBar) progBar.style.width = `${pct}%`;
 
         const catStyle = CHUNK_CAT_STYLES[item.subNum] || CHUNK_CAT_STYLES['01'];
-        const speakChunkAttr = String(item.chunk || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        const speakEnAttr = String(item.en || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const speakChunkAttr = String(item.chunk || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
+        const speakEnAttr = String(item.en || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
         const hidePhonetic = item.subNum === '03' || item.subNum === '04' || !item.phonetic;
         const pureChineseCue = sanitizeSeeFlowChineseCue(item.meaning, item.chunk);
 
@@ -22338,7 +22382,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       };
       if (stepPill) stepPill.textContent = stepLabels[dcState.step] || '真实语篇实战';
 
-      const speakTriggerAttr = String(sc.triggerEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const speakTriggerAttr = String(sc.triggerEn || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
       const goalsHtml = sc.goalSteps.map(g => `<span class="px-2 py-0.5 rounded-lg bg-violet-500/10 border border-violet-400/25 text-[11px] font-bold text-obsidian-ink">${escapeHtmlStr(g)}</span>`).join('');
 
       const packChipsHtml = sc.chunkPack.map(p => {
@@ -22524,8 +22568,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           return;
         }
         const fb = rec.feedback || {};
-        const speakTrig = String(rec.triggerEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        const speakRef = String(fb.reformulationEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const speakTrig = String(rec.triggerEn || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
+        const speakRef = String(fb.reformulationEn || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
 
         const histDiagHtml = (fb.diagnostics || []).map(d => {
           const isPraise = /^✨|亮点/.test(String(d.label || ''));
@@ -22545,9 +22589,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           const exObj = (ch.examples && ch.examples[0]) || null;
           const exEn = (exObj && exObj.en) || '';
           const exCn = (exObj && exObj.cn) || '';
-          const safeC = String(ch.chunk || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-          const safeM = String(ch.meaning || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-          const safeE = String(exEn || fb.reformulationEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          const safeC = String(ch.chunk || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
+          const safeM = String(ch.meaning || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
+          const safeE = String(exEn || fb.reformulationEn || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
           return `
             <div class="p-2.5 rounded-xl border space-y-1.5 ${isExp ? 'bg-sky-500/10 border-sky-400/25' : 'bg-black/20 border-white/10'}">
               <div class="flex items-start justify-between gap-2">
@@ -22743,7 +22787,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const fb = dcState.feedback;
       const isDone = dcState.step === 'done';
       const userTextShown = isDone ? dcState.draft2Text : dcState.draft1Text;
-      const speakRefAttr = String(fb.reformulationEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const speakRefAttr = String(fb.reformulationEn || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
 
       const diagHtml = (fb.diagnostics || []).map(d => {
         const isPraise = /^✨|亮点/.test(String(d.label || ''));
@@ -22765,9 +22809,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const exObj = (ch.examples && ch.examples[0]) || null;
         const exEn = (exObj && exObj.en) || '';
         const exCn = (exObj && exObj.cn) || '';
-        const safeC = String(ch.chunk || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        const safeM = String(ch.meaning || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        const safeE = String(exEn || fb.reformulationEn || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const safeC = String(ch.chunk || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
+        const safeM = String(ch.meaning || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
+        const safeE = String(exEn || fb.reformulationEn || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
         return `
           <div class="p-2.5 rounded-xl border space-y-1.5 ${
             isExpansion
