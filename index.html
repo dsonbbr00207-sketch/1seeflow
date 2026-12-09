@@ -1992,7 +1992,18 @@
     let activeWebAudioFetchCtrl = null;
     const webAudioBufferCache = new Map();
 
-    function getSharedWebAudioCtx() {
+    let webAudioWatchdog = null;
+
+    function getSharedWebAudioCtx(forceFresh = false) {
+      if (forceFresh && sharedWebAudioCtx) {
+        try { sharedWebAudioCtx.close().catch(() => {}); } catch (e) {}
+        sharedWebAudioCtx = null;
+        audioUnlocked = false;
+      }
+      if (sharedWebAudioCtx && sharedWebAudioCtx.state === 'closed') {
+        sharedWebAudioCtx = null;
+        audioUnlocked = false;
+      }
       if (!sharedWebAudioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) {
@@ -2006,9 +2017,36 @@
       return sharedWebAudioCtx;
     }
 
+    async function ensureRunningWebAudioCtx() {
+      let ctx = getSharedWebAudioCtx(false);
+      if (!ctx) return null;
+      if (ctx.state !== 'running') {
+        try {
+          await Promise.race([
+            ctx.resume(),
+            new Promise(resolve => setTimeout(resolve, 450))
+          ]);
+        } catch (e) {}
+      }
+      // If iOS left the singleton AudioContext wedged in suspended/interrupted/closed, recreate it
+      if (!ctx || ctx.state !== 'running') {
+        ctx = getSharedWebAudioCtx(true);
+        if (!ctx) return null;
+        if (ctx.state !== 'running') {
+          try {
+            await Promise.race([
+              ctx.resume(),
+              new Promise(resolve => setTimeout(resolve, 450))
+            ]);
+          } catch (e) {}
+        }
+      }
+      return (ctx && ctx.state === 'running') ? ctx : null;
+    }
+
     function unlockAudioContextOnce() {
       try {
-        const ctx = getSharedWebAudioCtx();
+        const ctx = getSharedWebAudioCtx(false);
         if (ctx) {
           if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
             ctx.resume().catch(() => {});
@@ -2057,9 +2095,9 @@
       const key = getTtsHostKey(url);
       const next = (ttsHostFailCount.get(key) || 0) + 1;
       ttsHostFailCount.set(key, next);
-      // Circuit-break dead/rate-limited external TTS hosts for 10 minutes on first/second failure
-      if (next >= 1) {
-        ttsHostBlockedUntil.set(key, Date.now() + 10 * 60 * 1000);
+      // Circuit-break external TTS hosts only after 3 consecutive failures, for 2 minutes
+      if (next >= 3) {
+        ttsHostBlockedUntil.set(key, Date.now() + 2 * 60 * 1000);
       }
     }
 
@@ -2073,8 +2111,13 @@
 
     function resetAudioSessionOnResume() {
       clearInterval(chromeKeepAliveTimer);
-      if (sharedWebAudioCtx && (sharedWebAudioCtx.state === 'suspended' || sharedWebAudioCtx.state === 'interrupted')) {
-        try { sharedWebAudioCtx.resume().catch(() => {}); } catch (e) {}
+      if (sharedWebAudioCtx) {
+        if (sharedWebAudioCtx.state === 'closed') {
+          sharedWebAudioCtx = null;
+          audioUnlocked = false;
+        } else if (sharedWebAudioCtx.state === 'suspended' || sharedWebAudioCtx.state === 'interrupted') {
+          try { sharedWebAudioCtx.resume().catch(() => {}); } catch (e) {}
+        }
       }
       if (activeStreamAudio) return;
       if (sharedStreamAudio) {
@@ -2104,6 +2147,7 @@
     function stopAllAudio(skipSpeechCancel = false) {
       audioPlaySessionId++;
       clearTimeout(audioWatchdog);
+      clearTimeout(webAudioWatchdog);
       clearTimeout(ttsSafetyTimer);
       clearInterval(chromeKeepAliveTimer);
       clearSpeakerBtnHighlight();
@@ -2253,11 +2297,19 @@
     }
 
     let cloudTtsUnavailable = false;
+    let cloudTtsCooldownUntil = 0;
+
+    function isCloudTtsAvailable() {
+      if (cloudTtsUnavailable) return false;
+      if (cloudTtsCooldownUntil && Date.now() < cloudTtsCooldownUntil) return false;
+      cloudTtsCooldownUntil = 0;
+      return location.protocol === 'https:' || location.hostname === 'localhost';
+    }
 
     function buildWholeSentenceUrls(cleanText, isSentence = false) {
       const encoded = encodeURIComponent(cleanText);
       const urls = [];
-      const canUseCloudTts = !cloudTtsUnavailable && (location.protocol === 'https:' || location.hostname === 'localhost');
+      const canUseCloudTts = isCloudTtsAvailable();
       // 1. Prefer Cloudflare /api/tts (Edge Neural natural voice) for both phrases and sentences
       if (canUseCloudTts) {
         urls.push(`/api/tts?text=${encoded}&voice=en-US-AriaNeural`);
@@ -2310,34 +2362,38 @@
       }
       let urlIndex = 0;
 
-      const playBufferOnWebAudio = (ctx, audioBuffer) => {
+      const playBufferOnWebAudio = async (audioBuffer) => {
         if (sessionId !== audioPlaySessionId) return false;
+        const ctx = await ensureRunningWebAudioCtx();
+        if (!ctx || sessionId !== audioPlaySessionId) return false;
         try {
-          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
-            ctx.resume().catch(() => {});
-          }
           const srcNode = ctx.createBufferSource();
           srcNode.buffer = audioBuffer;
           srcNode.connect(ctx.destination);
           activeWebAudioSource = srcNode;
+          clearTimeout(webAudioWatchdog);
+          const durMs = Math.min(22000, Math.max(1800, Math.ceil((audioBuffer.duration || 2) * 1000) + 1200));
+          webAudioWatchdog = setTimeout(() => {
+            if (activeWebAudioSource === srcNode) activeWebAudioSource = null;
+            if (sessionId === audioPlaySessionId) clearSpeakerBtnHighlight();
+          }, durMs);
           srcNode.onended = () => {
+            clearTimeout(webAudioWatchdog);
             if (activeWebAudioSource === srcNode) activeWebAudioSource = null;
             if (sessionId === audioPlaySessionId) clearSpeakerBtnHighlight();
           };
           srcNode.start(0);
           return true;
         } catch (e) {
+          clearTimeout(webAudioWatchdog);
           return false;
         }
       };
 
       const tryWebAudioFirst = async (url) => {
-        const ctx = getSharedWebAudioCtx();
-        if (!ctx) return false;
-
-        // 0ms instant playback from memory cache (no network, no Dynamic Island)
+        // 0ms instant playback from memory cache (still verifies running AudioContext)
         if (webAudioBufferCache.has(url)) {
-          return playBufferOnWebAudio(ctx, webAudioBufferCache.get(url));
+          return await playBufferOnWebAudio(webAudioBufferCache.get(url));
         }
 
         // Only attempt Web Audio fetch for same-origin (/api/tts) to avoid CORS overhead on cross-origin URLs
@@ -2352,23 +2408,35 @@
           if (activeWebAudioFetchCtrl === ctrl) activeWebAudioFetchCtrl = null;
           if (sessionId !== audioPlaySessionId) return true; // superseded by newer tap
           if (!res.ok) {
-            if (url.startsWith('/api/tts')) cloudTtsUnavailable = true;
+            if (url.startsWith('/api/tts')) {
+              if (res.status === 404 || res.status === 405 || res.status === 501) {
+                cloudTtsUnavailable = true;
+              } else {
+                cloudTtsCooldownUntil = Date.now() + 20000;
+              }
+            }
             return false;
           }
           const arrBuf = await res.arrayBuffer();
           if (!arrBuf || arrBuf.byteLength < 256) return false;
+          const ctx = await ensureRunningWebAudioCtx();
+          if (!ctx || sessionId !== audioPlaySessionId) return false;
           const decoded = await ctx.decodeAudioData(arrBuf.slice(0));
           if (webAudioBufferCache.size >= 80) {
             const firstKey = webAudioBufferCache.keys().next().value;
             if (firstKey) webAudioBufferCache.delete(firstKey);
           }
           webAudioBufferCache.set(url, decoded);
+          cloudTtsCooldownUntil = 0;
           markTtsHostSuccess(url);
-          return playBufferOnWebAudio(ctx, decoded);
+          return await playBufferOnWebAudio(decoded);
         } catch (e) {
           clearTimeout(timer);
           if (activeWebAudioFetchCtrl === ctrl) activeWebAudioFetchCtrl = null;
           if (e && e.name === 'AbortError' && sessionId !== audioPlaySessionId) return true;
+          if (url.startsWith('/api/tts')) {
+            cloudTtsCooldownUntil = Date.now() + 15000;
+          }
           return false;
         }
       };
@@ -2391,7 +2459,7 @@
           clearTimeout(audioWatchdog);
           if (started || sessionId !== audioPlaySessionId) return;
           if (currentUrl.startsWith('/api/tts')) {
-            cloudTtsUnavailable = true;
+            cloudTtsCooldownUntil = Date.now() + 20000;
           } else {
             markTtsHostFailure(currentUrl);
           }
