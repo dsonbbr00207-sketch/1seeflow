@@ -20599,7 +20599,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           subNum,
           subTitle: item.subTitle || (item.zone === 'written' ? '书面语区' : '口语区'),
           topicId: item.topicId,
-          topicName: item.topicName || '全库精选',
+          topicName: (fullChunkObj && fullChunkObj.isAiExpanded) ? `🌐 ${item.topicName || '全库精选'}` : (item.topicName || '全库精选'),
           fsrsKey: key,
           isNew: !rec,
           dueAt: rec ? (rec.dueAt || 0) : 0,
@@ -20808,7 +20808,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           subNum: target.cat,
           subTitle: target.subTitle,
           topicId: target.topic.id,
-          topicName: `🤖 ${target.topic.name}`,
+          topicName: `🌐 ${target.topic.name}`,
           fsrsKey: getChunkFsrsKey(target.topic.id, chunkText),
           isNew: true,
           isAiExpanded: true,
@@ -21519,7 +21519,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const aiSummaryHtml = `
           <div class="text-left p-3.5 rounded-2xl bg-black/20 border border-white/10 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-obsidian-ink">🤖 本轮 AI 云端拓展语块（${aiList.length} 个）</span>
+              <span class="text-xs font-extrabold text-obsidian-ink">🌐 本轮 AI 云端拓展语块（${aiList.length} 个）</span>
               <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${sfState.aiFromCloud ? 'bg-emerald-400/15 text-obsidian-mint border border-emerald-400/30' : 'bg-white/[0.06] text-obsidian-sage border border-white/10'}">
                 ${aiList.length > 0 ? (sfState.aiFromCloud ? '✓ 已自动归类入本地库' : '离线高频扩充') : '本次未触发云端扩库'}
               </span>
@@ -21533,7 +21533,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                     : ai.zone === 'starter'
                       ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-400/15 text-obsidian-mint">🌱 零基础</span>'
                       : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-400/15 text-obsidian-mint">🎙️ 口语</span>';
-                  const cleanTopic = String(ai.topicName || ai.subTitle || '').replace(/^🤖\s*/, '');
+                  const cleanTopic = String(ai.topicName || ai.subTitle || '').replace(/^(?:🤖|🌐)\s*/, '');
                   const speakAttr = String(ai.chunk || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
                   return `
                     <div class="p-2.5 rounded-xl bg-black/25 border border-white/[0.06] flex items-center justify-between gap-2">
