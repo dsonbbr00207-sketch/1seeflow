@@ -16084,10 +16084,16 @@
           if (entry && typeof entry === 'object' && entry.en) {
             const obj = { en: String(entry.en).trim(), cn: String(entry.cn || '').trim() };
             if (Array.isArray(entry.manualMarks) && entry.manualMarks.length) {
-              obj.manualMarks = entry.manualMarks.map(m => ({
-                phrase: String(m.phrase || '').trim(),
-                cat: String(m.cat || '02').padStart(2, '0')
-              })).filter(m => m.phrase);
+              obj.manualMarks = entry.manualMarks.map(m => {
+                const out = {
+                  phrase: String(m.phrase || '').trim(),
+                  cat: String(m.cat || '02').padStart(2, '0')
+                };
+                if (Array.isArray(m.tokenIndices) && m.tokenIndices.length) {
+                  out.tokenIndices = m.tokenIndices.filter(n => Number.isInteger(n) && n >= 0);
+                }
+                return out;
+              }).filter(m => m.phrase || (Array.isArray(m.tokenIndices) && m.tokenIndices.length));
             }
             if (Array.isArray(entry.segments) && entry.segments.length) {
               obj.segments = entry.segments;
@@ -16443,21 +16449,64 @@ function normalizeVariableSlotChunk(phrase) {
 function inferChunkCategory(chunkText, typeHint, catHint) {
   if (catHint && CHUNK_CAT_STYLES[catHint]) return catHint;
   const raw = String(chunkText || '').trim();
+  if (!raw) return '01';
   // Variable-slot idioms MUST go to '02' (半固定搭配), never '01'
   if (isVariableSlotIdiom(raw)) return '02';
   const typeStr = String(typeHint || '').toLowerCase();
-  if (/\[[^\]]+\]|\.\.\.|…/.test(raw) || /frame|框架|模板/.test(typeStr)) return '04';
-  if (/[.?!]$/.test(raw) || /fixed expression|开场|套话|整句/.test(typeStr)) return '03';
   if (/collocation|搭配|半固定/.test(typeStr)) return '02';
-  const words = raw.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length >= 2 && /^(tight|strong|heavy|deep|wide|high|low|fast|quick|hard|close|clear|solid|key|major|minor|rapid|sharp|steady|steep|growing|widening)\b/.test(words[0])) {
+  if (/frame|框架|模板/.test(typeStr) || /\[[^\]]+\]|\.\.\.|…/.test(raw)) return '04';
+  if (/fixed expression|开场|套话|整句/.test(typeStr) || /[.?!]$/.test(raw)) return '03';
+
+  const clean = raw.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  const cleanLower = clean.toLowerCase();
+  const words = cleanLower.split(/\s+/).filter(Boolean);
+  if (words.length === 0) return '01';
+
+  // 04 逻辑框架：话语引导从句 (what ... is that / ... is that / given that / provided that)、观点立场与逻辑连接框架
+  if (words.length >= 2 && /\bthat$/.test(cleanLower) && !/\b(?:take|took|taken|assume|believe|think|hope|know)\s+it\s+for\s+granted\s+that$/i.test(cleanLower)) {
+    return '04';
+  }
+  if (/^(?:what\s+(?:i|we|you|they|one)\s+(?:would|'d|’d|might|could|should|need\s+to|want\s+to)\s+(?:argue|say|suggest|point\s+out|emphasize|note|add)|the\s+(?:point|thing|truth|fact|reason|problem|issue|reality|bottom\s+line)\s+(?:is|i['’]m\s+trying\s+to\s+make\s+is)|it\s+(?:goes\s+without\s+saying|is\s+worth\s+noting|is\s+clear|turns\s+out|appears|seems)|on\s+the\s+(?:one|other)\s+hand|from\s+(?:my|our|a\s+[a-z]+)\s+(?:perspective|point\s+of\s+view|standpoint)|as\s+far\s+as\s+(?:i['’]?m|we['’]?re)\s+concerned|in\s+(?:my|our)\s+(?:view|opinion)|to\s+(?:be\s+honest|tell\s+the\s+truth|put\s+it\s+simply|sum\s+up|conclude)|in\s+other\s+words|that\s+being\s+said|having\s+said\s+that|when\s+it\s+comes\s+to|speaking\s+of|as\s+a\s+(?:result|consequence)|on\s+top\s+of\s+that|what['’]s\s+more|not\s+to\s+mention|needless\s+to\s+say|as\s+long\s+as|even\s+(?:though|if)|in\s+order\s+to|despite\s+the\s+fact|regardless\s+of|first\s+and\s+foremost|last\s+but\s+not\s+least|all\s+things\s+considered|(?:broadly|strictly|generally)\s+speaking|as\s+opposed\s+to|whether\s+or\s+not|no\s+matter\s+(?:how|what|where|when|who))\b/i.test(cleanLower)) {
+    return '04';
+  }
+
+  // 03 情景套话：高频交际套话/寒暄/礼貌请求（即使未带句末标点）
+  if (/^(?:sounds\s+(?:good|great|like\s+a\s+plan)|fair\s+enough|no\s+(?:worries|problem|rush)|my\s+bad|excuse\s+me|pardon\s+me|thank\s+you\s+for|thanks\s+for|sorry\s+(?:for|about)|i['’]?d\s+love\s+to|would\s+you\s+mind|could\s+you\s+please|any\s+chance\s+(?:we|you)\s+could|let\s+me\s+(?:know|double-?check)|keep\s+me\s+posted|feel\s+free\s+to|take\s+care|have\s+a\s+good\s+one|long\s+time\s+no\s+see|count\s+me\s+(?:in|out)|(?:it['’]?s\s+)?up\s+to\s+you|bear\s+with\s+me|hang\s+in\s+there|long\s+story\s+short|for\s+what\s+it['’]?s\s+worth|if\s+you\s+ask\s+me)\b/i.test(cleanLower)) {
+    return '03';
+  }
+
+  // Single-word headword / verb trigger (e.g. "charge", "tackle", "mitigate") needs collocation partners -> '02'
+  if (words.length === 1) return '02';
+
+  // Preposition-ending or prep+noun+prep semi-fixed frames (e.g. "in charge of", "depend on", "charge for", "get rid of")
+  const lastWord = words[words.length - 1].replace(/[^a-z]/g, '');
+  const COLLOC_END_PREPS = /^(of|for|with|on|to|in|at|from|into|about|over|upon|against|between|through|under|out|off|up|down|away|back)$/;
+  const PURE_POLYWORD_EXCEPTIONS = /^(by and large|all of a sudden|at the end of the day|in the long run|as a matter of fact|sooner or later|more or less|once in a while|now and then|back and forth|ups and downs|pros and cons|first of all|above all|after all|at all|in fact|in general|on purpose|by chance|by mistake|on time|in time|right away|right now|kind of|sort of|a lot of|plenty of|at least|at most|of course)$/;
+  const joinedLower = words.join(' ');
+  if (PURE_POLYWORD_EXCEPTIONS.test(joinedLower)) return '01';
+
+  if (COLLOC_END_PREPS.test(lastWord)) return '02';
+
+  // Adj + Noun / Adv + Adj collocations
+  if (/^(tight|strong|heavy|deep|wide|high|low|fast|quick|hard|close|clear|solid|key|major|minor|rapid|sharp|steady|steep|growing|widening|crucial|vital|heated|bitter|vast|mutual|common|top|urgent|extra|spare|one-off|duplicate)\b/.test(words[0])) {
     return '02';
   }
+
+  // Light-verb / transitive verb + object collocations (e.g. "charge my phone", "make a decision", "take a break", "pay attention")
+  if (/^(make|take|have|give|do|get|keep|hold|set|put|run|pay|raise|reach|meet|face|play|catch|lose|gain|build|create|draw|break|bridge|pose|bear|cast|cut|drop|earn|fill|find|follow|form|launch|lead|leave|lend|lift|open|pass|pick|pull|push|save|seek|send|serve|share|show|solve|spend|stand|start|strike|tell|throw|turn|win|write|charge|recharge|boost|curb|foster|tackle|address|mitigate|erode|avoid|schedule|reschedule|cancel|confirm|submit|file|issue|waive)\b/.test(words[0])) {
+    return '02';
+  }
+
+  // "be + adj/pp" collocations
+  if (/^(be|is|are|was|were|am|get|feel|stay|remain)$/.test(words[0]) && words.length >= 2) {
+    return '02';
+  }
+
   return '01';
 }
 
 function buildChunkWordPattern(w, idx, allWords) {
-  const clean = String(w || '').toLowerCase().replace(/^[^a-z0-9'’]+|[^a-z0-9'’]+$/g, '');
+  const clean = String(w || '').toLowerCase().replace(/^[^a-z0-9'’/]+|[^a-z0-9'’/]+$/g, '');
   if (!clean) return null;
   const escapeReg = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -16510,8 +16559,38 @@ function buildChunkWordPattern(w, idx, allWords) {
     break: '(?:break|breaks|broke|broken|breaking)',
     fall: '(?:fall|falls|fell|fallen|falling)',
     grow: '(?:grow|grows|grew|grown|growing)',
-    show: '(?:show|shows|showed|shown|showing)'
+    show: '(?:show|shows|showed|shown|showing)',
+    sweep: '(?:sweep|sweeps|swept|sweeping)',
+    bite: '(?:bite|bites|bit|bitten|biting)',
+    strike: '(?:strike|strikes|struck|striking)',
+    swear: '(?:swear|swears|swore|sworn|swearing)',
+    tear: '(?:tear|tears|tore|torn|tearing)',
+    wear: '(?:wear|wears|wore|worn|wearing)',
+    throw: '(?:throw|throws|threw|thrown|throwing)',
+    draw: '(?:draw|draws|drew|drawn|drawing)',
+    shake: '(?:shake|shakes|shook|shaken|shaking)',
+    stand: '(?:stand|stands|stood|standing)',
+    understand: '(?:understand|understands|understood|understanding)',
+    catch: '(?:catch|catches|caught|catching)',
+    teach: '(?:teach|teaches|taught|teaching)',
+    seek: '(?:seek|seeks|sought|seeking)',
+    fight: '(?:fight|fights|fought|fighting)',
+    buy: '(?:buy|buys|bought|buying)',
+    stick: '(?:stick|sticks|stuck|sticking)',
+    hang: '(?:hang|hangs|hung|hanging)',
+    hide: '(?:hide|hides|hid|hidden|hiding)',
+    ride: '(?:ride|rides|rode|ridden|riding)',
+    rise: '(?:rise|rises|rose|risen|rising)',
+    drive: '(?:drive|drives|drove|driven|driving)',
+    choose: '(?:choose|chooses|chose|chosen|choosing)',
+    freeze: '(?:freeze|freezes|froze|frozen|freezing)',
+    steal: '(?:steal|steals|stole|stolen|stealing)',
+    wake: '(?:wake|wakes|woke|woken|waking)'
   };
+  if (clean.includes('/')) {
+    const alts = clean.split('/').map(p => buildChunkWordPattern(p, idx, allWords)).filter(Boolean);
+    if (alts.length > 1) return `(?:${alts.join('|')})`;
+  }
   if (IRREGULAR[clean]) return IRREGULAR[clean];
 
   const STOPWORDS = new Set([
@@ -16539,8 +16618,50 @@ function buildChunkWordPattern(w, idx, allWords) {
 }
 
 function buildChunkCandidateRegexes(chunkText) {
-  const raw = String(chunkText || '').trim();
+  const raw = String(chunkText || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
   if (!raw) return [];
+  if (arguments[1] !== true) {
+    const variants = [raw];
+    const expanded = raw
+      .replace(/\b(i|you|he|she|we|they|it)['’]d\b/gi, '$1 would')
+      .replace(/\b(i)['’]m\b/gi, '$1 am')
+      .replace(/\b(you|we|they)['’]re\b/gi, '$1 are')
+      .replace(/\b(it|he|she|that|there)['’]s\b/gi, '$1 is')
+      .replace(/\b(i|you|we|they)['’]ve\b/gi, '$1 have')
+      .replace(/\b(i|you|he|she|we|they|it)['’]ll\b/gi, '$1 will')
+      .replace(/\bwon['’]t\b/gi, 'will not')
+      .replace(/\bcan['’]t\b/gi, 'cannot');
+    if (expanded !== raw) variants.push(expanded);
+    const contracted = raw
+      .replace(/\b(i|you|he|she|we|they|it)\s+would\b/gi, "$1'd")
+      .replace(/\b(i)\s+am\b/gi, "$1'm")
+      .replace(/\b(you|we|they)\s+are\b/gi, "$1're")
+      .replace(/\b(it|he|she|that|there)\s+is\b/gi, "$1's")
+      .replace(/\b(i|you|we|they)\s+have\b/gi, "$1've")
+      .replace(/\b(i|you|he|she|we|they|it)\s+will\b/gi, "$1'll");
+    if (contracted !== raw && !variants.includes(contracted)) variants.push(contracted);
+    if (/^would\b/i.test(raw)) {
+      variants.push(raw.replace(/^would\b/i, "(?:i|you|he|she|we|they|it)['’]d"));
+    }
+    if (variants.length > 1) {
+      const merged = [];
+      variants.forEach(v => {
+        if (v.includes("(?:i|")) {
+          const rest = v.replace(/^\(\?:[^)]+\)\['’\]d\s*/i, '');
+          const sub = buildChunkCandidateRegexes(rest, true);
+          sub.forEach(re => {
+            try {
+              const src = re.source.replace(/^\\b/, "(?:i|you|he|she|we|they|it)['’]d[,;—–-]*\\s+");
+              merged.push(new RegExp(src, 'gi'));
+            } catch (e) {}
+          });
+        } else {
+          merged.push(...buildChunkCandidateRegexes(v, true));
+        }
+      });
+      return merged;
+    }
+  }
   const STOPWORDS = new Set([
     'a', 'an', 'the', 'to', 'of', 'in', 'on', 'at', 'by', 'for', 'with', 'from',
     'as', 'is', 'am', 'are', 'was', 'were', 'be', 'been', 'being',
@@ -16557,11 +16678,11 @@ function buildChunkCandidateRegexes(chunkText) {
 
   const candidatePhrases = [];
   if (isSimpleChunk && segments.length === 1) {
-    const words = segments[0].split(/\s+/).map(w => w.replace(/^[^a-zA-Z0-9'’]+|[^a-zA-Z0-9'’]+$/g, '')).filter(Boolean);
+    const words = segments[0].split(/\s+/).map(w => w.replace(/^[^a-zA-Z0-9'’/]+|[^a-zA-Z0-9'’/]+$/g, '')).filter(Boolean);
     if (words.length >= 1) candidatePhrases.push(words);
   } else {
     segments.forEach(seg => {
-      const words = seg.split(/\s+/).map(w => w.replace(/^[^a-zA-Z0-9'’]+|[^a-zA-Z0-9'’]+$/g, '')).filter(Boolean);
+      const words = seg.split(/\s+/).map(w => w.replace(/^[^a-zA-Z0-9'’/]+|[^a-zA-Z0-9'’/]+$/g, '')).filter(Boolean);
       const maxLen = Math.min(words.length, 6);
       for (let len = maxLen; len >= 2; len--) {
         for (let i = 0; i <= words.length - len; i++) {
@@ -16582,7 +16703,7 @@ function buildChunkCandidateRegexes(chunkText) {
   // If chunk uses `...` / `…` / `[...]` as a slot gap (e.g. "within ... years"), try a gapped regex first
   if (!isSimpleChunk && segments.length >= 2 && segments.length <= 3) {
     const segPatterns = segments.map(seg => {
-      const ws = seg.split(/\s+/).map(w => w.replace(/^[^a-zA-Z0-9'’]+|[^a-zA-Z0-9'’]+$/g, '')).filter(Boolean);
+      const ws = seg.split(/\s+/).map(w => w.replace(/^[^a-zA-Z0-9'’/]+|[^a-zA-Z0-9'’/]+$/g, '')).filter(Boolean);
       const ps = ws.map((w, i) => buildChunkWordPattern(w, i, ws)).filter(Boolean);
       return ps.length ? ps.join('[,;—–-]*\\s+') : '';
     });
@@ -16625,10 +16746,12 @@ function getChunkHighlightCorpusCache() {
     if (typeof buildGlobalChunkSearchIndex === 'function') {
       const all = buildGlobalChunkSearchIndex();
       all.forEach(item => {
-        const sub = String(item.subNum || '').padStart(2, '0');
-        if (!CHUNK_CAT_STYLES[sub]) return;
+        const rawSub = String(item.subNum || '').padStart(2, '0');
+        if (!CHUNK_CAT_STYLES[rawSub]) return;
         const rawChunk = String(item.chunk || '').trim();
         const lower = rawChunk.toLowerCase();
+        const inferredFromType = item.type ? inferChunkCategory(rawChunk, item.type, '') : '';
+        const sub = (inferredFromType && inferredFromType !== '01') ? inferredFromType : (rawSub === '01' ? inferChunkCategory(rawChunk, item.type, '') : rawSub);
         if (!catMap.has(lower)) catMap.set(lower, sub);
         if (/\[[^\]]+\]|\.\.\.|…/.test(rawChunk)) return;
         const clean = rawChunk.replace(/[.?!…]+$/g, '').trim();
@@ -16679,7 +16802,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     });
   };
 
-  if (Array.isArray(opts.segments) && opts.segments.length > 0) {
+  if (Array.isArray(opts.segments) && opts.segments.length > 0 && !hasManual) {
     return opts.segments.map(seg => {
       const segHtml = wrapClickableWords(String(seg.text || ''));
       const style = CHUNK_CAT_STYLES[seg.cat];
@@ -16694,28 +16817,56 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
   const cache = getChunkHighlightCorpusCache();
   const corpusCat = raw ? cache.catMap.get(raw.toLowerCase()) : '';
-  const primaryCat = inferChunkCategory(raw, opts.type, opts.cat || corpusCat);
+  const effectiveHintCat = opts.cat || (corpusCat && corpusCat !== '01' ? corpusCat : '');
+  const primaryCat = inferChunkCategory(raw, opts.type, effectiveHintCat);
   const ranges = [];
 
-  const addMatchRanges = (re, cat) => {
+  const addRangeSafe = (start, end, cat, isManual = false) => {
+    if (start < 0 || end <= start) return;
+    const overlaps = ranges.some(r => !(end <= r.start || start >= r.end));
+    if (!overlaps) ranges.push({ start, end, cat, isManual });
+  };
+
+  const addMatchRanges = (re, cat, isManual = false) => {
     re.lastIndex = 0;
     let m;
     while ((m = re.exec(text)) !== null) {
       if (!m[0].length) break;
-      const start = m.index;
-      const end = start + m[0].length;
-      const overlaps = ranges.some(r => !(end <= r.start || start >= r.end));
-      if (!overlaps) ranges.push({ start, end, cat });
+      addRangeSafe(m.index, m.index + m[0].length, cat, isManual);
     }
   };
 
-  // 0. User-pinned manual marks take highest priority
+  // 0. User-pinned manual marks take highest priority (exact token indices first, regex fallback second)
   if (hasManual) {
+    const tokenSpans = [];
+    const tokRe = /[A-Za-z0-9'’-]+/g;
+    let tm;
+    while ((tm = tokRe.exec(text)) !== null) {
+      tokenSpans.push({ start: tm.index, end: tm.index + tm[0].length });
+    }
     opts.manualMarks.forEach(mm => {
-      if (!mm || !mm.phrase) return;
+      if (!mm) return;
       const mCat = CHUNK_CAT_STYLES[mm.cat] ? mm.cat : '02';
-      const mRegexes = buildChunkCandidateRegexes(mm.phrase);
-      mRegexes.forEach(re => addMatchRanges(re, mCat));
+      if (Array.isArray(mm.tokenIndices) && mm.tokenIndices.length > 0 && mm.tokenIndices.every(i => i >= 0 && i < tokenSpans.length)) {
+        const sorted = [...new Set(mm.tokenIndices)].sort((a, b) => a - b);
+        let runStart = sorted[0];
+        let runEnd = sorted[0];
+        for (let i = 1; i < sorted.length; i++) {
+          if (sorted[i] === runEnd + 1) {
+            runEnd = sorted[i];
+          } else {
+            addRangeSafe(tokenSpans[runStart].start, tokenSpans[runEnd].end, mCat, true);
+            runStart = sorted[i];
+            runEnd = sorted[i];
+          }
+        }
+        addRangeSafe(tokenSpans[runStart].start, tokenSpans[runEnd].end, mCat, true);
+        return;
+      }
+      if (mm.phrase) {
+        const mRegexes = buildChunkCandidateRegexes(mm.phrase);
+        mRegexes.forEach(re => addMatchRanges(re, mCat, true));
+      }
     });
   }
 
@@ -16754,7 +16905,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     out += wrapClickableWords(text.slice(cursor, r.start));
     const st = CHUNK_CAT_STYLES[r.cat] || CHUNK_CAT_STYLES['01'];
     const spanText = text.slice(r.start, r.end);
-    const showAnchorSlot = (r.cat === '02' || isVariableSlotIdiom(raw)) && SLOT_PRON_RE.test(spanText);
+    const showAnchorSlot = (r.isManual ? r.cat === '02' : (r.cat === '02' || isVariableSlotIdiom(raw))) && SLOT_PRON_RE.test(spanText);
     SLOT_PRON_RE.lastIndex = 0;
     if (showAnchorSlot) {
       let innerHtml = '';
@@ -16905,8 +17056,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const examplesHtml = normalized.examples.length > 0
           ? `<div class="space-y-1.5 pt-0.5">
               ${normalized.examples.map((ex, exIdx) => {
-                const cardCat = inferChunkCategory(normalized.chunk, normalized.zone, normalized.cat);
-                const safeExEn = highlightChunkInSentence(ex.en, normalized.chunk, { type: normalized.zone, cat: cardCat, segments: ex.segments, manualMarks: ex.manualMarks });
+                const explicitCardCat = CHUNK_CAT_STYLES[normalized.cat] ? normalized.cat : '';
+                const safeExEn = highlightChunkInSentence(ex.en, normalized.chunk, { type: normalized.zone, cat: explicitCardCat, segments: ex.segments, manualMarks: ex.manualMarks });
                 const safeExCn = ex.cn ? escapeHtmlStr(ex.cn) : '';
                 const exSpeakAttr = ex.en.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
                 return `
@@ -18259,6 +18410,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                 topicName: topic.name,
                 tier: c.tier || topic.tier || null,
                 chunkIdx: cIdx,
+                type: c.type || '',
                 chunk: c.chunk,
                 phonetic: c.phonetic || '',
                 meaning: c.meaning || '',
@@ -19510,11 +19662,15 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         if (isAddingSelection) return;
         clearSelectedTokens(document);
         activeSentenceBox = null;
+        currentTokenIndices = [];
+        userPickedCat = false;
         hidePopover();
       };
 
       let currentSelectedCat = '01';
       let currentRawSurfacePhrase = '';
+      let currentTokenIndices = [];
+      let userPickedCat = false;
 
       function renderPopoverCatPills() {
         document.querySelectorAll('.sel-cat-pill').forEach(btn => {
@@ -19538,6 +19694,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       window.setSelectionPopoverCat = function(code) {
         if (CHUNK_CAT_STYLES[code]) {
           currentSelectedCat = code;
+          userPickedCat = true;
           renderPopoverCatPills();
         }
       };
@@ -19574,9 +19731,22 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           const hasConcretePron = /\b(?:my|your|his|her|its|our|their|someone['’]s|somebody['’]s|sb['’]s)\b/i.test(clean);
           normBtn.classList.toggle('hidden', !hasConcretePron);
         }
+        const clearMarksBtn = document.getElementById('selection-clear-marks-btn');
+        const isInRawCard = Boolean(activeSentenceBox && activeSentenceBox.dataset && activeSentenceBox.dataset.rawId);
         if (markBtn) {
-          const isInRawCard = Boolean(activeSentenceBox && activeSentenceBox.dataset && activeSentenceBox.dataset.rawId);
           markBtn.classList.toggle('hidden', !isInRawCard);
+        }
+        if (clearMarksBtn) {
+          let hasExistingMarks = false;
+          if (isInRawCard) {
+            const rawId = activeSentenceBox.dataset.rawId;
+            const exIdx = parseInt(activeSentenceBox.dataset.exIdx || '0', 10);
+            const tItem = rawChunks.find(r => r.id === rawId);
+            const normItem = tItem ? normalizeRawItem(tItem) : null;
+            const exObj = normItem && normItem.examples ? normItem.examples[exIdx] : null;
+            hasExistingMarks = Boolean(exObj && Array.isArray(exObj.manualMarks) && exObj.manualMarks.length > 0);
+          }
+          clearMarksBtn.classList.toggle('hidden', !hasExistingMarks);
         }
         renderPopoverCatPills();
       }
@@ -19597,7 +19767,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           const gap = picked[i].idx - picked[i - 1].idx;
           phrase += (gap > 1 ? ' ... ' : ' ') + picked[i].word;
         }
-        return { phrase, anchorEls: picked.map(p => p.el) };
+        return { phrase, anchorEls: picked.map(p => p.el), tokenIndices: picked.map(p => p.idx) };
       }
 
       function updatePopoverPosition(anchorEls) {
@@ -19644,20 +19814,26 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
         if (activeSentenceBox && activeSentenceBox !== box) {
           clearSelectedTokens(activeSentenceBox);
+          userPickedCat = false;
         }
         activeSentenceBox = box;
         token.classList.toggle('is-word-selected');
 
-        const { phrase, anchorEls } = buildPhraseFromSelected(box);
+        const { phrase, anchorEls, tokenIndices } = buildPhraseFromSelected(box);
         if (!phrase) {
           activeSentenceBox = null;
+          currentTokenIndices = [];
+          userPickedCat = false;
           hidePopover();
           return;
         }
 
         currentRawSurfacePhrase = phrase;
-        const hasVarPron = /\b(?:my|your|his|her|its|our|their|one['’]s|someone['’]s|somebody['’]s|sb['’]s)\b/i.test(phrase);
-        currentSelectedCat = (hasVarPron || isVariableSlotIdiom(phrase)) ? '02' : inferChunkCategory(phrase);
+        currentTokenIndices = tokenIndices || [];
+        if (!userPickedCat) {
+          const hasVarPron = /\b(?:my|your|his|her|its|our|their|one['’]s|someone['’]s|somebody['’]s|sb['’]s)\b/i.test(phrase);
+          currentSelectedCat = (hasVarPron || isVariableSlotIdiom(phrase)) ? '02' : inferChunkCategory(phrase);
+        }
         currentSelectedPhrase = phrase;
         const inputEl = document.getElementById('selection-add-chunk-input');
         if (inputEl) {
@@ -19676,7 +19852,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const rawId = activeSentenceBox.dataset.rawId;
         const exIdx = parseInt(activeSentenceBox.dataset.exIdx || '0', 10);
         const inputEl = document.getElementById('selection-add-chunk-input');
-        const chosenPhrase = String(currentRawSurfacePhrase || (inputEl ? inputEl.value : currentSelectedPhrase) || '').trim();
+        const inputVal = inputEl ? String(inputEl.value || '').trim() : '';
+        const chosenPhrase = inputVal || currentRawSurfacePhrase || currentSelectedPhrase;
         if (!rawId || !chosenPhrase) return;
 
         const targetItem = rawChunks.find(r => r.id === rawId);
@@ -19685,17 +19862,23 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const ex = normalizedItem.examples[exIdx];
         if (!ex) return;
 
+        const useExactTokens = Boolean(currentTokenIndices.length && (!inputVal || inputVal === currentRawSurfacePhrase));
+        const newMark = { phrase: chosenPhrase, cat: currentSelectedCat };
+        if (useExactTokens) newMark.tokenIndices = [...currentTokenIndices];
+
         const marks = Array.isArray(ex.manualMarks) ? [...ex.manualMarks] : [];
-        const existingIdx = marks.findIndex(m => m.phrase.toLowerCase() === chosenPhrase.toLowerCase());
+        const existingIdx = marks.findIndex(m => {
+          if (useExactTokens && Array.isArray(m.tokenIndices) && m.tokenIndices.length) {
+            return m.tokenIndices.some(i => currentTokenIndices.includes(i));
+          }
+          return m.phrase.toLowerCase() === chosenPhrase.toLowerCase();
+        });
         if (existingIdx >= 0) {
-          marks[existingIdx].cat = currentSelectedCat;
+          marks[existingIdx] = newMark;
         } else {
-          marks.push({ phrase: chosenPhrase, cat: currentSelectedCat });
+          marks.push(newMark);
         }
         normalizedItem.examples[exIdx] = { ...ex, manualMarks: marks };
-        if (isVariableSlotIdiom(chosenPhrase) || currentSelectedCat === '02') {
-          normalizedItem.cat = '02';
-        }
         const idxInRaw = rawChunks.findIndex(r => r.id === rawId);
         if (idxInRaw >= 0) rawChunks[idxInRaw] = normalizedItem;
         if (typeof __highlightSentenceCache !== 'undefined') __highlightSentenceCache.clear();
@@ -19706,9 +19889,27 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         if (typeof showToast === 'function') {
           showToast(`🖍️ 已将「${chosenPhrase}」标为 ${st.label}`);
         }
-        clearSelectedTokens(document);
-        activeSentenceBox = null;
-        hidePopover();
+        window.clearWordTapSelection();
+      };
+
+      window.handleSelectionClearSentenceMarks = function() {
+        if (!activeSentenceBox || !activeSentenceBox.dataset) return;
+        const rawId = activeSentenceBox.dataset.rawId;
+        const exIdx = parseInt(activeSentenceBox.dataset.exIdx || '0', 10);
+        const targetItem = rawChunks.find(r => r.id === rawId);
+        if (!targetItem) return;
+        const normalizedItem = normalizeRawItem(targetItem);
+        const ex = normalizedItem.examples[exIdx];
+        if (!ex) return;
+        delete ex.manualMarks;
+        normalizedItem.examples[exIdx] = ex;
+        const idxInRaw = rawChunks.findIndex(r => r.id === rawId);
+        if (idxInRaw >= 0) rawChunks[idxInRaw] = normalizedItem;
+        if (typeof __highlightSentenceCache !== 'undefined') __highlightSentenceCache.clear();
+        persistRawChunks();
+        renderRawChunkList();
+        if (typeof showToast === 'function') showToast('🧹 已清除本句手动标注');
+        window.clearWordTapSelection();
       };
 
       window.handleSelectionQuickAdd = async function() {
@@ -19753,10 +19954,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             { text: 'the whole idea of ...', cat: '04' },
             { text: 'going to work', cat: '01' },
             { text: 'is getting blurrier', cat: '02' },
-            { text: "for me, and I've", cat: '04' },
-            { text: 'let go of', cat: '01' },
+            { text: "for me, and I've", cat: '' },
+            { text: 'let go of ...', cat: '02' },
             { text: 'my obsession with ...', cat: '02' },
-            { text: 'a career.', cat: '01' }
+            { text: 'a career.', cat: '' }
           ]
         },
         chunks: [
@@ -19780,9 +19981,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           },
           {
             chunk: 'let go of ...',
-            cat: '01',
+            cat: '02',
             zone: 'spoken',
-            meaning: '放下；不再执着于……（多词动词词组，直接表达“没有执念了”）',
+            meaning: '放下；不再执着于……（高频半固定搭配，后接执念对象）',
             examples: [
               { en: "It took me years to let go of what other people expected of me.", cn: '我花了好几年才放下别人对我的期待。' }
             ]
@@ -19969,7 +20170,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           const partsHtml = Array.isArray(asm.parts) && asm.parts.length
             ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">
                 ${asm.parts.map(p => {
-                  const st = CHUNK_CAT_STYLES[p.cat] || CHUNK_CAT_STYLES['01'];
+                  const st = p.cat ? CHUNK_CAT_STYLES[p.cat] : null;
+                  if (!st) {
+                    return `<span title="语法衔接成分" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold text-obsidian-sage bg-white/[0.06] border border-white/15">${escapeHtmlStr(p.text)}</span>`;
+                  }
                   return `<span title="${st.label}" class="px-2 py-0.5 rounded-lg text-[11px] font-bold text-obsidian-ink" style="background:${st.bg};border-bottom:2px solid ${st.border};">${escapeHtmlStr(p.text)}</span>`;
                 }).join('<span class="text-[10px] text-obsidian-sage font-bold">+</span>')}
               </div>`
@@ -19991,7 +20195,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           const cardIdx = aiChatRenderedChunks.length;
           aiChatRenderedChunks.push(ch);
           const alreadyInRaw = rawChunks.some(r => r.chunk.toLowerCase() === String(ch.chunk || '').toLowerCase());
-          const catStyle = ch.cat && CHUNK_CAT_STYLES[ch.cat] ? CHUNK_CAT_STYLES[ch.cat] : null;
+          const resolvedCat = (ch.cat && CHUNK_CAT_STYLES[ch.cat]) ? ch.cat : inferChunkCategory(ch.chunk, ch.zone, '');
+          const catStyle = CHUNK_CAT_STYLES[resolvedCat] || null;
           const catBadge = catStyle
             ? `<span class="shrink-0 whitespace-nowrap text-[10px] font-extrabold px-1.5 py-0.5 rounded text-obsidian-ink" style="background:${catStyle.bg};border-bottom:1.5px solid ${catStyle.border};">${catStyle.label}</span>`
             : '';
@@ -20004,7 +20209,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             return `
               <div class="ai-chat-example-box p-2.5 rounded-xl flex items-center justify-between gap-2">
                 <div class="space-y-0.5 flex-1 min-w-0">
-                  <div class="example-selectable-text select-none text-[11px] text-obsidian-ink/90 italic leading-relaxed">“${highlightChunkInSentence(ex.en, ch.chunk, { type: ch.zone })}”</div>
+                  <div class="example-selectable-text select-none text-[11px] text-obsidian-ink/90 italic leading-relaxed">“${highlightChunkInSentence(ex.en, ch.chunk, { type: ch.zone, cat: resolvedCat })}”</div>
                   ${ex.cn ? `<div class="text-[10.5px] text-obsidian-sage leading-relaxed">${escapeHtmlStr(ex.cn)}</div>` : ''}
                 </div>
                 <button type="button" onclick="speakRawChunk('${speakExAttr}', this)" class="shrink-0 text-[11px] font-semibold text-obsidian-sage hover:text-obsidian-ink px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 transition cursor-pointer" title="朗读例句">🔊</button>
@@ -20135,13 +20340,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           .slice(-10)
           .map(m => ({ role: m.role, content: m.content }));
         const resp = await apiCloudRequest('/api/chat', { messages: recentHistory });
-        const badge = document.getElementById('ai-chat-mode-badge');
 
         if (resp && resp.ok && resp.data) {
-          if (badge) {
-            badge.textContent = '☁️ 云端 AI';
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-obsidian-mint';
-          }
           const d = resp.data;
           const rawCandidate = (d.reply && typeof d.reply === 'object') ? d.reply
             : (d.response && typeof d.response === 'object') ? d.response
@@ -26020,11 +26220,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           <div class="flex items-center gap-2">
             <span class="text-base">💬</span>
             <h3 class="text-sm font-extrabold text-obsidian-ink">AI 灵感快问</h3>
-            <span id="ai-chat-mode-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-300/15 border border-amber-300/35 text-amber-300">
-              预览演示
-            </span>
           </div>
-          <p class="text-[11px] text-obsidian-sage truncate mt-0.5">不会说就直接问，AI 给出地道语块与例句，一键存入语块本</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button
@@ -26132,6 +26328,16 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         class="hidden flex-1 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-500 transition cursor-pointer"
       >
         🖍️ 划亮本句
+      </button>
+      <button
+        type="button"
+        id="selection-clear-marks-btn"
+        onmousedown="event.preventDefault();"
+        onclick="handleSelectionClearSentenceMarks()"
+        class="hidden shrink-0 px-2 py-1.5 rounded-xl text-[11px] font-bold bg-white/[0.06] hover:bg-rose-500/20 border border-white/10 text-obsidian-sage hover:text-rose-300 transition cursor-pointer"
+        title="清除本句手动标注"
+      >
+        🧹
       </button>
       <button
         type="button"
