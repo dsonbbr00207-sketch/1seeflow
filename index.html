@@ -16454,8 +16454,8 @@ function inferChunkCategory(chunkText, typeHint, catHint) {
   if (isVariableSlotIdiom(raw)) return '02';
   const typeStr = String(typeHint || '').toLowerCase();
   if (/collocation|搭配|半固定/.test(typeStr)) return '02';
-  if (/frame|框架|模板/.test(typeStr) || /\[[^\]]+\]|\.\.\.|…/.test(raw)) return '04';
-  if (/fixed expression|开场|套话|整句/.test(typeStr) || /[.?!]$/.test(raw)) return '03';
+  if (/frame|框架|模板/.test(typeStr)) return '04';
+  if (/fixed expression|开场|套话|整句/.test(typeStr) || /(?<!\.\.)[.?!]$/.test(raw)) return '03';
 
   const clean = raw.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
   const cleanLower = clean.toLowerCase();
@@ -16466,7 +16466,19 @@ function inferChunkCategory(chunkText, typeHint, catHint) {
   if (words.length >= 2 && /\bthat$/.test(cleanLower) && !/\b(?:take|took|taken|assume|believe|think|hope|know)\s+it\s+for\s+granted\s+that$/i.test(cleanLower)) {
     return '04';
   }
-  if (/^(?:what\s+(?:i|we|you|they|one)\s+(?:would|'d|’d|might|could|should|need\s+to|want\s+to)\s+(?:argue|say|suggest|point\s+out|emphasize|note|add)|the\s+(?:point|thing|truth|fact|reason|problem|issue|reality|bottom\s+line)\s+(?:is|i['’]m\s+trying\s+to\s+make\s+is)|it\s+(?:goes\s+without\s+saying|is\s+worth\s+noting|is\s+clear|turns\s+out|appears|seems)|on\s+the\s+(?:one|other)\s+hand|from\s+(?:my|our|a\s+[a-z]+)\s+(?:perspective|point\s+of\s+view|standpoint)|as\s+far\s+as\s+(?:i['’]?m|we['’]?re)\s+concerned|in\s+(?:my|our)\s+(?:view|opinion)|to\s+(?:be\s+honest|tell\s+the\s+truth|put\s+it\s+simply|sum\s+up|conclude)|in\s+other\s+words|that\s+being\s+said|having\s+said\s+that|when\s+it\s+comes\s+to|speaking\s+of|as\s+a\s+(?:result|consequence)|on\s+top\s+of\s+that|what['’]s\s+more|not\s+to\s+mention|needless\s+to\s+say|as\s+long\s+as|even\s+(?:though|if)|in\s+order\s+to|despite\s+the\s+fact|regardless\s+of|first\s+and\s+foremost|last\s+but\s+not\s+least|all\s+things\s+considered|(?:broadly|strictly|generally)\s+speaking|as\s+opposed\s+to|whether\s+or\s+not|no\s+matter\s+(?:how|what|where|when|who))\b/i.test(cleanLower)) {
+  if (/^(?:what\s+(?:i|we|you|they|one)\s+(?:would|'d|’d|might|could|should|need\s+to|want\s+to)\s+(?:argue|say|suggest|point\s+out|emphasize|note|add)|the\s+(?:point|thing|truth|fact|reason|problem|issue|reality|bottom\s+line|whole\s+idea)\s+(?:is|of|i['’]m\s+trying\s+to\s+make\s+is)|it\s+(?:goes\s+without\s+saying|is\s+worth\s+noting|is\s+clear|turns\s+out|appears|seems)|on\s+the\s+(?:one|other)\s+hand|from\s+(?:my|our|a\s+[a-z]+)\s+(?:perspective|point\s+of\s+view|standpoint)|as\s+far\s+as\s+(?:i['’]?m|we['’]?re)\s+concerned|in\s+(?:my|our)\s+(?:view|opinion)|to\s+(?:be\s+honest|tell\s+the\s+truth|put\s+it\s+simply|sum\s+up|conclude)|in\s+other\s+words|that\s+being\s+said|having\s+said\s+that|when\s+it\s+comes\s+to|speaking\s+of|as\s+a\s+(?:result|consequence)|on\s+top\s+of\s+that|what['’]s\s+more|not\s+to\s+mention|needless\s+to\s+say|as\s+long\s+as|even\s+(?:though|if)|in\s+order\s+to|despite\s+the\s+fact|regardless\s+of|first\s+and\s+foremost|last\s+but\s+not\s+least|all\s+things\s+considered|(?:broadly|strictly|generally)\s+speaking|as\s+opposed\s+to|whether\s+or\s+not|no\s+matter\s+(?:how|what|where|when|who)|not\s+only\b|would\s+rather\b|the\s+more\b)/i.test(cleanLower)) {
+    return '04';
+  }
+  // Strip trailing ... / … for collocation checks so "put up with ..." / "let go of ..." / "obsession with ..." become '02' instead of '04'
+  const coreNoDots = cleanLower.replace(/(?:\.\.\.|…)+$/g, '').trim();
+  const coreWords = coreNoDots.split(/\s+/).filter(Boolean);
+  const coreLastWord = coreWords.length ? coreWords[coreWords.length - 1].replace(/[^a-z]/g, '') : '';
+  const COLLOC_END_PREPS_EARLY = /^(of|for|with|on|to|in|at|from|into|about|over|upon|against|between|through|under|out|off|up|down|away|back)$/;
+  if (/\.\.\.|…|\[[^\]]+\]/.test(raw)) {
+    // Mid-phrase dual-slot frames like "A ... B ... C" or "too ... to ..." or "[A] ... [B]" -> 04
+    const midGap = /(?:\.\.\.|…|\[[^\]]+\])\s+[a-z]/i.test(raw);
+    if (midGap && !COLLOC_END_PREPS_EARLY.test(coreLastWord)) return '04';
+    if (COLLOC_END_PREPS_EARLY.test(coreLastWord)) return '02';
     return '04';
   }
 
@@ -20428,6 +20440,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       studiedItems: [],
       secondsLeft: 15 * 60,
       timerId: null,
+      cardLimitSec: 6,
+      cardSecondsLeft: 6,
+      cardTimerId: null,
+      cardTimedOut: false,
       phase: 'cards',
       bossQuestions: [],
       bossIdx: 0,
@@ -20853,6 +20869,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }
 
       clearInterval(sfState.timerId);
+      clearInterval(sfState.cardTimerId);
       sfState = {
         active: true,
         mode: runMode,
@@ -20869,6 +20886,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         studiedItems: [],
         secondsLeft: 15 * 60,
         timerId: null,
+        cardLimitSec: 6,
+        cardSecondsLeft: 6,
+        cardTimerId: null,
+        cardTimedOut: false,
         phase: 'cards',
         bossQuestions: [],
         bossIdx: 0,
@@ -20901,6 +20922,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
     function exitSeeFlowCycle() {
       clearInterval(sfState.timerId);
+      clearInterval(sfState.cardTimerId);
       const returnTo = sfState.returnTo;
       sfState.active = false;
       stopAllAudio();
@@ -20921,8 +20943,46 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       showToast(sfState.autoAudio ? '🔊 已开启翻牌自动播音' : '🔇 已静音自动播音');
     }
 
-    function revealSeeFlowCard() {
+    function stopSeeFlowCardPaceTimer() {
+      if (sfState.cardTimerId) {
+        clearInterval(sfState.cardTimerId);
+        sfState.cardTimerId = null;
+      }
+    }
+
+    function startSeeFlowCardPaceTimer() {
+      stopSeeFlowCardPaceTimer();
+      sfState.cardLimitSec = 6;
+      sfState.cardSecondsLeft = 6;
+      sfState.cardTimedOut = false;
+      sfState.cardTimerId = setInterval(() => {
+        if (!sfState.active || sfState.phase !== 'cards' || sfState.revealed) {
+          stopSeeFlowCardPaceTimer();
+          return;
+        }
+        sfState.cardSecondsLeft = Math.max(0, sfState.cardSecondsLeft - 1);
+        const txt = document.getElementById('sf-pace-text');
+        const bar = document.getElementById('sf-pace-bar');
+        const wrap = document.getElementById('sf-pace-wrap');
+        if (txt) txt.textContent = `${sfState.cardSecondsLeft}s`;
+        if (wrap) {
+          wrap.className = `text-[11px] font-mono font-extrabold shrink-0 ${sfState.cardSecondsLeft <= 2 ? 'text-rose-400' : 'text-obsidian-ink'}`;
+        }
+        if (bar) {
+          bar.style.width = `${(sfState.cardSecondsLeft / (sfState.cardLimitSec || 6)) * 100}%`;
+          bar.className = `h-full ${sfState.cardSecondsLeft <= 2 ? 'bg-gradient-to-r from-rose-500 to-amber-500' : 'bg-gradient-to-r from-emerald-400 to-teal-400'} transition-all duration-500`;
+        }
+        if (sfState.cardSecondsLeft === 0) {
+          stopSeeFlowCardPaceTimer();
+          revealSeeFlowCard(true);
+        }
+      }, 1000);
+    }
+
+    function revealSeeFlowCard(timedOut = false) {
       if (sfState.phase !== 'cards' || sfState.revealed) return;
+      stopSeeFlowCardPaceTimer();
+      sfState.cardTimedOut = Boolean(timedOut);
       sfState.revealed = true;
       renderSeeFlowStage(true);
       const item = sfState.queue[sfState.cursor];
@@ -21002,6 +21062,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     }
 
     function startSeeFlowBossStage() {
+      stopSeeFlowCardPaceTimer();
       sfState.phase = 'boss';
       sfState.bossQuestions = buildBossQuestionsFromStudied();
       sfState.bossIdx = 0;
@@ -21051,6 +21112,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
     function finishSeeFlowCycle() {
       clearInterval(sfState.timerId);
+      stopSeeFlowCardPaceTimer();
       sfState.phase = 'summary';
       incrementTodaySeeFlowCycles();
       renderSeeFlowStage();
@@ -21087,13 +21149,24 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const pureChineseCue = sanitizeSeeFlowChineseCue(item.meaning, item.chunk);
 
         if (!sfState.revealed) {
+          startSeeFlowCardPaceTimer();
           stage.innerHTML = `
-            <div onclick="revealSeeFlowCard()" class="bento-glass rounded-[28px] p-6 min-h-[320px] flex flex-col justify-between cursor-pointer page-enter">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg text-obsidian-ink" style="background:${catStyle.bg};border-bottom:2px solid ${catStyle.border};">
-                  ${catStyle.label}
-                </span>
-                <span class="text-[11px] font-semibold text-obsidian-sage truncate">${escapeHtmlStr(item.topicName)}</span>
+            <div onclick="revealSeeFlowCard(false)" class="bento-glass rounded-[28px] p-6 min-h-[320px] flex flex-col justify-between cursor-pointer page-enter">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg text-obsidian-ink shrink-0" style="background:${catStyle.bg};border-bottom:2px solid ${catStyle.border};">
+                      ${catStyle.label}
+                    </span>
+                    <span class="text-[11px] font-semibold text-obsidian-sage truncate">${escapeHtmlStr(item.topicName)}</span>
+                  </div>
+                  <span id="sf-pace-wrap" class="text-[11px] font-mono font-extrabold shrink-0 text-obsidian-ink">
+                    ${sfState.cursor + 1} / ${total} · ⏱ <span id="sf-pace-text">${sfState.cardSecondsLeft}s</span>
+                  </span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div id="sf-pace-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-500" style="width:${(sfState.cardSecondsLeft / (sfState.cardLimitSec || 6)) * 100}%"></div>
+                </div>
               </div>
 
               <div class="py-8 text-center space-y-3">
@@ -21615,22 +21688,104 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       `;
     }
 
+    let _dynamicCorpusBenchmarkCache = null;
+
+    function buildDynamicCorpusBenchmarkPool() {
+      if (_dynamicCorpusBenchmarkCache) return _dynamicCorpusBenchmarkCache;
+      const generated = [];
+      try {
+        if (typeof buildGlobalChunkSearchIndex !== 'function') return generated;
+        const anchorKeys = new Set(BENCHMARK_ITEM_BANK.map(q => q.fullChunk.toLowerCase()));
+        const index = buildGlobalChunkSearchIndex();
+        const SKIP_WORDS = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'from', 'have', 'has', 'had', 'are', 'was', 'were', 'been', 'will', 'would', 'could', 'should', 'can', 'may', 'might', 'you', 'your', 'our', 'his', 'her', 'their', 'its', 'not', 'but', 'all', 'one', 'two', 'out', 'off', 'into', 'over', 'about', 'after', 'before', 'more', 'most', 'very', 'just', 'also', 'even', 'only', 'than', 'then', 'when', 'what', 'which', 'who', 'how', 'why', 'where', 'there', 'here', 'some', 'any', 'each', 'every', 'much', 'many', 'such', 'well', 'back', 'down', 'away']);
+        const VERB_DIST = ['make', 'take', 'get', 'give', 'keep', 'hold', 'put', 'set', 'run', 'turn', 'bring', 'call', 'play', 'pull', 'push', 'cut', 'break', 'meet', 'pay', 'build', 'reach', 'raise', 'handle', 'manage', 'address', 'avoid', 'cover', 'check'];
+        const ADJ_DIST = ['strong', 'heavy', 'tight', 'clear', 'solid', 'quick', 'hard', 'high', 'deep', 'wide', 'close', 'major', 'minor', 'sharp', 'steady', 'smooth', 'rough', 'strict', 'fair', 'fresh'];
+        const PREP_DIST = ['in', 'on', 'at', 'by', 'for', 'with', 'from', 'to', 'of', 'into', 'over', 'under', 'through', 'against'];
+
+        const pickDistractors = (ansLower) => {
+          let src = VERB_DIST;
+          if (PREP_DIST.includes(ansLower)) src = PREP_DIST;
+          else if (/^(?:tight|strong|heavy|deep|wide|high|low|fast|quick|hard|close|clear|solid|key|major|minor|rapid|sharp|steady|steep|growing|smooth|rough|strict|fair|fresh|urgent|spare|mutual|common|vital|crucial|heated|bitter|vast)$/i.test(ansLower)) src = ADJ_DIST;
+          const cands = src.filter(w => w !== ansLower);
+          for (let i = cands.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [cands[i], cands[j]] = [cands[j], cands[i]];
+          }
+          return cands.slice(0, 3);
+        };
+
+        for (let i = 0; i < index.length; i++) {
+          const item = index[i];
+          const rawChunk = String(item.chunk || '').trim();
+          const rawEn = String(item.en || '').trim();
+          if (!rawChunk || !rawEn || rawEn.length < 22 || rawEn.length > 180) continue;
+          const lowerChunk = rawChunk.toLowerCase();
+          if (anchorKeys.has(lowerChunk)) continue;
+          const fixedText = rawChunk.replace(/\[[^\]]*\]|\.\.\.|…/g, ' ').replace(/\s+/g, ' ').trim();
+          const words = fixedText.split(/\s+/).map(w => w.replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '')).filter(Boolean);
+          if (words.length < 2 || words.length > 6) continue;
+
+          let blankWord = '';
+          for (let wi = 0; wi < words.length; wi++) {
+            const w = words[wi];
+            const wl = w.toLowerCase();
+            if (wl.length >= 3 && !SKIP_WORDS.has(wl) && new RegExp(`\\b${w}\\b`).test(rawEn)) {
+              blankWord = w;
+              break;
+            }
+          }
+          if (!blankWord) continue;
+          const blankRe = new RegExp(`\\b${blankWord}\\b`);
+          if (!blankRe.test(rawEn)) continue;
+          const clozeSent = rawEn.replace(blankRe, '____');
+          const dists = pickDistractors(blankWord.toLowerCase());
+          if (dists.length < 3) continue;
+
+          const baseB = item.zone === 'starter' ? 850 : (item.zone === 'written' ? 2800 : 1650);
+          const subAdj = (Number(item.subNum || 1) - 1) * 180;
+          const jitterB = ((i * 137) % 700) - 350;
+          const bVal = Math.max(350, Math.min(4400, baseB + subAdj + jitterB));
+          const catCode = typeof inferChunkCategory === 'function' ? inferChunkCategory(rawChunk, item.type || '', item.subNum || '') : String(item.subNum || '02').padStart(2, '0');
+
+          generated.push({
+            b: bVal,
+            cat: CHUNK_CAT_STYLES[catCode] ? catCode : '02',
+            promptCn: String(item.meaning || '根据语境填入最地道搭配词').split('；')[0].trim(),
+            prev: '',
+            sentence: clozeSent,
+            next: '',
+            options: [blankWord, ...dists],
+            answer: blankWord,
+            fullChunk: rawChunk,
+            fromCorpus: true
+          });
+        }
+      } catch (e) {}
+      _dynamicCorpusBenchmarkCache = generated;
+      return generated;
+    }
+
     function selectNextAdaptiveItem(currentTheta, pool, usedInRun, historySet) {
       const candidates = pool.filter(q => !usedInRun.has(q.fullChunk.toLowerCase()));
       if (!candidates.length) return null;
       const unseen = candidates.filter(q => !historySet.has(q.fullChunk.toLowerCase()));
       const activePool = unseen.length ? unseen : candidates;
-      // Pick item whose calibrated difficulty b is closest to currentTheta (with tiny jitter for variety)
-      const jitter = (Math.random() - 0.5) * 260;
-      const targetB = Math.max(300, Math.min(4800, currentTheta + jitter));
-      activePool.sort((a, b) => Math.abs(a.b - targetB) - Math.abs(b.b - targetB));
-      return activePool[0];
+
+      // Pure uniform random pick within the adaptive difficulty band (equal chance across all chunk types)
+      let band = activePool.filter(q => Math.abs(q.b - currentTheta) <= 650);
+      if (band.length < 8) {
+        band = activePool.filter(q => Math.abs(q.b - currentTheta) <= 1200);
+      }
+      if (!band.length) {
+        band = activePool.slice().sort((a, b) => Math.abs(a.b - currentTheta) - Math.abs(b.b - currentTheta)).slice(0, 16);
+      }
+      return band[Math.floor(Math.random() * band.length)];
     }
 
     async function startBenchmarkTest(useAiMode = false) {
       const profile = loadBayesProfile();
       const historySet = getBenchmarkHistorySet();
-      let pool = BENCHMARK_ITEM_BANK.slice();
+      let pool = BENCHMARK_ITEM_BANK.concat(buildDynamicCorpusBenchmarkPool());
 
       if (useAiMode) {
         const body = document.getElementById('benchmark-body');
@@ -21654,7 +21809,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               .filter(q => q && q.fullChunk && q.sentence && Array.isArray(q.options) && q.options.length >= 4 && q.answer)
               .map(q => ({ ...q, b: Math.max(300, Math.min(4800, Number(q.b) || profile.theta)) }));
             if (aiList.length >= 6) {
-              pool = aiList.concat(BENCHMARK_ITEM_BANK);
+              pool = aiList.concat(BENCHMARK_ITEM_BANK, buildDynamicCorpusBenchmarkPool());
               showToast(`🤖 已挂载 ${aiList.length} 道全新 AI 客观标定题`);
             } else {
               showToast('当前为预览环境，已从 ${BENCHMARK_ITEM_BANK.length} 题高频锚点库自适应抽题');
@@ -21789,6 +21944,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       bmState.runResults.push({
         item: q,
+        chosen: String(chosen || '').trim(),
         isRight,
         isSkipped,
         usedOptions: Boolean(bmState.optionsRevealed),
@@ -21986,6 +22142,44 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }).join('');
 
       const weakCount = bmState.runResults.filter(r => !r.isRight || r.timeSec > 5.0).length;
+      const wrongResults = bmState.runResults.filter(r => !r.isRight);
+      const wrongListHtml = wrongResults.length > 0
+        ? `<div class="ai-chat-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-rose-500">❌ 本轮错题复盘（${wrongResults.length} 题）</span>
+              <span class="text-[10.5px] text-obsidian-sage">含原句语境与正确搭配</span>
+            </div>
+            <div class="space-y-2 max-h-[260px] overflow-y-auto pr-1">
+              ${wrongResults.map(r => {
+                const q = r.item;
+                const st = CHUNK_CAT_STYLES[q.cat] || CHUNK_CAT_STYLES['02'];
+                const filledSentence = escapeHtmlStr(q.sentence || '').replace(
+                  '____',
+                  `<mark class="px-1.5 py-0.5 rounded font-extrabold not-italic" style="background:${st.bg};border-bottom:1.5px solid ${st.border};color:inherit;">${escapeHtmlStr(q.answer)}</mark>`
+                );
+                const fullSpeakAttr = String(q.fullChunk || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const userAnsText = r.isSkipped ? '跳过（不会）' : (r.chosen || '未填');
+                return `
+                  <div class="p-2.5 rounded-xl bg-black/15 border border-white/10 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded shrink-0" style="background:${st.bg};border-bottom:1px solid ${st.border};">${st.label.split(' ')[0]}</span>
+                        <span class="text-xs font-extrabold text-obsidian-ink truncate">${escapeHtmlStr(q.fullChunk)}</span>
+                        <span class="text-[10.5px] text-obsidian-sage truncate">${escapeHtmlStr(q.promptCn || '')}</span>
+                      </div>
+                      <button type="button" onclick="speakRawChunk('${fullSpeakAttr}', this)" class="shrink-0 text-[11px] px-1.5 py-0.5 rounded bg-white/[0.06] text-obsidian-sage hover:text-obsidian-ink cursor-pointer">🔊</button>
+                    </div>
+                    <div class="text-[11px] text-obsidian-ink/90 leading-relaxed">${filledSentence}</div>
+                    <div class="flex flex-wrap items-center gap-3 text-[10.5px] font-bold pt-0.5">
+                      <span class="text-rose-400">你的作答：${escapeHtmlStr(userAnsText)}</span>
+                      <span class="text-emerald-500">正确答案：${escapeHtmlStr(q.answer)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>`
+        : `<div class="ai-chat-card rounded-2xl p-3 text-center text-xs font-extrabold text-emerald-500">✨ 本轮 ${bmState.runResults.length} 题全对，暂无错题！</div>`;
 
       body.innerHTML = `
         <div class="space-y-3 page-enter">
@@ -22010,6 +22204,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             <div class="text-xs font-extrabold text-obsidian-ink">四类语块累积自动化雷达</div>
             ${catBarsHtml}
           </div>
+
+          ${wrongListHtml}
 
           ${weakCount > 0 ? `
             <button
