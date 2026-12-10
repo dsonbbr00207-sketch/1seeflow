@@ -616,6 +616,28 @@
     .speedrun-wave-active .speedrun-wave-bar:nth-child(2n) { animation-delay: 0.14s; }
     .speedrun-wave-active .speedrun-wave-bar:nth-child(3n) { animation-delay: 0.28s; }
     .speedrun-wave-active .speedrun-wave-bar:nth-child(5n) { animation-delay: 0.42s; }
+    .speedrun-inner-box {
+      background: #F7F4EC;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    html.theme-dark .speedrun-inner-box {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .speedrun-textarea {
+      background: #FFFFFF;
+      border: 1.5px solid rgba(139, 92, 246, 0.22);
+      color: #1E293B;
+    }
+    .speedrun-textarea:focus {
+      border-color: #8B5CF6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+    }
+    html.theme-dark .speedrun-textarea {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      color: #F1F5F9;
+    }
   </style>
 </head>
 <body class="min-h-screen flex justify-center">
@@ -1431,7 +1453,17 @@
         <!-- Hub Header -->
         <div class="bento-glass rounded-[26px] p-5 space-y-1.5">
           <span class="text-[10.5px] font-extrabold tracking-wider uppercase text-violet-500">PRACTICE ARENA · CHOOSE YOUR MODE</span>
-          <h2 class="text-xl font-extrabold text-obsidian-ink tracking-tight">选择实战检验模式</h2>
+          <div class="flex items-center justify-between gap-2.5 flex-wrap">
+            <h2 class="text-xl font-extrabold text-obsidian-ink tracking-tight">选择实战检验模式</h2>
+            <button
+              type="button"
+              onclick="startScenarioSpeedrun()"
+              class="primary-cta-btn shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] hover:from-[#059669] hover:to-[#0F766E] text-white text-xs font-extrabold shadow-md shadow-emerald-500/20 transition cursor-pointer"
+            >
+              <span>⚡</span>
+              <span>15m Speedrun</span>
+            </button>
+          </div>
           <p class="text-xs text-obsidian-sage leading-relaxed">
             既可以针对单个语块做高密度题型巩固，也可以进入完整真实语篇闭环实战。
           </p>
@@ -1501,35 +1533,6 @@
             </div>
           </button>
 
-          <!-- Entry 3: 15 分钟微循环 Speedrun (Pre-training -> SFT -> RLHF -> Error Loop) -->
-          <button
-            type="button"
-            onclick="startScenarioSpeedrun()"
-            class="w-full text-left bento-glass rounded-[26px] p-5 border border-emerald-400/35 hover:border-emerald-400/70 transition group space-y-3"
-          >
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-obsidian-mint flex items-center justify-center text-xl shrink-0">
-                  ⚡
-                </div>
-                <div class="min-w-0">
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-obsidian-mint">15-MIN MINI-BATCH SPEEDRUN · 四阶闭环</span>
-                  <h3 class="text-base font-extrabold text-obsidian-ink tracking-tight group-hover:text-obsidian-mint transition">
-                    15 分钟微循环 Speedrun · 单主题全链路实战
-                  </h3>
-                </div>
-              </div>
-              <span class="shrink-0 text-sm font-extrabold text-obsidian-sage group-hover:text-obsidian-mint group-hover:translate-x-0.5 transition mt-1">→</span>
-            </div>
-            <p class="text-xs text-obsidian-sage leading-relaxed">
-              5m 语感预训练（盲猜/狙击/听觉截断）→ 5m SFT 范本脚手架与 3 遍跟读 → 4m RLHF 逆向标注与高压语音实战 → 1m 明日唤醒卡闭环。
-            </p>
-            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-bold text-obsidian-ink">⏱ 5-5-4-1 黄金节奏</span>
-              <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-obsidian-sage">🎧 30 语块贯穿</span>
-              <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-obsidian-sage">🎙️ Rubric 评分 + 误差回流</span>
-            </div>
-          </button>
         </div>
       </div>
 
@@ -16079,7 +16082,17 @@
         .map(entry => {
           if (typeof entry === 'string') return parseExampleLine(entry);
           if (entry && typeof entry === 'object' && entry.en) {
-            return { en: String(entry.en).trim(), cn: String(entry.cn || '').trim() };
+            const obj = { en: String(entry.en).trim(), cn: String(entry.cn || '').trim() };
+            if (Array.isArray(entry.manualMarks) && entry.manualMarks.length) {
+              obj.manualMarks = entry.manualMarks.map(m => ({
+                phrase: String(m.phrase || '').trim(),
+                cat: String(m.cat || '02').padStart(2, '0')
+              })).filter(m => m.phrase);
+            }
+            if (Array.isArray(entry.segments) && entry.segments.length) {
+              obj.segments = entry.segments;
+            }
+            return obj;
           }
           return null;
         })
@@ -16407,13 +16420,35 @@ const CHUNK_CAT_STYLES = {
 
 let _chunkHighlightCorpusCache = null;
 
+function isVariableSlotIdiom(chunkText) {
+  const raw = String(chunkText || '').trim().toLowerCase();
+  if (!raw) return false;
+  // Rule for Variable-Slot Idioms: contains one's / someone's / sb's / sb / sth / possessive pronoun inside idiom frame
+  if (/\[(?:one['’]s|sb|sb['’]s|sth|someone['’]s)\]/i.test(raw)) return true;
+  if (/\b(?:one|someone|somebody|sb|anyone|anybody)['’]s\b/i.test(raw)) return true;
+  if (/\b(?:sb|sth)\b/i.test(raw)) return true;
+  if (/\b(?:have|carry|lose|make\s+up|pull|hold|keep|bite|hold\s+on\s+to)\b[^.?!]{0,28}\b(?:my|your|his|her|its|our|their|one['’]s)\b/i.test(raw)) return true;
+  if (/\bchip\s+on\s+(?:my|your|his|her|its|our|their|one['’]s|someone['’]s|somebody['’]s)\s+shoulder\b/i.test(raw)) return true;
+  return false;
+}
+
+function normalizeVariableSlotChunk(phrase) {
+  let s = String(phrase || '').trim();
+  if (!s) return '';
+  s = s.replace(/\b(?:my|your|his|her|its|our|their)\b/gi, "[one's]");
+  s = s.replace(/\b(?:someone|somebody|sb)['’]s\b/gi, "[one's]");
+  return s;
+}
+
 function inferChunkCategory(chunkText, typeHint, catHint) {
   if (catHint && CHUNK_CAT_STYLES[catHint]) return catHint;
   const raw = String(chunkText || '').trim();
+  // Variable-slot idioms MUST go to '02' (半固定搭配), never '01'
+  if (isVariableSlotIdiom(raw)) return '02';
   const typeStr = String(typeHint || '').toLowerCase();
   if (/\[[^\]]+\]|\.\.\.|…/.test(raw) || /frame|框架|模板/.test(typeStr)) return '04';
   if (/[.?!]$/.test(raw) || /fixed expression|开场|套话|整句/.test(typeStr)) return '03';
-  if (/collocation|搭配/.test(typeStr)) return '02';
+  if (/collocation|搭配|半固定/.test(typeStr)) return '02';
   const words = raw.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length >= 2 && /^(tight|strong|heavy|deep|wide|high|low|fast|quick|hard|close|clear|solid|key|major|minor|rapid|sharp|steady|steep|growing|widening)\b/.test(words[0])) {
     return '02';
@@ -16426,8 +16461,8 @@ function buildChunkWordPattern(w, idx, allWords) {
   if (!clean) return null;
   const escapeReg = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-  if (/^one['’]s$/.test(clean)) {
-    return "(?:my|your|his|her|its|our|their|one['’]s)";
+  if (/^(?:one|someone|somebody|sb|anyone|anybody)['’]s$/.test(clean)) {
+    return "(?:my|your|his|her|its|our|their|one['’]s|someone['’]s|somebody['’]s|[a-z]+['’]s)";
   }
   if ((clean === 'sth' || clean === 'something' || clean === 'sb' || clean === 'somebody' || clean === 'someone')) {
     return "(?:[a-z0-9'’-]+(?:\\s+[a-z0-9'’-]+){0,3})";
@@ -16626,7 +16661,8 @@ const __highlightSentenceCache = new Map();
 
 function highlightChunkInSentence(sentence, chunkText, options) {
   const opts = options && typeof options === 'object' ? options : {};
-  const canCache = !(Array.isArray(opts.segments) && opts.segments.length > 0);
+  const hasManual = Array.isArray(opts.manualMarks) && opts.manualMarks.length > 0;
+  const canCache = !(Array.isArray(opts.segments) && opts.segments.length > 0) && !hasManual;
   const cacheKey = canCache
     ? `${String(sentence || '')}||${String(chunkText || '').trim().toLowerCase()}||${opts.type || ''}||${opts.cat || ''}`
     : '';
@@ -16673,6 +16709,16 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     }
   };
 
+  // 0. User-pinned manual marks take highest priority
+  if (hasManual) {
+    opts.manualMarks.forEach(mm => {
+      if (!mm || !mm.phrase) return;
+      const mCat = CHUNK_CAT_STYLES[mm.cat] ? mm.cat : '02';
+      const mRegexes = buildChunkCandidateRegexes(mm.phrase);
+      mRegexes.forEach(re => addMatchRanges(re, mCat));
+    });
+  }
+
   if (raw) {
     const primaryRegexes = buildChunkCandidateRegexes(raw);
     primaryRegexes.forEach(re => addMatchRanges(re, primaryCat));
@@ -16703,10 +16749,33 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
   let out = '';
   let cursor = 0;
+  const SLOT_PRON_RE = /\b(my|your|his|her|its|our|their)\b/gi;
   ranges.forEach(r => {
     out += wrapClickableWords(text.slice(cursor, r.start));
     const st = CHUNK_CAT_STYLES[r.cat] || CHUNK_CAT_STYLES['01'];
-    out += `<mark title="${st.label}" style="background:${st.bg};color:inherit;font-weight:700;font-style:normal;padding:1px 5px;border-radius:5px;border-bottom:1.5px solid ${st.border};">${wrapClickableWords(text.slice(r.start, r.end))}</mark>`;
+    const spanText = text.slice(r.start, r.end);
+    const showAnchorSlot = (r.cat === '02' || isVariableSlotIdiom(raw)) && SLOT_PRON_RE.test(spanText);
+    SLOT_PRON_RE.lastIndex = 0;
+    if (showAnchorSlot) {
+      let innerHtml = '';
+      let sCur = 0;
+      let sm;
+      while ((sm = SLOT_PRON_RE.exec(spanText)) !== null) {
+        const beforeSlot = spanText.slice(sCur, sm.index);
+        if (beforeSlot) {
+          innerHtml += `<mark title="${st.label} · 核心锚点(Anchor)" style="background:${st.bg};color:inherit;font-weight:800;font-style:normal;padding:1px 4px;border-radius:5px;border-bottom:2px solid ${st.border};">${wrapClickableWords(beforeSlot)}</mark>`;
+        }
+        innerHtml += `<span title="可变槽位 (Slot)：可替换为 my/his/her/their 等" style="background:rgba(14,165,233,0.08);border:1px dashed rgba(14,165,233,0.65);padding:0 4px;margin:0 2px;border-radius:5px;font-weight:600;font-style:normal;">${wrapClickableWords(sm[0])}</span>`;
+        sCur = sm.index + sm[0].length;
+      }
+      const tailAnchor = spanText.slice(sCur);
+      if (tailAnchor) {
+        innerHtml += `<mark title="${st.label} · 核心锚点(Anchor)" style="background:${st.bg};color:inherit;font-weight:800;font-style:normal;padding:1px 4px;border-radius:5px;border-bottom:2px solid ${st.border};">${wrapClickableWords(tailAnchor)}</mark>`;
+      }
+      out += innerHtml;
+    } else {
+      out += `<mark title="${st.label}" style="background:${st.bg};color:inherit;font-weight:700;font-style:normal;padding:1px 5px;border-radius:5px;border-bottom:1.5px solid ${st.border};">${wrapClickableWords(spanText)}</mark>`;
+    }
     cursor = r.end;
   });
   out += wrapClickableWords(text.slice(cursor));
@@ -16835,14 +16904,15 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
         const examplesHtml = normalized.examples.length > 0
           ? `<div class="space-y-1.5 pt-0.5">
-              ${normalized.examples.map(ex => {
-               const safeExEn = highlightChunkInSentence(ex.en, normalized.chunk, { type: normalized.zone, segments: ex.segments });
+              ${normalized.examples.map((ex, exIdx) => {
+                const cardCat = inferChunkCategory(normalized.chunk, normalized.zone, normalized.cat);
+                const safeExEn = highlightChunkInSentence(ex.en, normalized.chunk, { type: normalized.zone, cat: cardCat, segments: ex.segments, manualMarks: ex.manualMarks });
                 const safeExCn = ex.cn ? escapeHtmlStr(ex.cn) : '';
                 const exSpeakAttr = ex.en.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
                 return `
                   <div class="p-3 rounded-xl bg-black/30 border border-white/[0.06] flex items-center justify-between gap-2.5 transition">
                     <div class="space-y-1 flex-1 min-w-0">
-                      <div class="example-selectable-text select-none text-[11.5px] text-obsidian-ink/90 italic leading-relaxed">“${safeExEn}”</div>
+                      <div class="example-selectable-text select-none text-[11.5px] text-obsidian-ink/90 italic leading-relaxed" data-raw-id="${normalized.id}" data-ex-idx="${exIdx}">“${safeExEn}”</div>
                       ${safeExCn ? `<div class="text-[11px] text-obsidian-sage leading-relaxed">${safeExCn}</div>` : ''}
                     </div>
                     <button type="button" onclick="event.stopPropagation(); speakRawChunk('${exSpeakAttr}', this)" class="shrink-0 min-w-[64px] text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink px-2.5 py-1.5 rounded-lg bg-white/[0.06] border border-white/10 transition" title="朗读例句" style="cursor:pointer;">
@@ -18528,7 +18598,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       return generateSmartLocalChunkFallback(clean);
     }
 
-    async function quickAddSearchedChunkToRawBook(chunkText, btnEl) {
+    async function quickAddSearchedChunkToRawBook(chunkText, btnEl, catOverride = null) {
       const clean = String(chunkText || '').trim();
       if (!clean) return;
       const existing = rawChunks.find(r => r.chunk.toLowerCase() === clean.toLowerCase());
@@ -18542,9 +18612,11 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }
 
       const newId = 'raw_' + Date.now();
+      const resolvedCat = (catOverride && CHUNK_CAT_STYLES[catOverride]) ? catOverride : inferChunkCategory(clean);
       rawChunks.unshift({
         id: newId,
         chunk: clean,
+        cat: resolvedCat,
         zone: 'spoken',
         meaning: '⏳ 正在生成释义与地道例句...',
         examples: [],
@@ -19441,19 +19513,72 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         hidePopover();
       };
 
+      let currentSelectedCat = '01';
+      let currentRawSurfacePhrase = '';
+
+      function renderPopoverCatPills() {
+        document.querySelectorAll('.sel-cat-pill').forEach(btn => {
+          const code = btn.dataset.selcat;
+          const active = code === currentSelectedCat;
+          const st = CHUNK_CAT_STYLES[code] || CHUNK_CAT_STYLES['01'];
+          if (active) {
+            btn.style.background = st.bg;
+            btn.style.borderColor = st.border;
+            btn.classList.add('text-obsidian-ink');
+            btn.classList.remove('text-obsidian-sage', 'opacity-70');
+          } else {
+            btn.style.background = 'rgba(255,255,255,0.04)';
+            btn.style.borderColor = 'rgba(148,163,184,0.22)';
+            btn.classList.remove('text-obsidian-ink');
+            btn.classList.add('text-obsidian-sage', 'opacity-70');
+          }
+        });
+      }
+
+      window.setSelectionPopoverCat = function(code) {
+        if (CHUNK_CAT_STYLES[code]) {
+          currentSelectedCat = code;
+          renderPopoverCatPills();
+        }
+      };
+
+      window.normalizeSelectionToPrototype = function() {
+        const inputEl = document.getElementById('selection-add-chunk-input');
+        const cur = String((inputEl ? inputEl.value : currentSelectedPhrase) || '').trim();
+        const proto = normalizeVariableSlotChunk(cur);
+        if (proto && inputEl) {
+          inputEl.value = proto;
+          currentSelectedPhrase = proto;
+          currentSelectedCat = '02';
+          renderPopoverCatPills();
+          refreshBtnState(proto);
+        }
+      };
+
       function refreshBtnState(phraseText) {
         const btnEl = document.getElementById('selection-add-chunk-btn');
+        const normBtn = document.getElementById('selection-normalize-btn');
+        const markBtn = document.getElementById('selection-mark-sentence-btn');
         if (!btnEl) return;
         const clean = String(phraseText || '').trim();
         const alreadyInRaw = clean && Array.isArray(rawChunks) && rawChunks.some(r => r.chunk.toLowerCase() === clean.toLowerCase());
         btnEl.disabled = false;
         if (alreadyInRaw) {
           btnEl.textContent = '✓ 已在语块本';
-          btnEl.className = 'shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-400/20 border border-emerald-400/40 text-obsidian-mint transition cursor-pointer';
+          btnEl.className = 'flex-1 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-emerald-400/20 border border-emerald-400/40 text-obsidian-mint transition cursor-pointer';
         } else {
           btnEl.textContent = '＋ 加入语块本';
-          btnEl.className = 'shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-300 hover:bg-amber-200 text-[#1D1504] transition cursor-pointer';
+          btnEl.className = 'flex-1 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-300 hover:bg-amber-200 text-[#1D1504] transition cursor-pointer';
         }
+        if (normBtn) {
+          const hasConcretePron = /\b(?:my|your|his|her|its|our|their|someone['’]s|somebody['’]s|sb['’]s)\b/i.test(clean);
+          normBtn.classList.toggle('hidden', !hasConcretePron);
+        }
+        if (markBtn) {
+          const isInRawCard = Boolean(activeSentenceBox && activeSentenceBox.dataset && activeSentenceBox.dataset.rawId);
+          markBtn.classList.toggle('hidden', !isInRawCard);
+        }
+        renderPopoverCatPills();
       }
 
       function buildPhraseFromSelected(box) {
@@ -19530,6 +19655,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           return;
         }
 
+        currentRawSurfacePhrase = phrase;
+        const hasVarPron = /\b(?:my|your|his|her|its|our|their|one['’]s|someone['’]s|somebody['’]s|sb['’]s)\b/i.test(phrase);
+        currentSelectedCat = (hasVarPron || isVariableSlotIdiom(phrase)) ? '02' : inferChunkCategory(phrase);
         currentSelectedPhrase = phrase;
         const inputEl = document.getElementById('selection-add-chunk-input');
         if (inputEl) {
@@ -19543,15 +19671,58 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         updatePopoverPosition(anchorEls);
       });
 
+      window.handleSelectionMarkSentence = function() {
+        if (!activeSentenceBox || !activeSentenceBox.dataset) return;
+        const rawId = activeSentenceBox.dataset.rawId;
+        const exIdx = parseInt(activeSentenceBox.dataset.exIdx || '0', 10);
+        const inputEl = document.getElementById('selection-add-chunk-input');
+        const chosenPhrase = String(currentRawSurfacePhrase || (inputEl ? inputEl.value : currentSelectedPhrase) || '').trim();
+        if (!rawId || !chosenPhrase) return;
+
+        const targetItem = rawChunks.find(r => r.id === rawId);
+        if (!targetItem) return;
+        const normalizedItem = normalizeRawItem(targetItem);
+        const ex = normalizedItem.examples[exIdx];
+        if (!ex) return;
+
+        const marks = Array.isArray(ex.manualMarks) ? [...ex.manualMarks] : [];
+        const existingIdx = marks.findIndex(m => m.phrase.toLowerCase() === chosenPhrase.toLowerCase());
+        if (existingIdx >= 0) {
+          marks[existingIdx].cat = currentSelectedCat;
+        } else {
+          marks.push({ phrase: chosenPhrase, cat: currentSelectedCat });
+        }
+        normalizedItem.examples[exIdx] = { ...ex, manualMarks: marks };
+        if (isVariableSlotIdiom(chosenPhrase) || currentSelectedCat === '02') {
+          normalizedItem.cat = '02';
+        }
+        const idxInRaw = rawChunks.findIndex(r => r.id === rawId);
+        if (idxInRaw >= 0) rawChunks[idxInRaw] = normalizedItem;
+        if (typeof __highlightSentenceCache !== 'undefined') __highlightSentenceCache.clear();
+        persistRawChunks();
+        renderRawChunkList();
+
+        const st = CHUNK_CAT_STYLES[currentSelectedCat] || CHUNK_CAT_STYLES['02'];
+        if (typeof showToast === 'function') {
+          showToast(`🖍️ 已将「${chosenPhrase}」标为 ${st.label}`);
+        }
+        clearSelectedTokens(document);
+        activeSentenceBox = null;
+        hidePopover();
+      };
+
       window.handleSelectionQuickAdd = async function() {
         const inputEl = document.getElementById('selection-add-chunk-input');
-        const phrase = String((inputEl ? inputEl.value : currentSelectedPhrase) || '').trim();
+        let phrase = String((inputEl ? inputEl.value : currentSelectedPhrase) || '').trim();
+        if (currentSelectedCat === '02' && /\b(?:my|your|his|her|its|our|their)\b/i.test(phrase)) {
+          phrase = normalizeVariableSlotChunk(phrase);
+        }
         const btnEl = document.getElementById('selection-add-chunk-btn');
         if (!phrase || isAddingSelection) return;
         isAddingSelection = true;
         try {
           if (typeof quickAddSearchedChunkToRawBook === 'function') {
-            await quickAddSearchedChunkToRawBook(phrase, btnEl);
+            await quickAddSearchedChunkToRawBook(phrase, btnEl, currentSelectedCat);
           }
         } finally {
           setTimeout(() => {
@@ -23129,148 +23300,222 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         title: '职场与生活中婉拒请求 / 协商改期',
         subtitle: '30 个关联核心语块贯穿 15 分钟：swamped with, push back, take a rain check, loop in, on my plate 等',
         coreChunks: [
-          { chunk: 'on my plate', meaning: '手头堆满的事务/待办', cat: '02' },
-          { chunk: 'swamped with', meaning: '被某事忙得焦头烂额', cat: '01' },
-          { chunk: 'push back', meaning: '推迟（会议/截止期）', cat: '01' },
+          // 01 单词 / 固定搭配 (8)
+          { chunk: 'short notice', meaning: '临时通知 / 时间仓促', cat: '01' },
+          { chunk: 'hard stop', meaning: '到点必须准时结束', cat: '01' },
+          { chunk: 'double-booked', meaning: '同一时段日程撞档', cat: '01' },
+          { chunk: 'at capacity', meaning: '人手 / 精力已满负荷', cat: '01' },
+          { chunk: 'tight deadline', meaning: '非常紧迫的截止期限', cat: '01' },
+          { chunk: 'wiped out', meaning: '筋疲力尽 / 累垮了', cat: '01' },
+          { chunk: 'juggling a lot', meaning: '同时应付好几件事', cat: '01' },
+          { chunk: 'have the bandwidth', meaning: '有时间与精力余量', cat: '01' },
+          // 02 半固定搭配 (8)
+          { chunk: 'swamped with', meaning: '被某事忙得焦头烂额', cat: '02' },
+          { chunk: 'push back', meaning: '推迟（会议 / 截止期）', cat: '02' },
+          { chunk: 'loop ... in', meaning: '把某人拉进沟通 / 邮件组', cat: '02' },
+          { chunk: 'squeeze ... in', meaning: '见缝插针挤出时间安排', cat: '02' },
+          { chunk: 'circle back to', meaning: '稍后回头再跟进回复', cat: '02' },
+          { chunk: 'carve out time', meaning: '专门挤出一块时间', cat: '02' },
+          { chunk: 'buy some time', meaning: '争取一点缓冲时间', cat: '02' },
+          { chunk: 'wrap up', meaning: '收尾完成手头任务', cat: '02' },
+          // 03 场景套话 (8)
           { chunk: 'take a rain check', meaning: '这次去不了，改天再约', cat: '03' },
-          { chunk: 'loop in', meaning: '把某人拉进沟通/邮件组', cat: '01' },
-          { chunk: 'short notice', meaning: '临时通知/时间仓促', cat: '02' },
-          { chunk: 'squeeze in', meaning: '见缝插针挤出时间安排', cat: '01' },
-          { chunk: 'move things around', meaning: '挪动调整一下日程', cat: '01' },
-          { chunk: 'circle back', meaning: '稍后回头再跟进回复', cat: '01' },
-          { chunk: 'at capacity', meaning: '人手/精力已满负荷', cat: '02' },
-          { chunk: 'pencil in', meaning: '先暂定/初拟一个时间', cat: '01' },
+          { chunk: 'on my plate', meaning: '手头堆满的待办事务', cat: '03' },
           { chunk: 'play it by ear', meaning: '视情况而定，随机应变', cat: '03' },
-          { chunk: 'hard stop', meaning: '到点必须准时结束', cat: '02' },
-          { chunk: 'double-booked', meaning: '同一时段日程撞档', cat: '02' },
-          { chunk: 'put on the back burner', meaning: '先搁置/暂缓处理次要事', cat: '03' },
-          { chunk: 'have the bandwidth', meaning: '有时间与精力余量', cat: '02' },
-          { chunk: 'give a heads-up', meaning: '提前打个招呼知会', cat: '01' },
-          { chunk: 'buy some time', meaning: '争取一点缓冲时间', cat: '01' },
-          { chunk: 'carve out time', meaning: '专门挤出一块时间', cat: '01' },
-          { chunk: 'juggling a lot', meaning: '同时应付好几件事', cat: '02' }
+          { chunk: 'move things around', meaning: '挪动调整一下日程', cat: '03' },
+          { chunk: 'pencil in', meaning: '先暂定 / 初拟一个时间', cat: '03' },
+          { chunk: 'put on the back burner', meaning: '先搁置 / 暂缓处理次要事', cat: '03' },
+          { chunk: 'make it work', meaning: '想办法搞定 / 挤出可行方案', cat: '03' },
+          { chunk: 'give a heads-up', meaning: '提前打个招呼知会一声', cat: '03' },
+          // 04 逻辑框架 (6)
+          { chunk: "I'd love to ..., but ...", meaning: '先释放善意，再委婉转折拒绝', cat: '04' },
+          { chunk: 'Any chance we could ...?', meaning: '礼貌试探能否改期 / 调整', cat: '04' },
+          { chunk: 'Just a quick heads-up, ...', meaning: '提前温和打招呼知会风险', cat: '04' },
+          { chunk: 'Rather than ..., how about ...?', meaning: '拒绝旧方案并立刻抛替代方案', cat: '04' },
+          { chunk: 'Bear with me while I ...', meaning: '稳住对方预期，请其耐心稍等', cat: '04' },
+          { chunk: 'I hear you on ..., and ...', meaning: '先共情对方紧迫感，再温和协商', cat: '04' }
         ],
-        // 00:00 - 01:30 | 12 Next-Chunk Prediction
+        // 30 Timed Next-Chunk Prediction MCQs (1-to-1 matching all 30 previewed chunks)
         stage1A: [
           {
-            id: 'dr_1a_1',
-            chunk: 'on my plate',
-            meaning: '手头堆满的事务',
-            before: "I'd love to grab dinner, but I have too much on my ",
-            after: ' this week.',
-            answer: 'plate',
-            options: ['plate', 'desk', 'table'],
-            full: "I'd love to grab dinner, but I have too much on my plate this week."
-          },
-          {
-            id: 'dr_1a_2',
-            chunk: 'swamped with',
-            meaning: '被某事忙得焦头烂额',
-            before: "Sorry I can't jump on this today—I'm completely ",
-            after: ' with the Q4 deck.',
-            answer: 'swamped',
-            options: ['swamped', 'crowded', 'full'],
-            full: "Sorry I can't jump on this today—I'm completely swamped with the Q4 deck."
-          },
-          {
-            id: 'dr_1a_3',
-            chunk: 'take a rain check',
-            meaning: '改天再约',
-            before: "I'm totally wiped out tonight. Can I take a ",
-            after: ' check on drinks?',
-            answer: 'rain',
-            options: ['rain', 'weather', 'cloud'],
-            full: "I'm totally wiped out tonight. Can I take a rain check on drinks?"
-          },
-          {
-            id: 'dr_1a_4',
-            chunk: 'loop in',
-            meaning: '把某人拉进沟通',
-            before: "Let's ",
-            after: " Sarah in on this thread so she can cover while I'm out.",
-            answer: 'loop',
-            options: ['loop', 'ring', 'wrap'],
-            full: "Let's loop Sarah in on this thread so she can cover while I'm out."
-          },
-          {
-            id: 'dr_1a_5',
-            chunk: 'short notice',
-            meaning: '临时通知',
-            before: 'So sorry for the ',
-            after: ' notice—any chance we can shift our 3 PM to tomorrow?',
-            answer: 'short',
-            options: ['short', 'quick', 'small'],
+            id: 'dr_1a_1', cat: '01', chunk: 'short notice', meaning: '临时通知',
+            before: 'So sorry for the ', after: ' notice—any chance we can shift our 3 PM to tomorrow?',
+            answer: 'short', options: ['short', 'quick', 'small'],
             full: 'So sorry for the short notice—any chance we can shift our 3 PM to tomorrow?'
           },
           {
-            id: 'dr_1a_6',
-            chunk: 'squeeze in',
-            meaning: '挤出时间安排',
-            before: 'My afternoon is pretty packed, but I can ',
-            after: ' you in for 15 minutes at 4.',
-            answer: 'squeeze',
-            options: ['squeeze', 'push', 'press'],
-            full: 'My afternoon is pretty packed, but I can squeeze you in for 15 minutes at 4.'
+            id: 'dr_1a_2', cat: '01', chunk: 'hard stop', meaning: '到点必须准时结束',
+            before: 'Just a quick heads-up, I have a ', after: ' stop at 5:00 for a client call.',
+            answer: 'hard', options: ['hard', 'strict', 'heavy'],
+            full: 'Just a quick heads-up, I have a hard stop at 5:00 for a client call.'
           },
           {
-            id: 'dr_1a_7',
-            chunk: 'move things around',
-            meaning: '挪动调整日程',
-            before: 'Let me see if I can move a few things ',
-            after: ' to make Thursday work.',
-            answer: 'around',
-            options: ['around', 'across', 'behind'],
-            full: 'Let me see if I can move a few things around to make Thursday work.'
+            id: 'dr_1a_3', cat: '01', chunk: 'double-booked', meaning: '同一时段撞档',
+            before: "Looks like I'm ", after: '-booked at 3 PM—can we do 4 instead?',
+            answer: 'double', options: ['double', 'twice', 'dual'],
+            full: "Looks like I'm double-booked at 3 PM—can we do 4 instead?"
           },
           {
-            id: 'dr_1a_8',
-            chunk: 'circle back',
-            meaning: '稍后回头再跟进',
-            before: "I'm tied up in a review right now—can I ",
-            after: ' back to you after lunch?',
-            answer: 'circle',
-            options: ['circle', 'spin', 'turn'],
-            full: "I'm tied up in a review right now—can I circle back to you after lunch?"
-          },
-          {
-            id: 'dr_1a_9',
-            chunk: 'at capacity',
-            meaning: '已满负荷',
-            before: 'Our design team is completely at ',
-            after: ' for this sprint.',
-            answer: 'capacity',
-            options: ['capacity', 'volume', 'ceiling'],
+            id: 'dr_1a_4', cat: '01', chunk: 'at capacity', meaning: '已满负荷',
+            before: 'Our design team is completely at ', after: ' for this sprint.',
+            answer: 'capacity', options: ['capacity', 'volume', 'ceiling'],
             full: 'Our design team is completely at capacity for this sprint.'
           },
           {
-            id: 'dr_1a_10',
-            chunk: 'pencil in',
-            meaning: '先暂定日程',
-            before: "Let's ",
-            after: ' in Friday at 2 PM, and we can adjust if anything pops up.',
-            answer: 'pencil',
-            options: ['pencil', 'pen', 'chalk'],
-            full: "Let's pencil in Friday at 2 PM, and we can adjust if anything pops up."
+            id: 'dr_1a_5', cat: '01', chunk: 'tight deadline', meaning: '紧迫的截止期限',
+            before: "We're up against a pretty ", after: ' deadline on the Q4 launch.',
+            answer: 'tight', options: ['tight', 'narrow', 'thin'],
+            full: "We're up against a pretty tight deadline on the Q4 launch."
           },
           {
-            id: 'dr_1a_11',
-            chunk: 'play it by ear',
-            meaning: '视情况而定',
-            before: 'My flight might get delayed, so let’s just play it by ',
-            after: ' tonight.',
-            answer: 'ear',
-            options: ['ear', 'eye', 'hand'],
+            id: 'dr_1a_6', cat: '01', chunk: 'wiped out', meaning: '筋疲力尽',
+            before: "I'm completely ", after: ' out after pulling a late night—mind if we reschedule?',
+            answer: 'wiped', options: ['wiped', 'washed', 'cleaned'],
+            full: "I'm completely wiped out after pulling a late night—mind if we reschedule?"
+          },
+          {
+            id: 'dr_1a_7', cat: '01', chunk: 'juggling a lot', meaning: '同时应付多件事',
+            before: "Bear with me—I'm ", after: ' a lot right now, so replies might be slow.',
+            answer: 'juggling', options: ['juggling', 'holding', 'carrying'],
+            full: "Bear with me—I'm juggling a lot right now, so replies might be slow."
+          },
+          {
+            id: 'dr_1a_8', cat: '01', chunk: 'have the bandwidth', meaning: '有时间与精力余量',
+            before: "I'd love to help, but I honestly don't have the ", after: ' this week.',
+            answer: 'bandwidth', options: ['bandwidth', 'broadband', 'network'],
+            full: "I'd love to help, but I honestly don't have the bandwidth this week."
+          },
+          {
+            id: 'dr_1a_9', cat: '02', chunk: 'swamped with', meaning: '被某事忙得焦头烂额',
+            before: "Sorry I can't jump on this today—I'm completely ", after: ' with the Q4 deck.',
+            answer: 'swamped', options: ['swamped', 'crowded', 'full'],
+            full: "Sorry I can't jump on this today—I'm completely swamped with the Q4 deck."
+          },
+          {
+            id: 'dr_1a_10', cat: '02', chunk: 'push back', meaning: '推迟（会议/截止期）',
+            before: 'Could we ', after: ' back the kickoff meeting by two days?',
+            answer: 'push', options: ['push', 'put', 'pull'],
+            full: 'Could we push back the kickoff meeting by two days?'
+          },
+          {
+            id: 'dr_1a_11', cat: '02', chunk: 'loop ... in', meaning: '把某人拉进沟通',
+            before: "Let's ", after: " Sarah in on this thread so she can cover while I'm out.",
+            answer: 'loop', options: ['loop', 'ring', 'wrap'],
+            full: "Let's loop Sarah in on this thread so she can cover while I'm out."
+          },
+          {
+            id: 'dr_1a_12', cat: '02', chunk: 'squeeze ... in', meaning: '挤出时间安排',
+            before: 'My afternoon is pretty packed, but I can ', after: ' you in for 15 minutes at 4.',
+            answer: 'squeeze', options: ['squeeze', 'press', 'stuff'],
+            full: 'My afternoon is pretty packed, but I can squeeze you in for 15 minutes at 4.'
+          },
+          {
+            id: 'dr_1a_13', cat: '02', chunk: 'circle back to', meaning: '稍后回头再跟进',
+            before: "I'm tied up in a review right now—can I ", after: ' back to you after lunch?',
+            answer: 'circle', options: ['circle', 'spin', 'turn'],
+            full: "I'm tied up in a review right now—can I circle back to you after lunch?"
+          },
+          {
+            id: 'dr_1a_14', cat: '02', chunk: 'carve out time', meaning: '专门挤出时间',
+            before: 'I can ', after: ' out 30 minutes tomorrow morning to review your draft.',
+            answer: 'carve', options: ['carve', 'cut', 'slice'],
+            full: 'I can carve out 30 minutes tomorrow morning to review your draft.'
+          },
+          {
+            id: 'dr_1a_15', cat: '02', chunk: 'buy some time', meaning: '争取缓冲时间',
+            before: 'Sending the rough outline today should ', after: ' us some time for the final polish.',
+            answer: 'buy', options: ['buy', 'win', 'earn'],
+            full: 'Sending the rough outline today should buy us some time for the final polish.'
+          },
+          {
+            id: 'dr_1a_16', cat: '02', chunk: 'wrap up', meaning: '收尾完成',
+            before: 'Please bear with me while I ', after: ' up this sprint.',
+            answer: 'wrap', options: ['wrap', 'pack', 'fold'],
+            full: 'Please bear with me while I wrap up this sprint.'
+          },
+          {
+            id: 'dr_1a_17', cat: '03', chunk: 'take a rain check', meaning: '改天再约',
+            before: "I'm totally wiped out tonight. Can I take a ", after: ' check on drinks?',
+            answer: 'rain', options: ['rain', 'weather', 'cloud'],
+            full: "I'm totally wiped out tonight. Can I take a rain check on drinks?"
+          },
+          {
+            id: 'dr_1a_18', cat: '03', chunk: 'on my plate', meaning: '手头堆满的事务',
+            before: "I'd love to grab dinner, but I have too much on my ", after: ' this week.',
+            answer: 'plate', options: ['plate', 'desk', 'table'],
+            full: "I'd love to grab dinner, but I have too much on my plate this week."
+          },
+          {
+            id: 'dr_1a_19', cat: '03', chunk: 'play it by ear', meaning: '视情况而定',
+            before: "My flight might get delayed, so let's just play it by ", after: ' tonight.',
+            answer: 'ear', options: ['ear', 'eye', 'hand'],
             full: "My flight might get delayed, so let's just play it by ear tonight."
           },
           {
-            id: 'dr_1a_12',
-            chunk: 'hard stop',
-            meaning: '到点必须准时结束',
-            before: 'Just a quick heads-up, I have a ',
-            after: ' stop at 5:00 for a client call.',
-            answer: 'hard',
-            options: ['hard', 'strict', 'heavy'],
-            full: 'Just a quick heads-up, I have a hard stop at 5:00 for a client call.'
+            id: 'dr_1a_20', cat: '03', chunk: 'move things around', meaning: '挪动调整日程',
+            before: 'Let me see if I can move a few things ', after: ' to make Thursday work.',
+            answer: 'around', options: ['around', 'across', 'behind'],
+            full: 'Let me see if I can move a few things around to make Thursday work.'
+          },
+          {
+            id: 'dr_1a_21', cat: '03', chunk: 'pencil in', meaning: '先暂定日程',
+            before: "Let's ", after: ' in Friday at 2 PM, and we can adjust if anything pops up.',
+            answer: 'pencil', options: ['pencil', 'pen', 'chalk'],
+            full: "Let's pencil in Friday at 2 PM, and we can adjust if anything pops up."
+          },
+          {
+            id: 'dr_1a_22', cat: '03', chunk: 'put on the back burner', meaning: '先搁置暂缓',
+            before: "Let's put the redesign on the back ", after: ' until launch week is over.',
+            answer: 'burner', options: ['burner', 'table', 'shelf'],
+            full: "Let's put the redesign on the back burner until launch week is over."
+          },
+          {
+            id: 'dr_1a_23', cat: '03', chunk: 'make it work', meaning: '想办法搞定',
+            before: "My afternoon is tight, but I'll try to ", after: ' it work.',
+            answer: 'make', options: ['make', 'do', 'let'],
+            full: "My afternoon is tight, but I'll try to make it work."
+          },
+          {
+            id: 'dr_1a_24', cat: '03', chunk: 'give a heads-up', meaning: '提前打招呼知会',
+            before: 'Just wanted to give you a quick ', after: '-up that the report might slip by a day.',
+            answer: 'heads', options: ['heads', 'hands', 'eyes'],
+            full: 'Just wanted to give you a quick heads-up that the report might slip by a day.'
+          },
+          {
+            id: 'dr_1a_25', cat: '04', chunk: "I'd love to ..., but ...", meaning: '先释放善意再委婉拒绝',
+            before: "I'd ", after: ' to help out, but my afternoon is completely blocked.',
+            answer: 'love', options: ['love', 'want', 'hope'],
+            full: "I'd love to help out, but my afternoon is completely blocked."
+          },
+          {
+            id: 'dr_1a_26', cat: '04', chunk: 'Any chance we could ...?', meaning: '礼貌试探能否改期',
+            before: 'Any ', after: ' we could move our sync to tomorrow morning?',
+            answer: 'chance', options: ['chance', 'hope', 'luck'],
+            full: 'Any chance we could move our sync to tomorrow morning?'
+          },
+          {
+            id: 'dr_1a_27', cat: '04', chunk: 'Just a quick heads-up, ...', meaning: '提前温和打招呼知会风险',
+            before: 'Just a ', after: ' heads-up, I might run five minutes late for the call.',
+            answer: 'quick', options: ['quick', 'fast', 'rapid'],
+            full: 'Just a quick heads-up, I might run five minutes late for the call.'
+          },
+          {
+            id: 'dr_1a_28', cat: '04', chunk: 'Rather than ..., how about ...?', meaning: '拒绝旧方案并给替代方案',
+            before: '', after: ' than rushing it tonight, how about we review a clean draft at 10 AM?',
+            answer: 'Rather', options: ['Rather', 'Instead', 'Except'],
+            full: 'Rather than rushing it tonight, how about we review a clean draft at 10 AM?'
+          },
+          {
+            id: 'dr_1a_29', cat: '04', chunk: 'Bear with me while I ...', meaning: '稳住对方预期，请其稍等',
+            before: '', after: ' with me while I wrap up this urgent deck.',
+            answer: 'Bear', options: ['Bear', 'Wait', 'Hold'],
+            full: 'Bear with me while I wrap up this urgent deck.'
+          },
+          {
+            id: 'dr_1a_30', cat: '04', chunk: 'I hear you on ..., and ...', meaning: '先共情对方紧迫感再协商',
+            before: 'I ', after: ' you on the urgency, and I can definitely get this to you by 10 AM tomorrow.',
+            answer: 'hear', options: ['hear', 'listen', 'feel'],
+            full: 'I hear you on the urgency, and I can definitely get this to you by 10 AM tomorrow.'
           }
         ],
         // 01:30 - 03:00 | 8 Surprisal Training
@@ -23514,7 +23759,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         // 08:30 - 10:00 | Stage 2C 1-to-1 Imitation (45s)
         stage2C: {
           scenarioCn: '朋友约你今晚打球，但你昨晚熬夜太累了，想改约周末',
-          capsules: ['take a rain check', 'swamped with'],
+          capsules: ['wiped out', 'take a rain check'],
           reference: "I'd love to play, but I'm completely wiped out after pulling a late night—could we take a rain check and hit the court this weekend instead?",
           timeLimitSec: 45
         },
@@ -23532,9 +23777,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           partnerRole: '直属上司 · 语音消息 5"',
           partnerAvatar: '👔',
           partnerLine: 'Hey, sorry for the short notice, could you finish the client deck before 6 PM today?',
-          contextCn: '此时已是下午 4 点，且你手头有紧急任务。请在 30 秒内完成口头/快速书面协商：',
+          contextCn: '此时已是下午 4 点，且你手头有紧急任务。请在 90 秒内完成口头/快速书面协商：',
           goals: ['明确婉拒今天 6 点交稿', '给出明确替代时间（如明早 10 点）'],
-          timeLimitSec: 30,
+          timeLimitSec: 90,
           targetChunks: ['on my plate', 'swamped with', 'push back', 'bandwidth', 'move things around'],
           primaryMissedChunk: { chunk: 'on my plate', meaning: '手头堆满的事务', cat: '02' },
           goldenSentence: "I hear you on the urgency, and I'd love to get this over to you, but I have a lot on my plate right now with the urgent launch. Any chance we could push this back to 10 AM tomorrow so I can give it a solid pass?",
@@ -23547,91 +23792,221 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         title: '推进卡点与礼貌催进度',
         subtitle: '核心语块贯穿 15 分钟：follow up on, gentle nudge, in the loop, sign off on, flag a blocker 等',
         coreChunks: [
-          { chunk: 'follow up on', meaning: '跟进某件事的进展', cat: '01' },
-          { chunk: 'gentle nudge', meaning: '礼貌轻催一下', cat: '02' },
-          { chunk: 'in the loop', meaning: '保持信息同步知情', cat: '02' },
-          { chunk: 'sign off on', meaning: '正式拍板签字通过', cat: '01' },
-          { chunk: 'flag a blocker', meaning: '提前标出卡点/阻塞项', cat: '01' },
-          { chunk: 'on track', meaning: '按计划正常推进中', cat: '02' },
-          { chunk: 'hold things up', meaning: '拖慢/卡住整体进度', cat: '01' },
-          { chunk: 'fall through the cracks', meaning: '被遗漏掉/没人管', cat: '03' },
+          // 01 单词 / 固定搭配 (8)
+          { chunk: 'gentle nudge', meaning: '礼貌轻催一下', cat: '01' },
+          { chunk: 'on track', meaning: '按计划正常推进中', cat: '01' },
+          { chunk: 'in the loop', meaning: '保持信息同步知情', cat: '01' },
+          { chunk: 'turnaround time', meaning: '周转 / 处理回复耗时', cat: '01' },
+          { chunk: 'high-priority', meaning: '高优先级的紧急事项', cat: '01' },
+          { chunk: 'slammed', meaning: '忙得不可开交', cat: '01' },
+          { chunk: 'rough draft', meaning: '初步草稿', cat: '01' },
+          { chunk: 'handoff', meaning: '跨团队任务交接', cat: '01' },
+          // 02 半固定搭配 (8)
+          { chunk: 'follow up on', meaning: '跟进某件事的进展', cat: '02' },
+          { chunk: 'sign off on', meaning: '正式拍板签字通过', cat: '02' },
+          { chunk: 'flag a blocker', meaning: '提前标出卡点 / 阻塞项', cat: '02' },
+          { chunk: 'iron out', meaning: '理顺 / 解决遗留细节', cat: '02' },
+          { chunk: 'bump ... up', meaning: '把邮件 / 消息顶上来提醒', cat: '02' },
+          { chunk: 'kick off', meaning: '正式启动开启', cat: '02' },
+          { chunk: 'align on', meaning: '对齐并达成一致', cat: '02' },
+          { chunk: 'chase down', meaning: '追着落实 / 拿到回复', cat: '02' },
+          // 03 场景套话 (8)
+          { chunk: 'hold things up', meaning: '拖慢 / 卡住整体进度', cat: '03' },
+          { chunk: 'fall through the cracks', meaning: '被遗漏掉 / 没人管', cat: '03' },
           { chunk: 'get the ball rolling', meaning: '把事情先启动起来', cat: '03' },
-          { chunk: 'iron out', meaning: '理顺/解决遗留小问题', cat: '01' },
-          { chunk: 'bump this up', meaning: '把邮件/消息顶上来提醒', cat: '01' },
-          { chunk: 'cut it close', meaning: '时间卡得非常极限', cat: '03' }
+          { chunk: 'cut it close', meaning: '时间卡得非常极限', cat: '03' },
+          { chunk: 'ball is in your court', meaning: '现在轮到你拍板 / 行动了', cat: '03' },
+          { chunk: 'got buried', meaning: '被淹没在邮件 / 消息里', cat: '03' },
+          { chunk: 'first thing tomorrow', meaning: '明天一早刚上班', cat: '03' },
+          { chunk: 'clear a blocker', meaning: '帮忙扫清卡点', cat: '03' },
+          // 04 逻辑框架 (6)
+          { chunk: 'Just checking in on ...', meaning: '温和自然地开启进度询问', cat: '04' },
+          { chunk: 'To keep us on track, ...', meaning: '把催进度绑在共同目标上', cat: '04' },
+          { chunk: 'Let me know if anything is blocking ...', meaning: '主动递台阶询问卡点', cat: '04' },
+          { chunk: 'Happy to hop on a quick call to ...', meaning: '提出低门槛同步以加速拍板', cat: '04' },
+          { chunk: "Just making sure ... doesn't slip", meaning: '委婉提醒截止节点别延期', cat: '04' },
+          { chunk: "Totally get that you're ..., so ...", meaning: '先体谅对方忙碌，再说明协作诉求', cat: '04' }
         ],
         stage1A: [
           {
-            id: 'np_1a_1', chunk: 'follow up on', meaning: '跟进进展',
-            before: 'Just wanted to ', after: ' up on the contract we sent over Tuesday.',
-            answer: 'follow', options: ['follow', 'catch', 'track'],
-            full: 'Just wanted to follow up on the contract we sent over Tuesday.'
-          },
-          {
-            id: 'np_1a_2', chunk: 'gentle nudge', meaning: '礼貌轻催一下',
+            id: 'np_1a_1', cat: '01', chunk: 'gentle nudge', meaning: '礼貌轻催一下',
             before: 'Sending a gentle ', after: ' on this—let me know if you need anything from my side.',
             answer: 'nudge', options: ['nudge', 'push', 'knock'],
             full: 'Sending a gentle nudge on this—let me know if you need anything from my side.'
           },
           {
-            id: 'np_1a_3', chunk: 'in the loop', meaning: '保持同步知情',
+            id: 'np_1a_2', cat: '01', chunk: 'on track', meaning: '按计划推进',
+            before: 'Are we still on ', after: " for Friday's release?",
+            answer: 'track', options: ['track', 'road', 'path'],
+            full: "Are we still on track for Friday's release?"
+          },
+          {
+            id: 'np_1a_3', cat: '01', chunk: 'in the loop', meaning: '保持同步知情',
             before: 'Thanks for keeping me in the ', after: ' on the vendor timeline.',
             answer: 'loop', options: ['loop', 'circle', 'line'],
             full: 'Thanks for keeping me in the loop on the vendor timeline.'
           },
           {
-            id: 'np_1a_4', chunk: 'sign off on', meaning: '拍板签字通过',
+            id: 'np_1a_4', cat: '01', chunk: 'turnaround time', meaning: '周转/回复耗时',
+            before: 'What is our expected ', after: ' time for legal review?',
+            answer: 'turnaround', options: ['turnaround', 'feedback', 'return'],
+            full: 'What is our expected turnaround time for legal review?'
+          },
+          {
+            id: 'np_1a_5', cat: '01', chunk: 'high-priority', meaning: '高优先级的',
+            before: 'This client fix is high-', after: ", so let's tackle it before lunch.",
+            answer: 'priority', options: ['priority', 'level', 'order'],
+            full: "This client fix is high-priority, so let's tackle it before lunch."
+          },
+          {
+            id: 'np_1a_6', cat: '01', chunk: 'slammed', meaning: '忙得不可开交',
+            before: "Totally get that you've been ", after: ' this week—just need a quick thumbs-up.',
+            answer: 'slammed', options: ['slammed', 'smashed', 'hit'],
+            full: "Totally get that you've been slammed this week—just need a quick thumbs-up."
+          },
+          {
+            id: 'np_1a_7', cat: '01', chunk: 'rough draft', meaning: '初步草稿',
+            before: "Here's a ", after: ' draft so we can start gathering feedback early.',
+            answer: 'rough', options: ['rough', 'raw', 'crude'],
+            full: "Here's a rough draft so we can start gathering feedback early."
+          },
+          {
+            id: 'np_1a_8', cat: '01', chunk: 'handoff', meaning: '跨团队交接',
+            before: 'Sending a quick note on the design ', after: ' before engineering starts.',
+            answer: 'handoff', options: ['handoff', 'handover', 'handout'],
+            full: 'Sending a quick note on the design handoff before engineering starts.'
+          },
+          {
+            id: 'np_1a_9', cat: '02', chunk: 'follow up on', meaning: '跟进进展',
+            before: 'Just wanted to ', after: ' up on the contract we sent over Tuesday.',
+            answer: 'follow', options: ['follow', 'catch', 'track'],
+            full: 'Just wanted to follow up on the contract we sent over Tuesday.'
+          },
+          {
+            id: 'np_1a_10', cat: '02', chunk: 'sign off on', meaning: '拍板签字通过',
             before: 'We just need legal to sign ', after: ' on the final clause before shipping.',
             answer: 'off', options: ['off', 'up', 'out'],
             full: 'We just need legal to sign off on the final clause before shipping.'
           },
           {
-            id: 'np_1a_5', chunk: 'on track', meaning: '按计划推进',
-            before: 'Are we still on ', after: ' for Friday’s release?',
-            answer: 'track', options: ['track', 'road', 'path'],
-            full: "Are we still on track for Friday's release?"
+            id: 'np_1a_11', cat: '02', chunk: 'flag a blocker', meaning: '提前标出阻塞卡点',
+            before: 'Wanted to ', after: ' a quick blocker on the API credentials.',
+            answer: 'flag', options: ['flag', 'mark', 'label'],
+            full: 'Wanted to flag a quick blocker on the API credentials.'
           },
           {
-            id: 'np_1a_6', chunk: 'hold things up', meaning: '卡住整体进度',
-            before: "I don't want to hold things ", after: ', so feel free to move ahead with option B.',
-            answer: 'up', options: ['up', 'down', 'back'],
-            full: "I don't want to hold things up, so feel free to move ahead with option B."
-          },
-          {
-            id: 'np_1a_7', chunk: 'fall through the cracks', meaning: '被遗漏掉',
-            before: 'Just checking in so this request doesn’t fall through the ', after: '.',
-            answer: 'cracks', options: ['cracks', 'gaps', 'holes'],
-            full: "Just checking in so this request doesn't fall through the cracks."
-          },
-          {
-            id: 'np_1a_8', chunk: 'get the ball rolling', meaning: '先把事情启动起来',
-            before: 'Let’s share a rough draft today just to get the ', after: ' rolling.',
-            answer: 'ball', options: ['ball', 'wheel', 'stone'],
-            full: "Let's share a rough draft today just to get the ball rolling."
-          },
-          {
-            id: 'np_1a_9', chunk: 'iron out', meaning: '解决遗留细节问题',
+            id: 'np_1a_12', cat: '02', chunk: 'iron out', meaning: '解决遗留细节问题',
             before: 'We still need to ', after: ' out a couple of billing details before launch.',
             answer: 'iron', options: ['iron', 'wash', 'flat'],
             full: 'We still need to iron out a couple of billing details before launch.'
           },
           {
-            id: 'np_1a_10', chunk: 'bump this up', meaning: '把消息顶上来提醒',
+            id: 'np_1a_13', cat: '02', chunk: 'bump ... up', meaning: '把消息顶上来提醒',
             before: 'Just ', after: ' this up in your inbox in case it got buried.',
             answer: 'bumping', options: ['bumping', 'raising', 'lifting'],
             full: 'Just bumping this up in your inbox in case it got buried.'
           },
           {
-            id: 'np_1a_11', chunk: 'cut it close', meaning: '时间卡得太紧',
+            id: 'np_1a_14', cat: '02', chunk: 'kick off', meaning: '正式启动开启',
+            before: "We're hoping to ", after: ' off QA first thing tomorrow morning.',
+            answer: 'kick', options: ['kick', 'hit', 'jump'],
+            full: "We're hoping to kick off QA first thing tomorrow morning."
+          },
+          {
+            id: 'np_1a_15', cat: '02', chunk: 'align on', meaning: '对齐达成一致',
+            before: "Let's ", after: ' on the final launch checklist before noon.',
+            answer: 'align', options: ['align', 'line', 'match'],
+            full: "Let's align on the final launch checklist before noon."
+          },
+          {
+            id: 'np_1a_16', cat: '02', chunk: 'chase down', meaning: '追着落实',
+            before: "I'll ", after: ' down the updated invoice from finance this afternoon.',
+            answer: 'chase', options: ['chase', 'hunt', 'run'],
+            full: "I'll chase down the updated invoice from finance this afternoon."
+          },
+          {
+            id: 'np_1a_17', cat: '03', chunk: 'hold things up', meaning: '卡住整体进度',
+            before: "I don't want to hold things ", after: ', so feel free to move ahead with option B.',
+            answer: 'up', options: ['up', 'down', 'back'],
+            full: "I don't want to hold things up, so feel free to move ahead with option B."
+          },
+          {
+            id: 'np_1a_18', cat: '03', chunk: 'fall through the cracks', meaning: '被遗漏掉',
+            before: "Just checking in so this request doesn't fall through the ", after: '.',
+            answer: 'cracks', options: ['cracks', 'gaps', 'holes'],
+            full: "Just checking in so this request doesn't fall through the cracks."
+          },
+          {
+            id: 'np_1a_19', cat: '03', chunk: 'get the ball rolling', meaning: '先把事情启动起来',
+            before: "Let's share a rough draft today just to get the ", after: ' rolling.',
+            answer: 'ball', options: ['ball', 'wheel', 'stone'],
+            full: "Let's share a rough draft today just to get the ball rolling."
+          },
+          {
+            id: 'np_1a_20', cat: '03', chunk: 'cut it close', meaning: '时间卡得太紧',
             before: 'Waiting until Thursday night is cutting it a bit ', after: ' for QA.',
             answer: 'close', options: ['close', 'near', 'tight'],
             full: 'Waiting until Thursday night is cutting it a bit close for QA.'
           },
           {
-            id: 'np_1a_12', chunk: 'flag a blocker', meaning: '提前标出阻塞卡点',
-            before: 'Wanted to ', after: ' a quick blocker on the API credentials.',
-            answer: 'flag', options: ['flag', 'mark', 'label'],
-            full: 'Wanted to flag a quick blocker on the API credentials.'
+            id: 'np_1a_21', cat: '03', chunk: 'ball is in your court', meaning: '轮到你拍板行动',
+            before: "We've sent over the updated quote, so the ball is in their ", after: ' now.',
+            answer: 'court', options: ['court', 'field', 'hand'],
+            full: "We've sent over the updated quote, so the ball is in their court now."
+          },
+          {
+            id: 'np_1a_22', cat: '03', chunk: 'got buried', meaning: '被消息淹没',
+            before: 'Bumping this thread up in case it got ', after: ' over the weekend.',
+            answer: 'buried', options: ['buried', 'sunk', 'drowned'],
+            full: 'Bumping this thread up in case it got buried over the weekend.'
+          },
+          {
+            id: 'np_1a_23', cat: '03', chunk: 'first thing tomorrow', meaning: '明天一早刚上班',
+            before: "We'll kick off testing ", after: ' thing tomorrow morning.',
+            answer: 'first', options: ['first', 'early', 'top'],
+            full: "We'll kick off testing first thing tomorrow morning."
+          },
+          {
+            id: 'np_1a_24', cat: '03', chunk: 'clear a blocker', meaning: '帮忙扫清卡点',
+            before: 'Is there any blocker I can help ', after: ' on my end?',
+            answer: 'clear', options: ['clear', 'clean', 'erase'],
+            full: 'Is there any blocker I can help clear on my end?'
+          },
+          {
+            id: 'np_1a_25', cat: '04', chunk: 'Just checking in on ...', meaning: '温和开启进度询问',
+            before: 'Just ', after: ' in on the landing page mocks—how are they looking?',
+            answer: 'checking', options: ['checking', 'looking', 'asking'],
+            full: 'Just checking in on the landing page mocks—how are they looking?'
+          },
+          {
+            id: 'np_1a_26', cat: '04', chunk: 'To keep us on track, ...', meaning: '把催进度绑在共同目标上',
+            before: 'To ', after: ' us on track for Friday, could we lock the copy by noon?',
+            answer: 'keep', options: ['keep', 'hold', 'stay'],
+            full: 'To keep us on track for Friday, could we lock the copy by noon?'
+          },
+          {
+            id: 'np_1a_27', cat: '04', chunk: 'Let me know if anything is blocking ...', meaning: '主动递台阶询问卡点',
+            before: 'Let me know if anything is ', after: ' the staging deploy on your end.',
+            answer: 'blocking', options: ['blocking', 'closing', 'stopping'],
+            full: 'Let me know if anything is blocking the staging deploy on your end.'
+          },
+          {
+            id: 'np_1a_28', cat: '04', chunk: 'Happy to hop on a quick call to ...', meaning: '低门槛同步加速拍板',
+            before: 'Happy to ', after: ' on a quick call to align on the last two specs.',
+            answer: 'hop', options: ['hop', 'walk', 'run'],
+            full: 'Happy to hop on a quick call to align on the last two specs.'
+          },
+          {
+            id: 'np_1a_29', cat: '04', chunk: "Just making sure ... doesn't slip", meaning: '委婉提醒截止节点别延期',
+            before: "Just making sure the launch date doesn't ", after: ' into next week.',
+            answer: 'slip', options: ['slip', 'drop', 'fall'],
+            full: "Just making sure the launch date doesn't slip into next week."
+          },
+          {
+            id: 'np_1a_30', cat: '04', chunk: "Totally get that you're ..., so ...", meaning: '先体谅对方忙碌再提诉求',
+            before: 'Totally ', after: " that you're slammed, so happy to keep this to a 5-minute sync.",
+            answer: 'get', options: ['get', 'know', 'think'],
+            full: "Totally get that you're slammed, so happy to keep this to a 5-minute sync."
           }
         ],
         stage1B: [
@@ -23804,9 +24179,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           partnerRole: '跨部门负责人 · 语音消息 5"',
           partnerAvatar: '🧑‍💻',
           partnerLine: "Hey, sorry I've been slammed—I totally forgot about the API review. Is it super urgent?",
-          contextCn: '你的团队明天一早就要提测，没他的审批全员都会被卡住。请在 30 秒内回复：',
+          contextCn: '你的团队明天一早就要提测，没他的审批全员都会被卡住。请在 90 秒内回复：',
           goals: ['温和说明今天必须拿到确认的原因', '给出降低对方负担的具体方式（如只看关键 2 页/开 5 分钟短会）'],
-          timeLimitSec: 30,
+          timeLimitSec: 90,
           targetChunks: ['hold things up', 'sign off', 'on track', 'blocker', 'iron out'],
           primaryMissedChunk: { chunk: 'sign off on', meaning: '正式拍板通过', cat: '01' },
           goldenSentence: "Totally get that you're slammed! We're kicking off QA first thing tomorrow, so getting your quick sign-off today keeps us on track—happy to hop on a 5-minute call to iron out just the two key endpoints.",
@@ -23848,7 +24223,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       subStep: '1A', // 1A, 1B, 1C | 2A, 2B, 2C | 3A, 3B | 4
       secondsLeft: 15 * 60,
       timerId: null,
-      cardSecondsLeft: 10,
+      previewSecondsLeft: 120,
+      cardSecondsLeft: 6,
+      cardLimitSec: 6,
       cardTimerId: null,
       autoAudio: true,
       streak: 0,
@@ -23878,6 +24255,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       s3aOrder: ['native', 'stiff'],
       s3aPicked: null,
       s3bShowSubtitle: false,
+      s3bShowChunkCard: false,
       s3bInput: '',
       s3bTimeLeft: 30,
       s3bRecording: false,
@@ -23983,10 +24361,12 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         active: true,
         themeId: theme.id,
         stage: 0,
-        subStep: '1A',
+        subStep: '1P',
         secondsLeft: 15 * 60,
         timerId: null,
-        cardSecondsLeft: 10,
+        previewSecondsLeft: 120,
+        cardSecondsLeft: 6,
+        cardLimitSec: 6,
         cardTimerId: null,
         autoAudio: abState.autoAudio !== false,
         streak: 0,
@@ -24013,8 +24393,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         s3aOrder: Math.random() < 0.5 ? ['native', 'stiff'] : ['stiff', 'native'],
         s3aPicked: null,
         s3bShowSubtitle: false,
+        s3bShowChunkCard: false,
         s3bInput: '',
-        s3bTimeLeft: theme.stage3B.timeLimitSec || 30,
+        s3bTimeLeft: theme.stage3B.timeLimitSec || 90,
         s3bRecording: false,
         s3bLoading: false,
         s3bFeedback: null,
@@ -24048,7 +24429,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       abState.s2bSlot1 = theme.stage2B.defaultSlot1;
       abState.s2bSlot2 = theme.stage2B.defaultSlot2;
       abState.s2cTimeLeft = theme.stage2C.timeLimitSec || 45;
-      abState.s3bTimeLeft = theme.stage3B.timeLimitSec || 30;
+      abState.s3bTimeLeft = theme.stage3B.timeLimitSec || 90;
       renderScenarioAbStage();
     }
 
@@ -24082,14 +24463,18 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       abState.finished = (stageNum === 4);
 
       if (stageNum === 1) {
-        abState.subStep = subStepOverride || '1A';
+        abState.subStep = subStepOverride || '1P';
         abState.s1Index = 0;
         abState.s1Answered = false;
         abState.s1Picked = null;
         abState.s1WrongShake = false;
         abState.s1AudioRevealed = false;
         abState.s1AudioPlaying = false;
-        startStage1CardTimer();
+        if (abState.subStep === '1P') {
+          startStage1PreviewTimer();
+        } else {
+          startStage1CardTimer();
+        }
       } else if (stageNum === 2) {
         abState.subStep = subStepOverride || '2A';
         if (abState.subStep === '2C' && !abState.s2cSubmitted) {
@@ -24098,6 +24483,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       } else if (stageNum === 3) {
         abState.subStep = subStepOverride || '3A';
         if (abState.subStep === '3B' && !abState.s3bFeedback) {
+          abState.s3bTimeLeft = Math.max(abState.s3bTimeLeft || 0, getActiveMiniBatchTheme().stage3B.timeLimitSec || 90);
           startTimedCountdown('s3bTimeLeft', 's3b-timer-badge');
         }
       } else if (stageNum === 4) {
@@ -24109,16 +24495,75 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function startStage1PreviewTimer() {
+      clearSpeedrunSubTimers();
+      abState.previewSecondsLeft = 120;
+      abState.cardTimerId = setInterval(() => {
+        if (!abState.active || abState.stage !== 1 || abState.subStep !== '1P') return;
+        abState.previewSecondsLeft = Math.max(0, abState.previewSecondsLeft - 1);
+        const timerEl = document.getElementById('s1p-countdown-text');
+        const barEl = document.getElementById('s1p-countdown-bar');
+        if (timerEl) timerEl.textContent = formatSeeFlowTimer(abState.previewSecondsLeft);
+        if (barEl) barEl.style.width = `${(abState.previewSecondsLeft / 120) * 100}%`;
+        if (abState.previewSecondsLeft <= 0) {
+          clearSpeedrunSubTimers();
+          showToast('⏰ 2 分钟速览结束！立刻进入 30 题限时盲猜接龙！');
+          jumpSpeedrunStage(1, '1A');
+        }
+      }, 1000);
+    }
+
+    function startStage1AFromPreview() {
+      unlockAudioContextOnce();
+      jumpSpeedrunStage(1, '1A');
+    }
+
+    function handleStage1ATimeout() {
+      if (abState.s1Answered || abState.stage !== 1 || abState.subStep !== '1A') return;
+      const theme = getActiveMiniBatchTheme();
+      const q = theme.stage1A[abState.s1Index];
+      if (!q) return;
+
+      abState.s1Answered = true;
+      abState.s1Picked = '__TIMEOUT__';
+      abState.s1DoneCount++;
+      abState.streak = 0;
+      abState.s1WrongShake = true;
+      recordStage1Error(q);
+
+      updateScenarioAbHeader();
+      renderScenarioAbStage();
+      speakRawChunk(q.full);
+
+      speedrunAutoAdvanceTimer = setTimeout(() => {
+        if (abState.active && abState.stage === 1 && abState.subStep === '1A' && abState.s1Answered) {
+          nextStage1Item();
+        }
+      }, 1850);
+    }
+
     function startStage1CardTimer() {
       clearSpeedrunSubTimers();
-      abState.cardSecondsLeft = 10;
+      const limit = abState.subStep === '1A' ? 6 : 10;
+      abState.cardLimitSec = limit;
+      abState.cardSecondsLeft = limit;
       abState.cardTimerId = setInterval(() => {
         if (!abState.active || abState.stage !== 1 || abState.s1Answered || abState.s1AudioRevealed) return;
         abState.cardSecondsLeft = Math.max(0, abState.cardSecondsLeft - 1);
         const bar = document.getElementById('s1-pace-bar');
         const txt = document.getElementById('s1-pace-text');
-        if (bar) bar.style.width = `${(abState.cardSecondsLeft / 10) * 100}%`;
+        if (bar) {
+          bar.style.width = `${(abState.cardSecondsLeft / limit) * 100}%`;
+          if (abState.subStep === '1A' && abState.cardSecondsLeft <= 2) {
+            bar.className = 'h-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-500';
+          }
+        }
         if (txt) txt.textContent = `${abState.cardSecondsLeft}s`;
+        if (abState.subStep === '1A' && abState.cardSecondsLeft <= 0) {
+          clearInterval(abState.cardTimerId);
+          abState.cardTimerId = null;
+          handleStage1ATimeout();
+        }
       }, 1000);
     }
 
@@ -24475,6 +24920,30 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       renderScenarioAbStage();
     }
 
+    function toggleStage3BChunkCard() {
+      abState.s3bShowChunkCard = !abState.s3bShowChunkCard;
+      renderScenarioAbStage();
+    }
+
+    function insertStage3BChunk(chunkText) {
+      const clean = String(chunkText || '').replace(/\.\.\./g, ' ').replace(/\s+/g, ' ').trim();
+      if (!clean) return;
+      if (abState.s3bFeedback) {
+        speakRawChunk(clean);
+        return;
+      }
+      const ta = document.getElementById('s3b-reply-input');
+      if (ta) {
+        const cur = ta.value.trim();
+        ta.value = cur ? `${cur} ${clean}` : clean;
+        abState.s3bInput = ta.value;
+        ta.focus();
+      } else {
+        abState.s3bInput = (abState.s3bInput ? abState.s3bInput.trim() + ' ' : '') + clean;
+      }
+      if (typeof showToast === 'function') showToast(`已填入语块：${clean}`);
+    }
+
     function toggleStage3BVoice() {
       if (abState.s3bRecording) {
         stopSpeedrunVoiceCapture(false, '3B');
@@ -24669,12 +25138,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
         stage.innerHTML = `
           <div class="bento-glass rounded-[26px] p-5 space-y-4 page-enter">
-            <div class="space-y-1.5">
-              <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-obsidian-mint">15-MIN MINI-BATCH · 黄金比例 5-5-4-1</span>
+            <div>
               <h3 class="text-lg font-extrabold text-obsidian-ink tracking-tight">选择今日单主题微循环</h3>
-              <p class="text-xs text-obsidian-sage leading-relaxed">
-                15 分钟内死磕同一个高频社交功能：前 5 分钟盲猜与听觉冲击，中间 5 分钟脚手架跟读，最后 4 分钟脱离提示实战，1 分钟误差回流。
-              </p>
             </div>
 
             ${carryHtml}
@@ -24689,29 +25154,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                       <span class="text-[11px] font-extrabold ${selected ? 'text-obsidian-mint' : 'text-obsidian-sage'}">${selected ? '✓ 已选主题' : '切换'}</span>
                     </div>
                     <div class="text-sm font-extrabold text-obsidian-ink">${escapeHtmlStr(t.title)}</div>
-                    <div class="text-[11px] text-obsidian-sage leading-relaxed">${escapeHtmlStr(t.subtitle)}</div>
                   </button>
                 `;
               }).join('')}
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 text-left">
-              <div class="p-2.5 rounded-xl bg-black/20 border border-white/10">
-                <div class="text-[10px] font-mono font-bold text-obsidian-mint">00:00 – 05:00 · 预训练</div>
-                <div class="text-[11px] font-bold text-obsidian-ink mt-0.5">盲猜 12 + 狙击 8 + 听觉截断 10</div>
-              </div>
-              <div class="p-2.5 rounded-xl bg-black/20 border border-white/10">
-                <div class="text-[10px] font-mono font-bold text-amber-500">05:00 – 10:00 · SFT</div>
-                <div class="text-[11px] font-bold text-obsidian-ink mt-0.5">意图范本 + 骨架3遍跟读 + 45s仿写</div>
-              </div>
-              <div class="p-2.5 rounded-xl bg-black/20 border border-white/10">
-                <div class="text-[10px] font-mono font-bold text-violet-400">10:00 – 14:00 · RLHF</div>
-                <div class="text-[11px] font-bold text-obsidian-ink mt-0.5">A/B 逆向标注 + 30s 高压实战</div>
-              </div>
-              <div class="p-2.5 rounded-xl bg-black/20 border border-white/10">
-                <div class="text-[10px] font-mono font-bold text-sky-400">14:00 – 15:00 · 闭环</div>
-                <div class="text-[11px] font-bold text-obsidian-ink mt-0.5">明日唤醒卡自动写入下轮循环</div>
-              </div>
             </div>
 
             <button
@@ -24726,12 +25171,13 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         return;
       }
 
-      // Stage 1: Pre-training (1A / 1B / 1C)
+      // Stage 1: Pre-training (1P 2-Min 20-Chunk Preview -> 1A 20 Timed MCQs / 1B / 1C)
       if (abState.stage === 1) {
         const subTabs = [
-          { id: '1A', label: '1A 语块盲猜 (12)' },
-          { id: '1B', label: '1B 误差狙击 (8)' },
-          { id: '1C', label: '1C 听觉截断 (10)' }
+          { id: '1P', label: '00 30词速览 (2m)' },
+          { id: '1A', label: `1A 盲猜接龙 (${theme.stage1A.length})` },
+          { id: '1B', label: `1B 误差狙击 (${theme.stage1B.length})` },
+          { id: '1C', label: `1C 听觉截断 (${theme.stage1C.length})` }
         ];
         const subTabHtml = `
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -24741,9 +25187,79 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           </div>
         `;
 
+        const CAT_META = [
+          { code: '01', title: '01 单词 / 固定搭配', badgeCls: 'bg-emerald-500/15 border-emerald-400/40 text-obsidian-mint' },
+          { code: '02', title: '02 半固定搭配', badgeCls: 'bg-sky-500/15 border-sky-400/40 text-sky-400' },
+          { code: '03', title: '03 场景套话', badgeCls: 'bg-amber-400/15 border-amber-400/40 text-amber-500' },
+          { code: '04', title: '04 逻辑框架', badgeCls: 'bg-violet-500/15 border-violet-400/40 text-violet-400' }
+        ];
+
+        if (abState.subStep === '1P') {
+          const groupsHtml = CAT_META.map(meta => {
+            const list = theme.coreChunks.filter(c => c.cat === meta.code);
+            return `
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${meta.badgeCls}">${meta.title}</span>
+                  <span class="text-[10.5px] font-mono text-obsidian-sage">${list.length} 个</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  ${list.map(c => {
+                    const safeC = escapeJsSingleAttr(c.chunk.replace(/\.\.\./g, 'something'));
+                    return `
+                      <button type="button" onclick="speakRawChunk('${safeC}', this)" class="text-left p-2.5 rounded-xl speedrun-inner-box transition flex items-center justify-between gap-2 cursor-pointer">
+                        <div class="min-w-0">
+                          <div class="text-xs font-extrabold text-obsidian-ink truncate">${escapeHtmlStr(c.chunk)}</div>
+                          <div class="text-[10.5px] text-obsidian-sage truncate">${escapeHtmlStr(c.meaning)}</div>
+                        </div>
+                        <span class="shrink-0 text-xs opacity-75">🔊</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          stage.innerHTML = `
+            ${subTabHtml}
+            <div class="bento-glass rounded-[26px] p-4 sm:p-5 space-y-4 page-enter">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-obsidian-mint">PRE-TRAINING WARMUP · 30 核心语块速览</span>
+                  <h3 class="text-base font-extrabold text-obsidian-ink mt-0.5">先扫一遍 30 个语块，倒计时结束自动开考</h3>
+                </div>
+                <div class="shrink-0 px-3 py-1.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/45 text-right">
+                  <div class="text-[9.5px] font-bold text-obsidian-sage">速览倒计时</div>
+                  <div id="s1p-countdown-text" class="text-sm font-mono font-extrabold text-obsidian-mint">${formatSeeFlowTimer(abState.previewSecondsLeft)}</div>
+                </div>
+              </div>
+
+              <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div id="s1p-countdown-bar" class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-violet-400 transition-all duration-700" style="width:${(abState.previewSecondsLeft / 120) * 100}%"></div>
+              </div>
+
+              <div class="text-[11px] text-obsidian-sage">
+                点击任意语块可直接听原声；2 分钟结束后将自动进入 <b>30 题限时盲猜接龙</b>（每题 6 秒）。
+              </div>
+
+              <div class="space-y-3.5">
+                ${groupsHtml}
+              </div>
+
+              <button type="button" onclick="startStage1AFromPreview()" class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-sm font-extrabold shadow-lg cursor-pointer">
+                ⚡ 看完了，立即开始 30 题限时盲猜 →
+              </button>
+            </div>
+          `;
+          return;
+        }
+
         if (abState.subStep === '1A') {
           const q = theme.stage1A[abState.s1Index];
+          const isTimeout = abState.s1Picked === '__TIMEOUT__';
           const isRight = abState.s1Picked === q.answer;
+          const catInfo = CAT_META.find(m => m.code === q.cat) || CAT_META[0];
           const blankHtml = abState.s1Answered
             ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/25 border border-emerald-400/60 text-obsidian-mint font-extrabold">${escapeHtmlStr(q.answer)}</span>`
             : `<span class="inline-block min-w-[68px] border-b-2 border-emerald-400/70 text-center text-emerald-400 font-mono">___</span>`;
@@ -24752,14 +25268,18 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             ${subTabHtml}
             <div class="bento-glass rounded-[26px] p-5 space-y-4 ${abState.s1WrongShake ? 'speedrun-shake' : 'page-enter'}">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-obsidian-mint">PRE-TRAINING · 语块盲猜接龙</span>
-                <span class="text-[11px] font-mono font-bold text-obsidian-sage">${abState.s1Index + 1} / ${theme.stage1A.length} · <span id="s1-pace-text">${abState.cardSecondsLeft}s</span></span>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 ${catInfo.badgeCls}">${catInfo.title}</span>
+                </div>
+                <span class="text-[11px] font-mono font-extrabold shrink-0 ${abState.cardSecondsLeft <= 2 && !abState.s1Answered ? 'text-rose-400' : 'text-obsidian-ink'}">
+                  ${abState.s1Index + 1} / ${theme.stage1A.length} · ⏱ <span id="s1-pace-text">${abState.cardSecondsLeft}s</span>
+                </span>
               </div>
-              <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                <div id="s1-pace-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-700" style="width:${(abState.cardSecondsLeft / 10) * 100}%"></div>
+              <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                <div id="s1-pace-bar" class="h-full ${abState.cardSecondsLeft <= 2 ? 'bg-gradient-to-r from-rose-500 to-amber-500' : 'bg-gradient-to-r from-emerald-400 to-teal-400'} transition-all duration-500" style="width:${(abState.cardSecondsLeft / (abState.cardLimitSec || 6)) * 100}%"></div>
               </div>
 
-              <div class="p-4 rounded-2xl bg-black/20 border border-white/10 text-base sm:text-lg font-extrabold text-obsidian-ink leading-relaxed">
+              <div class="p-4 rounded-2xl speedrun-inner-box text-base sm:text-lg font-extrabold text-obsidian-ink leading-relaxed">
                 “${escapeHtmlStr(q.before)}${blankHtml}${escapeHtmlStr(q.after)}”
               </div>
 
@@ -24769,7 +25289,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                   if (abState.s1Answered) {
                     if (opt === q.answer) cls = 'bg-emerald-500/25 border-emerald-400 text-obsidian-mint';
                     else if (opt === abState.s1Picked) cls = 'bg-rose-500/20 border-rose-400 text-rose-400';
-                    else cls = 'bg-black/15 border-white/5 text-obsidian-sage opacity-50';
+                    else cls = 'speedrun-inner-box text-obsidian-sage opacity-50';
                   }
                   return `
                     <button type="button" onclick="pickStage1AOption('${escapeJsSingleAttr(opt)}')" ${abState.s1Answered ? 'disabled' : ''} class="py-3.5 px-2 rounded-2xl border text-sm font-extrabold transition cursor-pointer ${cls}">
@@ -24782,14 +25302,14 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               ${abState.s1Answered ? `
                 <div class="flex items-center justify-between gap-2 pt-1">
                   <span class="text-xs font-extrabold ${isRight ? 'text-obsidian-mint' : 'text-amber-500'}">
-                    ${isRight ? '⚡ 直觉命中' : `🔁 误差校准：${escapeHtmlStr(q.chunk)}（已记入错题）`}
+                    ${isRight ? '⚡ 直觉命中' : (isTimeout ? `⏰ 超时未选！正解：${escapeHtmlStr(q.chunk)}（已记入错题）` : `🔁 误差校准：${escapeHtmlStr(q.chunk)}（已记入错题）`)}
                   </span>
                   <button type="button" onclick="nextStage1Item()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-extrabold text-obsidian-ink cursor-pointer">
                     下一题 →
                   </button>
                 </div>
               ` : `
-                <div class="text-[11px] text-obsidian-sage text-center">凭第一直觉 3 秒点选 · 无语法弹窗，靠误差微调语感</div>
+                <div class="text-[11px] text-obsidian-sage text-center">每题限时 6 秒 · 超时自动判错并朗读正解，把 30 个语块一气刷完</div>
               `}
             </div>
           `;
@@ -24811,7 +25331,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                 <div id="s1-pace-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-700" style="width:${(abState.cardSecondsLeft / 10) * 100}%"></div>
               </div>
 
-              <div class="p-4 rounded-2xl bg-black/20 border border-white/10 space-y-1">
+              <div class="p-4 rounded-2xl speedrun-inner-box space-y-1">
                 <div class="text-[11px] font-bold text-amber-500">🎯 语境信号</div>
                 <div class="text-base font-extrabold text-obsidian-ink">「${escapeHtmlStr(q.cue)}」</div>
               </div>
@@ -24822,7 +25342,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                   if (abState.s1Answered) {
                     if (opt === q.correct) cls = 'bg-emerald-500/20 border-emerald-400 text-obsidian-mint';
                     else if (opt === abState.s1Picked) cls = 'bg-rose-500/20 border-rose-400 text-rose-400';
-                    else cls = 'bg-black/15 border-white/10 opacity-55';
+                    else cls = 'speedrun-inner-box opacity-55';
                   }
                   return `
                     <button type="button" onclick="pickStage1BOption('${escapeJsSingleAttr(opt)}')" ${abState.s1Answered ? 'disabled' : ''} class="w-full text-left p-4 rounded-2xl border text-sm font-extrabold transition cursor-pointer ${cls}">
@@ -24833,7 +25353,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               </div>
 
               ${abState.s1Answered ? `
-                <div class="p-3.5 rounded-2xl bg-black/25 border border-white/15 space-y-2 page-enter">
+                <div class="p-3.5 rounded-2xl speedrun-inner-box space-y-2 page-enter">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-extrabold ${isRight ? 'text-obsidian-mint' : 'text-amber-500'}">
                       ${isRight ? '✨ 躲过中式直译陷阱！' : '⚡ 画面冲击对比（已记入错题）'}
@@ -24863,7 +25383,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               <span class="text-[11px] font-mono font-bold text-obsidian-sage">${abState.s1Index + 1} / ${theme.stage1C.length}</span>
             </div>
 
-            <div class="p-3 rounded-2xl bg-black/20 border border-white/10 text-xs font-semibold text-obsidian-sage">
+            <div class="p-3 rounded-2xl speedrun-inner-box text-xs font-semibold text-obsidian-sage">
               🎧 语境：${escapeHtmlStr(q.contextCn)}
             </div>
 
@@ -24950,7 +25470,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                 🎯 【意图：${escapeHtmlStr(demo.intent)}】
               </div>
 
-              <div class="p-4 rounded-2xl bg-black/20 border border-white/10 text-[15px] font-bold text-obsidian-ink leading-relaxed">
+              <div class="p-4 rounded-2xl speedrun-inner-box text-[15px] font-bold text-obsidian-ink leading-relaxed">
                 “${highlighted}”
               </div>
 
@@ -24992,7 +25512,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                 <div class="text-xs text-obsidian-sage">把你真实生活中的事务填进原生骨架，再跟着原声顺嘴跟读 3 遍。</div>
               </div>
 
-              <div class="p-4 rounded-2xl bg-black/20 border border-white/10 space-y-3 text-sm font-bold text-obsidian-ink leading-relaxed">
+              <div class="p-4 rounded-2xl speedrun-inner-box space-y-3 text-sm font-bold text-obsidian-ink leading-relaxed">
                 <div>
                   ${escapeHtmlStr(f.beforeSlot1)}
                   <input id="s2b-slot1-input" type="text" value="${escapeHtmlStr(abState.s2bSlot1)}" placeholder="${escapeHtmlStr(f.slot1Placeholder)}" class="inline-block w-44 max-w-full px-2.5 py-1 mx-1 my-1 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-xs font-extrabold text-obsidian-mint focus:outline-none" />
@@ -25070,10 +25590,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               <span id="s2c-timer-badge" class="text-[11px] font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-500">⏱ ${abState.s2cTimeLeft}s</span>
             </div>
 
-            <div class="p-4 rounded-2xl bg-black/20 border border-white/10 space-y-1">
+            <div class="p-4 rounded-2xl speedrun-inner-box space-y-1">
               <div class="text-[11px] font-bold text-amber-500">🎬 拆掉一半辅助轮</div>
               <div class="text-sm font-extrabold text-obsidian-ink leading-relaxed">【场景：${escapeHtmlStr(c.scenarioCn)}】</div>
-              <div class="text-[11px] text-obsidian-sage">在 45 秒内打出 1–2 句完整回复，要求至少嵌入 1 个底部胶囊语块。</div>
+              <div class="text-[11px] text-obsidian-sage">在 45 秒内打出 1–2 句完整回复，要求至少嵌入 1 个可用胶囊语块。</div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -25088,7 +25608,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               rows="3"
               oninput="setStage2CInput(this.value)"
               placeholder="输入你的 1–2 句英文回复（支持直接用 iPhone 键盘听写）..."
-              class="w-full p-3.5 rounded-2xl bg-black/25 border border-white/15 text-sm text-obsidian-ink placeholder:text-obsidian-sage/60 focus:outline-none focus:border-emerald-400"
+              class="speedrun-textarea w-full p-3.5 rounded-2xl text-sm placeholder:text-obsidian-sage/70 focus:outline-none"
             >${escapeHtmlStr(abState.s2cInput)}</textarea>
 
             ${!abState.s2cSubmitted ? `
@@ -25101,7 +25621,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                   <span class="text-xs font-extrabold ${hitCapsules.length ? 'text-obsidian-mint' : 'text-amber-500'}">
                     ${hitCapsules.length ? `✅ 成功嵌入语块：${hitCapsules.join(' / ')}` : '💡 本次未检测到胶囊语块，看看母语者怎么自然嵌入：'}
                   </span>
-                  <button type="button" onclick="speakRawChunk('${escapeJsSingleAttr(c.reference)}', this)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-[11px] font-bold text-obsidian-mint cursor-pointer">🔊 听范本</button>
+                  <button type="button" onclick="speakRawChunk('${escapeJsSingleAttr(c.reference)}', this)" class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg bg-emerald-500/20 text-[11px] font-bold text-obsidian-mint cursor-pointer">🔊 听范本</button>
                 </div>
                 <div class="text-xs font-bold text-obsidian-ink leading-relaxed">“${escapeHtmlStr(c.reference)}”</div>
               </div>
@@ -25118,7 +25638,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       if (abState.stage === 3) {
         const subTabs = [
           { id: '3A', label: '3A 逆向标注热身 (1)' },
-          { id: '3B', label: '3B 高压语音实战 (30s)' }
+          { id: '3B', label: '3B 高压语音实战 (90s)' }
         ];
         const subTabHtml = `
           <div class="flex items-center gap-1.5">
@@ -25149,7 +25669,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                 cls = 'bg-rose-500/15 border-rose-400/55';
                 tag = '<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400">✗ 过度客套/客服腔</span>';
               } else {
-                cls = 'bg-black/15 border-white/10 opacity-60';
+                cls = 'speedrun-inner-box opacity-60';
               }
             }
             return `
@@ -25167,7 +25687,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             ${subTabHtml}
             <div class="bento-glass rounded-[26px] p-5 space-y-3.5 page-enter">
               <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-violet-400">RLHF · 逆向标注热身（先当一次母语裁判）</span>
-              <div class="p-3.5 rounded-2xl bg-black/20 border border-white/10 text-xs font-extrabold text-obsidian-ink leading-relaxed">
+              <div class="p-3.5 rounded-2xl speedrun-inner-box text-xs font-extrabold text-obsidian-ink leading-relaxed">
                 📍 场景：${escapeHtmlStr(r.scenarioCn)}
               </div>
               <div class="space-y-2.5">
@@ -25186,7 +25706,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                   <div class="text-[11.5px] text-obsidian-sage leading-relaxed">❌ <b>另一版问题：</b>${escapeHtmlStr(r.whyStiff)}</div>
                 </div>
                 <button type="button" onclick="jumpSpeedrunStage(3, '3B')" class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white text-sm font-extrabold cursor-pointer">
-                  进入 3B：高压微场景 30s 实战 →
+                  进入 3B：高压微场景 90s 实战 →
                 </button>
               ` : ''}
             </div>
@@ -25200,13 +25720,61 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         stage.innerHTML = `
           ${subTabHtml}
           <div class="bento-glass rounded-[26px] p-5 space-y-4 page-enter">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-violet-400">RLHF · 高压微场景语音实战（零提示）</span>
-              <span id="s3b-timer-badge" class="text-[11px] font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-400">⏱ ${abState.s3bTimeLeft}s</span>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-violet-400">RLHF · 高压微场景语音实战</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onclick="toggleStage3BChunkCard()"
+                  class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold transition cursor-pointer ${abState.s3bShowChunkCard ? 'bg-emerald-500/20 border-emerald-400/55 text-obsidian-mint' : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/15 text-obsidian-ink'}"
+                >
+                  ${abState.s3bShowChunkCard ? '🗂️ 收起语块卡 ▲' : '🗂️ 语块卡 (30) ▼'}
+                </button>
+                <span id="s3b-timer-badge" class="text-[11px] font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-400">⏱ ${abState.s3bTimeLeft}s</span>
+              </div>
             </div>
 
+            ${abState.s3bShowChunkCard ? `
+              <div class="p-3.5 rounded-2xl speedrun-inner-box space-y-3 page-enter">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold text-obsidian-mint">📚 本轮 30 个核心语块参考卡（点击可填入或听音）</span>
+                  <button type="button" onclick="toggleStage3BChunkCard()" class="text-[10.5px] font-bold text-obsidian-sage hover:text-obsidian-ink cursor-pointer">收起 ✕</button>
+                </div>
+                <div class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                  ${[
+                    { code: '01', name: '01 单词/固定搭配', cls: 'text-obsidian-mint' },
+                    { code: '02', name: '02 半固定搭配', cls: 'text-sky-400' },
+                    { code: '03', name: '03 场景套话', cls: 'text-amber-500' },
+                    { code: '04', name: '04 逻辑框架', cls: 'text-violet-400' }
+                  ].map(cat => {
+                    const list = theme.coreChunks.filter(c => c.cat === cat.code);
+                    return `
+                      <div class="space-y-1">
+                        <div class="text-[10px] font-extrabold ${cat.cls}">${cat.name} (${list.length})</div>
+                        <div class="flex flex-wrap gap-1.5">
+                          ${list.map(c => {
+                            const safeC = escapeJsSingleAttr(c.chunk);
+                            const speakC = escapeJsSingleAttr(c.chunk.replace(/\.\.\./g, 'something'));
+                            return `
+                              <div class="inline-flex items-center rounded-xl bg-white/[0.06] border border-white/10 overflow-hidden">
+                                <button type="button" onclick="insertStage3BChunk('${safeC}')" class="px-2 py-1 text-left hover:bg-emerald-500/15 transition cursor-pointer">
+                                  <span class="text-[11px] font-extrabold text-obsidian-ink">${escapeHtmlStr(c.chunk)}</span>
+                                  <span class="text-[10px] text-obsidian-sage ml-1">${escapeHtmlStr(c.meaning)}</span>
+                                </button>
+                                <button type="button" onclick="speakRawChunk('${speakC}', this)" class="px-1.5 py-1 text-[10px] border-l border-white/10 hover:bg-white/[0.1] cursor-pointer" title="听原声">🔊</button>
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
             <!-- Simulated WeChat / Voice Message Bubble -->
-            <div class="p-4 rounded-2xl bg-black/25 border border-white/10 space-y-2.5">
+            <div class="p-4 rounded-2xl speedrun-inner-box space-y-2.5">
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-full bg-violet-500/20 border border-violet-400/40 flex items-center justify-center text-base">${b.partnerAvatar}</div>
                 <div>
@@ -25245,8 +25813,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                   id="s3b-reply-input"
                   rows="3"
                   oninput="setStage3BInput(this.value)"
-                  placeholder="无提示自由输出你的协商回复（30 秒内交卷）..."
-                  class="w-full p-3.5 rounded-2xl bg-black/25 border border-white/15 text-sm text-obsidian-ink placeholder:text-obsidian-sage/60 focus:outline-none focus:border-violet-400"
+                  placeholder="自由输出你的协商回复（90 秒内交卷，可随时点右上角语块卡参考）..."
+                  class="speedrun-textarea w-full p-3.5 rounded-2xl text-sm placeholder:text-obsidian-sage/70 focus:outline-none"
                 >${escapeHtmlStr(abState.s3bInput)}</textarea>
 
                 <div class="flex gap-2">
@@ -25261,7 +25829,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             ` : `
               <!-- 3-Dimension RLHF Rubric Card -->
               <div class="space-y-2.5 page-enter">
-                <div class="p-3.5 rounded-2xl bg-black/25 border border-emerald-400/35 space-y-2">
+                <div class="p-3.5 rounded-2xl speedrun-inner-box space-y-2">
                   <div class="text-xs font-extrabold text-obsidian-mint">📋 RLHF 三维诊断卡</div>
                   <div class="text-xs text-obsidian-ink leading-relaxed"><b>1. 目标达成（${fb.goalStatus}）：</b>${escapeHtmlStr(fb.goalText)}</div>
                   <div class="text-xs text-obsidian-ink leading-relaxed"><b>2. 语气匹配（${fb.toneStatus}）：</b>${escapeHtmlStr(fb.toneText)}</div>
@@ -25318,7 +25886,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               const safeM = escapeJsSingleAttr(c.meaning);
               const safeF = escapeJsSingleAttr(c.full || goldenSentence);
               return `
-                <div class="p-3 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-between gap-2">
+                <div class="p-3 rounded-2xl speedrun-inner-box flex items-center justify-between gap-2">
                   <div class="min-w-0 space-y-0.5">
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="text-xs font-extrabold text-obsidian-mint">${escapeHtmlStr(c.chunk)}</span>
@@ -25392,6 +25960,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       insertStage2CCapsule,
       submitStage2CImitation,
       toggleStage3BSubtitle,
+      toggleStage3BChunkCard,
+      insertStage3BChunk,
       toggleStage3BVoice,
       submitStage3BRoleplay,
       markStage4ShadowDone,
@@ -25399,7 +25969,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       speakSpeedrunSlow,
       setStage2CInput,
       setStage3BInput,
-      fillStage3BSample
+      fillStage3BSample,
+      startStage1AFromPreview
     });
   </script>
 
@@ -25510,37 +26081,68 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     </div>
   </div>
 
-  <!-- Floating Word-Tap Quick-Add Popover -->
+  <!-- Floating Word-Tap Quick-Add & Manual Highlight Popover -->
   <div
     id="selection-add-chunk-popover"
-    class="hidden fixed z-[9999] bento-glass rounded-2xl px-2.5 py-1.5 shadow-xl border border-amber-300/40 flex items-center gap-1.5 max-w-[94vw]"
+    class="hidden fixed z-[9999] bento-glass rounded-2xl p-2.5 shadow-2xl border border-amber-300/45 flex flex-col gap-2 max-w-[94vw] w-[320px]"
     onmousedown="event.stopPropagation();"
     ontouchstart="event.stopPropagation();"
   >
-    <input
-      id="selection-add-chunk-input"
-      type="text"
-      class="w-[155px] sm:w-[200px] px-2 py-1 rounded-lg bg-black/25 border border-white/15 text-[11px] font-bold text-obsidian-ink focus:outline-none focus:border-amber-300/70"
-      title="点击例句单词自动拼接；跨词跳选会自动补上 ..."
-    />
-    <button
-      type="button"
-      id="selection-add-chunk-btn"
-      onmousedown="event.preventDefault();"
-      onclick="handleSelectionQuickAdd()"
-      class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-300 hover:bg-amber-200 text-[#1D1504] transition cursor-pointer"
-    >
-      ＋ 加入语块本
-    </button>
-    <button
-      type="button"
-      onmousedown="event.preventDefault();"
-      onclick="clearWordTapSelection()"
-      class="shrink-0 px-1.5 py-1 rounded-lg text-[11px] font-bold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.06] transition cursor-pointer"
-      title="清除已选单词"
-    >
-      ✕
-    </button>
+    <div class="flex items-center gap-1.5">
+      <input
+        id="selection-add-chunk-input"
+        type="text"
+        class="flex-1 min-w-0 px-2.5 py-1 rounded-lg speedrun-textarea text-[11.5px] font-bold focus:outline-none"
+        title="点击例句单词自动拼接；跨词跳选会自动补上 ..."
+      />
+      <button
+        type="button"
+        id="selection-normalize-btn"
+        onmousedown="event.preventDefault();"
+        onclick="normalizeSelectionToPrototype()"
+        class="hidden shrink-0 px-2 py-1 rounded-lg text-[10.5px] font-extrabold bg-sky-500/15 border border-sky-400/45 text-sky-500 transition cursor-pointer"
+        title="将具体代词还原为 [one's] 通用槽位"
+      >
+        [one's]
+      </button>
+      <button
+        type="button"
+        onmousedown="event.preventDefault();"
+        onclick="clearWordTapSelection()"
+        class="shrink-0 px-1.5 py-1 rounded-lg text-[11px] font-bold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.06] transition cursor-pointer"
+        title="清除已选单词"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="grid grid-cols-4 gap-1" id="selection-cat-pills">
+      <button type="button" data-selcat="01" onmousedown="event.preventDefault();" onclick="setSelectionPopoverCat('01')" class="sel-cat-pill px-1.5 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer">01 多词</button>
+      <button type="button" data-selcat="02" onmousedown="event.preventDefault();" onclick="setSelectionPopoverCat('02')" class="sel-cat-pill px-1.5 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer">02 半固定</button>
+      <button type="button" data-selcat="03" onmousedown="event.preventDefault();" onclick="setSelectionPopoverCat('03')" class="sel-cat-pill px-1.5 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer">03 套话</button>
+      <button type="button" data-selcat="04" onmousedown="event.preventDefault();" onclick="setSelectionPopoverCat('04')" class="sel-cat-pill px-1.5 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer">04 框架</button>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        id="selection-mark-sentence-btn"
+        onmousedown="event.preventDefault();"
+        onclick="handleSelectionMarkSentence()"
+        class="hidden flex-1 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-500 transition cursor-pointer"
+      >
+        🖍️ 划亮本句
+      </button>
+      <button
+        type="button"
+        id="selection-add-chunk-btn"
+        onmousedown="event.preventDefault();"
+        onclick="handleSelectionQuickAdd()"
+        class="flex-1 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-300 hover:bg-amber-200 text-[#1D1504] transition cursor-pointer"
+      >
+        ＋ 加入语块本
+      </button>
+    </div>
   </div>
 </body>
 </html>
