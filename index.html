@@ -17041,9 +17041,12 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         }
 
         const isSpoken = normalized.zone === 'spoken';
-        const zoneBadge = isSpoken
-          ? `<span class="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-400/15 border border-emerald-400/30 text-obsidian-mint">🎙️ 口语</span>`
-          : `<span class="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-sky-400/15 border border-sky-400/30 text-sky-300">✍️ 书面</span>`;
+        const rawCatCode = CHUNK_CAT_STYLES[normalized.cat] ? normalized.cat : inferChunkCategory(normalized.chunk, normalized.zone, '');
+        const rawCatStyle = CHUNK_CAT_STYLES[rawCatCode] || CHUNK_CAT_STYLES['01'];
+        const rawCatBadge = `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md text-obsidian-ink" style="background:${rawCatStyle.bg};border-bottom:1.5px solid ${rawCatStyle.border};">${rawCatStyle.label}</span>`;
+        const zoneBadge = (isSpoken
+          ? `<span class="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-400/15 border border-emerald-400/30 text-obsidian-mint">🎙️ 口语区</span>`
+          : `<span class="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-sky-400/15 border border-sky-400/30 text-sky-300">✍️ 书面语区</span>`) + ' ' + rawCatBadge;
         const generatingBadge = normalized.generating
           ? `<span class="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-amber-300/15 border border-amber-300/35 text-amber-200 animate-pulse">⏳ 生成例句中</span>`
           : '';
@@ -20554,6 +20557,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           phonetic: '',
           en: firstEx.en || '',
           cn: firstEx.cn || '',
+          zone: norm.zone || 'spoken',
+          isRawSource: true,
           subNum: inferChunkCategory(norm.chunk, norm.zone, ''),
           subTitle: '生语块本',
           topicId: 'raw_book',
@@ -20590,6 +20595,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           phonetic: fullChunkObj ? (fullChunkObj.phonetic || '') : '',
           en: item.en || '',
           cn: item.cn || '',
+          zone: item.zone || 'spoken',
           subNum,
           subTitle: item.subTitle || (item.zone === 'written' ? '书面语区' : '口语区'),
           topicId: item.topicId,
@@ -20798,6 +20804,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           phonetic: chunkObj.phonetic,
           en: chunkObj.en,
           cn: chunkObj.cn,
+          zone: target.zone,
           subNum: target.cat,
           subTitle: target.subTitle,
           topicId: target.topic.id,
@@ -20882,6 +20889,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               phonetic: '',
               en: ex.en || '',
               cn: ex.cn || '',
+              zone: 'spoken',
               subNum: inferChunkCategory(it.chunk, 'spoken', ''),
               subTitle: '口语扩展',
               topicId: 'ai_highfreq',
@@ -20895,6 +20903,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }
 
       if (!sfState.active || !incoming.length) return;
+      sfState.aiFromCloud = aiChunks.length > 0;
+      sfState.aiExpandedItems = incoming.slice();
       const insertStart = Math.min(sfState.queue.length, sfState.cursor + 3);
       sfState.queue.splice(insertStart, 0, ...incoming);
       if (sfState.queue.length > SEEFLOW_CYCLE_SIZE + targetAiCount) {
@@ -20966,6 +20976,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           phonetic: '',
           en: firstEx.en || '',
           cn: firstEx.cn || '',
+          zone: norm.zone || 'spoken',
+          isRawSource: true,
           subNum: inferChunkCategory(norm.chunk, norm.zone, ''),
           subTitle: '生语块本',
           topicId: 'raw_book',
@@ -21041,7 +21053,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         bossQuestions: [],
         bossIdx: 0,
         bossScore: 0,
-        bossPicked: []
+        bossPicked: [],
+        aiExpandedItems: [],
+        aiFromCloud: false
       };
 
       document.getElementById('view-zone-select').classList.add('hidden');
@@ -21097,10 +21111,20 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }
     }
 
-    function startSeeFlowCardPaceTimer() {
+    function getSeeFlowCardLimitSec(item) {
+      if (!item) return 6;
+      const chunkStr = String(item.chunk || '').trim();
+      const words = chunkStr.split(/\s+/).filter(Boolean);
+      const cueLen = sanitizeSeeFlowChineseCue(item.meaning, chunkStr).length;
+      if (words.length >= 6 || chunkStr.length >= 34 || cueLen >= 22) return 10;
+      return 6;
+    }
+
+    function startSeeFlowCardPaceTimer(limitSec = 6) {
       stopSeeFlowCardPaceTimer();
-      sfState.cardLimitSec = 6;
-      sfState.cardSecondsLeft = 6;
+      const sec = Number(limitSec) > 0 ? Number(limitSec) : 6;
+      sfState.cardLimitSec = sec;
+      sfState.cardSecondsLeft = sec;
       sfState.cardTimedOut = false;
       sfState.cardTimerId = setInterval(() => {
         if (!sfState.active || sfState.phase !== 'cards' || sfState.revealed) {
@@ -21290,22 +21314,33 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         if (progBar) progBar.style.width = `${pct}%`;
 
         const catStyle = CHUNK_CAT_STYLES[item.subNum] || CHUNK_CAT_STYLES['01'];
+        const zonePillHtml = item.isRawSource
+          ? `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-amber-400/15 border border-amber-400/35 text-amber-500 shrink-0">📒 生语块本</span>`
+          : item.zone === 'written'
+            ? `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-sky-400/15 border border-sky-400/35 text-sky-400 shrink-0">✍️ 书面语区</span>`
+            : item.zone === 'starter'
+              ? `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-400/15 border border-emerald-400/35 text-obsidian-mint shrink-0">🌱 零基础</span>`
+              : `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-400/15 border border-emerald-400/35 text-obsidian-mint shrink-0">🎙️ 口语区</span>`;
+        const topicPathText = item.isRawSource
+          ? (item.zone === 'written' ? '书面语归档' : '口语归档')
+          : (item.topicName || item.subTitle || '');
         const speakChunkAttr = String(item.chunk || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
         const speakEnAttr = String(item.en || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
         const hidePhonetic = item.subNum === '03' || item.subNum === '04' || !item.phonetic;
         const pureChineseCue = sanitizeSeeFlowChineseCue(item.meaning, item.chunk);
 
         if (!sfState.revealed) {
-          startSeeFlowCardPaceTimer();
+          startSeeFlowCardPaceTimer(getSeeFlowCardLimitSec(item));
           stage.innerHTML = `
             <div onclick="revealSeeFlowCard(false)" class="bento-glass rounded-[28px] p-6 min-h-[320px] flex flex-col justify-between cursor-pointer page-enter">
               <div class="space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                     <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg text-obsidian-ink shrink-0" style="background:${catStyle.bg};border-bottom:2px solid ${catStyle.border};">
                       ${catStyle.label}
                     </span>
-                    <span class="text-[11px] font-semibold text-obsidian-sage truncate">${escapeHtmlStr(item.topicName)}</span>
+                    ${zonePillHtml}
+                    ${topicPathText ? `<span class="text-[11px] font-semibold text-obsidian-sage truncate">${escapeHtmlStr(topicPathText)}</span>` : ''}
                   </div>
                   <span id="sf-pace-wrap" class="text-[11px] font-mono font-extrabold shrink-0 text-obsidian-ink">
                     ${sfState.cursor + 1} / ${total} · ⏱ <span id="sf-pace-text">${sfState.cardSecondsLeft}s</span>
@@ -21331,11 +21366,15 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         } else {
           stage.innerHTML = `
             <div class="bento-glass rounded-[28px] p-5 space-y-4 page-enter">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg text-obsidian-ink" style="background:${catStyle.bg};border-bottom:2px solid ${catStyle.border};">
-                  ${catStyle.label}
-                </span>
-                <div class="flex items-center gap-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg text-obsidian-ink shrink-0" style="background:${catStyle.bg};border-bottom:2px solid ${catStyle.border};">
+                    ${catStyle.label}
+                  </span>
+                  ${zonePillHtml}
+                  ${topicPathText ? `<span class="text-[11px] font-semibold text-obsidian-sage truncate">${escapeHtmlStr(topicPathText)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onclick="saveSeeFlowItemToRawBook(this)"
@@ -21476,6 +21515,45 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const mins = Math.floor(elapsedSec / 60);
         const secs = elapsedSec % 60;
         const todayCycles = getTodaySeeFlowCycles();
+        const aiList = Array.isArray(sfState.aiExpandedItems) ? sfState.aiExpandedItems : [];
+        const aiSummaryHtml = `
+          <div class="text-left p-3.5 rounded-2xl bg-black/20 border border-white/10 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-obsidian-ink">🤖 本轮 AI 云端拓展语块（${aiList.length} 个）</span>
+              <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${sfState.aiFromCloud ? 'bg-emerald-400/15 text-obsidian-mint border border-emerald-400/30' : 'bg-white/[0.06] text-obsidian-sage border border-white/10'}">
+                ${aiList.length > 0 ? (sfState.aiFromCloud ? '✓ 已自动归类入本地库' : '离线高频扩充') : '本次未触发云端扩库'}
+              </span>
+            </div>
+            ${aiList.length > 0 ? `
+              <div class="space-y-1.5 max-h-[220px] overflow-y-auto pr-1">
+                ${aiList.map((ai) => {
+                  const st = CHUNK_CAT_STYLES[ai.subNum] || CHUNK_CAT_STYLES['01'];
+                  const zBadge = ai.zone === 'written'
+                    ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-400/15 text-sky-400">✍️ 书面</span>'
+                    : ai.zone === 'starter'
+                      ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-400/15 text-obsidian-mint">🌱 零基础</span>'
+                      : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-400/15 text-obsidian-mint">🎙️ 口语</span>';
+                  const cleanTopic = String(ai.topicName || ai.subTitle || '').replace(/^🤖\s*/, '');
+                  const speakAttr = String(ai.chunk || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                  return `
+                    <div class="p-2.5 rounded-xl bg-black/25 border border-white/[0.06] flex items-center justify-between gap-2">
+                      <div class="min-w-0 space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-1">
+                          <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded" style="background:${st.bg};border-bottom:1px solid ${st.border};">${st.label.split(' ')[0]}</span>
+                          ${zBadge}
+                          ${cleanTopic ? `<span class="text-[10px] text-obsidian-sage truncate max-w-[130px]">${escapeHtmlStr(cleanTopic)}</span>` : ''}
+                        </div>
+                        <div class="text-xs font-extrabold text-obsidian-ink truncate">${escapeHtmlStr(ai.chunk)}</div>
+                        <div class="text-[10.5px] text-obsidian-sage truncate">${escapeHtmlStr(ai.meaning || '')}</div>
+                      </div>
+                      <button type="button" onclick="speakRawChunk('${speakAttr}', this)" class="shrink-0 px-2 py-1 rounded-lg bg-white/[0.06] text-[11px] text-obsidian-sage hover:text-obsidian-ink cursor-pointer">🔊</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `<p class="text-[11px] text-obsidian-sage">当前处于离线或本地预览模式，未接入云端 AI 扩库接口。</p>`}
+          </div>
+        `;
 
         stage.innerHTML = `
           <div class="bento-glass rounded-[28px] p-6 text-center space-y-5 page-enter">
@@ -21499,6 +21577,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                 <div class="text-[10.5px] text-obsidian-sage">Boss 拼句</div>
               </div>
             </div>
+
+            ${aiSummaryHtml}
 
             <div class="space-y-2.5 pt-1">
               <button
@@ -21895,6 +21975,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             options: [blankWord, ...dists],
             answer: blankWord,
             fullChunk: rawChunk,
+            zone: item.zone || 'spoken',
+            topicName: item.topicName || item.subTitle || '',
             fromCorpus: true
           });
         }
@@ -22133,9 +22215,13 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       body.innerHTML = `
         <div class="space-y-3 page-enter">
           <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-[11px] font-bold">
-              <span class="px-2 py-0.5 rounded-md text-obsidian-ink" style="background:${catStyle.bg};border-bottom:1.5px solid ${catStyle.border};">${catStyle.label}</span>
-              <span class="text-obsidian-sage font-mono">第 ${curRound} 轮 · b=${q.b} · ${bmState.idx + 1}/${bmState.totalTarget}</span>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-bold">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span class="px-2 py-0.5 rounded-md text-obsidian-ink shrink-0" style="background:${catStyle.bg};border-bottom:1.5px solid ${catStyle.border};">${catStyle.label}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${q.zone === 'written' || (!q.zone && q.b >= 2200) ? 'bg-sky-400/15 border border-sky-400/35 text-sky-400' : 'bg-emerald-400/15 border border-emerald-400/35 text-obsidian-mint'}">${q.zone === 'starter' ? '🌱 零基础' : (q.zone === 'written' || (!q.zone && q.b >= 2200)) ? '✍️ 书面语区' : '🎙️ 口语区'}</span>
+                <span class="text-[10.5px] font-semibold text-obsidian-sage truncate">${escapeHtmlStr(q.topicName || '水平锚定题库')}</span>
+              </div>
+              <span class="text-obsidian-sage font-mono shrink-0">第 ${curRound} 轮 · b=${q.b} · ${bmState.idx + 1}/${bmState.totalTarget}</span>
             </div>
             <div class="w-full h-1.5 rounded-full bg-black/20 overflow-hidden">
               <div class="h-full rounded-full bg-sky-500 transition-all duration-300" style="width:${pct}%;"></div>
@@ -22330,8 +22416,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                 return `
                   <div class="p-2.5 rounded-xl bg-black/15 border border-white/10 space-y-1">
                     <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-1.5 min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                         <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded shrink-0" style="background:${st.bg};border-bottom:1px solid ${st.border};">${st.label.split(' ')[0]}</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${q.zone === 'written' || (!q.zone && q.b >= 2200) ? 'bg-sky-400/15 text-sky-400' : 'bg-emerald-400/15 text-obsidian-mint'}">${q.zone === 'starter' ? '🌱 零基础' : (q.zone === 'written' || (!q.zone && q.b >= 2200)) ? '✍️ 书面' : '🎙️ 口语'}</span>
+                        ${q.topicName ? `<span class="text-[10px] font-semibold text-obsidian-sage truncate max-w-[110px]">${escapeHtmlStr(q.topicName)}</span>` : ''}
                         <span class="text-xs font-extrabold text-obsidian-ink truncate">${escapeHtmlStr(q.fullChunk)}</span>
                         <span class="text-[10.5px] text-obsidian-sage truncate">${escapeHtmlStr(q.promptCn || '')}</span>
                       </div>
