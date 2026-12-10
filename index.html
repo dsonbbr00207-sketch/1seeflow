@@ -588,6 +588,34 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: #F8FAFC;
     }
+
+    @keyframes speedrunShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .speedrun-shake {
+      animation: speedrunShake 0.36s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes wavePulseBar {
+      0%, 100% { transform: scaleY(0.32); opacity: 0.55; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .speedrun-wave-bar {
+      width: 4px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #34D399, #10B981);
+      transform-origin: center;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .speedrun-wave-active .speedrun-wave-bar {
+      animation: wavePulseBar 0.78s ease-in-out infinite;
+    }
+    .speedrun-wave-active .speedrun-wave-bar:nth-child(2n) { animation-delay: 0.14s; }
+    .speedrun-wave-active .speedrun-wave-bar:nth-child(3n) { animation-delay: 0.28s; }
+    .speedrun-wave-active .speedrun-wave-bar:nth-child(5n) { animation-delay: 0.42s; }
   </style>
 </head>
 <body class="min-h-screen flex justify-center">
@@ -1396,7 +1424,7 @@
             <span>返回首页</span>
           </button>
           <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/35 text-violet-500">
-            双模式实战检验
+            三模式实战检验
           </span>
         </div>
 
@@ -1472,6 +1500,85 @@
               <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-obsidian-sage">🗣️ D1→重构→D2</span>
             </div>
           </button>
+
+          <!-- Entry 3: 15 分钟微循环 Speedrun (Pre-training -> SFT -> RLHF -> Error Loop) -->
+          <button
+            type="button"
+            onclick="startScenarioSpeedrun()"
+            class="w-full text-left bento-glass rounded-[26px] p-5 border border-emerald-400/35 hover:border-emerald-400/70 transition group space-y-3"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-obsidian-mint flex items-center justify-center text-xl shrink-0">
+                  ⚡
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-obsidian-mint">15-MIN MINI-BATCH SPEEDRUN · 四阶闭环</span>
+                  <h3 class="text-base font-extrabold text-obsidian-ink tracking-tight group-hover:text-obsidian-mint transition">
+                    15 分钟微循环 Speedrun · 单主题全链路实战
+                  </h3>
+                </div>
+              </div>
+              <span class="shrink-0 text-sm font-extrabold text-obsidian-sage group-hover:text-obsidian-mint group-hover:translate-x-0.5 transition mt-1">→</span>
+            </div>
+            <p class="text-xs text-obsidian-sage leading-relaxed">
+              5m 语感预训练（盲猜/狙击/听觉截断）→ 5m SFT 范本脚手架与 3 遍跟读 → 4m RLHF 逆向标注与高压语音实战 → 1m 明日唤醒卡闭环。
+            </p>
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-bold text-obsidian-ink">⏱ 5-5-4-1 黄金节奏</span>
+              <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-obsidian-sage">🎧 30 语块贯穿</span>
+              <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-obsidian-sage">🎙️ Rubric 评分 + 误差回流</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 5D: 15 分钟微循环 Speedrun (Pre-training -> SFT -> RLHF -> Error Loop) -->
+      <div id="practice-ab-panel" class="hidden flex-col flex-1 space-y-3 page-enter">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="exitScenarioSpeedrun()"
+            class="inline-flex items-center gap-1 text-xs font-bold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 px-3 py-1.5 rounded-full transition"
+          >
+            <span>×</span>
+            <span>退出</span>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <span id="ab-streak-pill" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-600">
+              🔥 x0
+            </span>
+            <button
+              id="ab-audio-toggle-btn"
+              type="button"
+              onclick="toggleScenarioAbAutoAudio()"
+              class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-bold text-obsidian-mint transition"
+              title="切换自动原声朗读"
+            >
+              🔊 自动读
+            </button>
+            <span id="ab-timer-pill" class="text-[11px] font-mono font-extrabold px-2.5 py-1 rounded-full bg-white/[0.08] border border-white/15 text-obsidian-ink">
+              15:00
+            </span>
+            <button
+              type="button"
+              onclick="finishScenarioSpeedrun()"
+              class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/35 text-violet-500 transition"
+            >
+              闭环
+            </button>
+          </div>
+        </div>
+
+        <!-- 4-Stage Mini-Batch Stepper -->
+        <div id="speedrun-stage-stepper" class="grid grid-cols-4 gap-1.5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Mini-Batch Stage -->
+        <div id="scenario-ab-stage" class="flex-1 flex flex-col space-y-3">
+          <!-- Populated by JS -->
         </div>
       </div>
 
@@ -2054,9 +2161,16 @@
     }
 
     function unlockAudioContextOnce() {
-      // 1. Synchronously recreate/resume Web Audio inside user gesture (critical after iOS alarm/AirPods/background)
+      // Synchronously recreate/resume Web Audio ONLY when triggered by a speech action
+      // Never play <audio> on casual taps/scrolls (that hijacks iOS AVAudioSession and pauses background music)
       try {
-        const wasStale = webAudioNeedsRecreate || (sharedWebAudioCtx && (sharedWebAudioCtx.state === 'interrupted' || sharedWebAudioCtx.state === 'closed'));
+        const wasStale = webAudioNeedsRecreate || (
+          sharedWebAudioCtx && (
+            sharedWebAudioCtx.state === 'interrupted' ||
+            sharedWebAudioCtx.state === 'closed' ||
+            (IS_IOS_WEBKIT && sharedWebAudioCtx.state === 'suspended')
+          )
+        );
         const ctx = getSharedWebAudioCtx(wasStale);
         if (ctx) {
           if (ctx.state !== 'running') {
@@ -2073,37 +2187,6 @@
         }
       } catch (e) {}
 
-      // 2. Unlock fallback <audio> element once inside user gesture (only when idle)
-      if (!streamAudioUnlocked && !activeStreamAudio) {
-        streamAudioUnlocked = true;
-        try {
-          if (!sharedStreamAudio) {
-            sharedStreamAudio = new Audio();
-            sharedStreamAudio.preload = 'auto';
-            sharedStreamAudio.setAttribute('playsinline', '');
-            sharedStreamAudio.setAttribute('webkit-playsinline', '');
-          }
-          sharedStreamAudio.src = SILENT_WAV_URI;
-          sharedStreamAudio.muted = true;
-          const p = sharedStreamAudio.play();
-          if (p && typeof p.then === 'function') {
-            p.then(() => {
-              if (!activeStreamAudio) {
-                sharedStreamAudio.pause();
-                sharedStreamAudio.muted = false;
-              }
-            }).catch(() => {
-              sharedStreamAudio.muted = false;
-              streamAudioUnlocked = false;
-            });
-          } else {
-            sharedStreamAudio.muted = false;
-          }
-        } catch (e) {
-          streamAudioUnlocked = false;
-        }
-      }
-
       if (!speechPrimed && 'speechSynthesis' in window) {
         speechPrimed = true;
         try {
@@ -2111,9 +2194,6 @@
         } catch (e) {}
       }
     }
-
-    document.addEventListener('pointerdown', unlockAudioContextOnce, { passive: true });
-    document.addEventListener('touchstart', unlockAudioContextOnce, { passive: true });
 
     const ttsHostFailCount = new Map();
     const ttsHostBlockedUntil = new Map();
@@ -2153,34 +2233,33 @@
 
     function resetAudioSessionOnResume() {
       clearInterval(chromeKeepAliveTimer);
+      // On iOS WebKit, returning from another app (e.g. Music/Spotify) often leaves AudioContext
+      // in a zombie state (frozen currentTime) even if state looks 'running'/'suspended'.
+      // Mark for fresh recreation on the next user tap WITHOUT calling resume() here,
+      // so switching back to the app never hijacks or pauses the user's background music.
       if (sharedWebAudioCtx) {
-        if (sharedWebAudioCtx.state === 'closed' || sharedWebAudioCtx.state === 'interrupted') {
-          webAudioNeedsRecreate = true;
-        } else if (sharedWebAudioCtx.state === 'suspended') {
-          try { sharedWebAudioCtx.resume().catch(() => {}); } catch (e) {}
-        }
-      }
-      if (activeStreamAudio) return;
-      if (sharedStreamAudio) {
-        try {
-          sharedStreamAudio.pause();
-          sharedStreamAudio.muted = false;
-        } catch (e) {}
-      }
-      if ('speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.resume();
-          window.speechSynthesis.getVoices();
-        } catch (e) {}
+        webAudioNeedsRecreate = true;
       }
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'hidden') {
+        if (sharedWebAudioCtx) webAudioNeedsRecreate = true;
+        stopAllAudio(true);
+      } else if (document.visibilityState === 'visible') {
         resetAudioSessionOnResume();
       }
     });
+    window.addEventListener('pagehide', () => {
+      if (sharedWebAudioCtx) webAudioNeedsRecreate = true;
+      stopAllAudio(true);
+    });
     window.addEventListener('pageshow', resetAudioSessionOnResume);
+    window.addEventListener('online', () => {
+      cloudTtsCooldownUntil = 0;
+      ttsHostFailCount.clear();
+      ttsHostBlockedUntil.clear();
+    });
 
     function stopAllAudio(skipSpeechCancel = false) {
       audioPlaySessionId++;
@@ -2365,7 +2444,7 @@
       return urls;
     }
 
-    function speakRawChunk(text, triggerBtn = null) {
+    function speakRawChunk(text, triggerBtn = null, playbackRate = 1.0) {
       const clean = String(text || '')
         .replace(/\bsb\b\.?/gi, 'somebody')
         .replace(/\bsth\b\.?/gi, 'something')
@@ -2376,6 +2455,8 @@
         .trim();
       if (!clean) return;
 
+      const safeRate = Math.min(1.35, Math.max(0.65, Number(playbackRate) || 1.0));
+
       // Tap the same speaker button again while playing -> stop immediately
       if (triggerBtn && activeSpeakerBtnEl === triggerBtn) {
         stopAllAudio(false);
@@ -2383,12 +2464,14 @@
       }
 
       unlockAudioContextOnce();
-      stopAllAudio(true);
+      const isSentence = clean.split(/\s+/).length >= 4 || /[.?!]$/.test(clean);
+      const candidateUrls = buildWholeSentenceUrls(clean, isSentence);
+      // Cancel any ongoing speechSynthesis when we are about to play Web Audio / <audio>
+      // so iOS AVSpeechSynthesizer never mutes or overlaps with Web Audio
+      stopAllAudio(candidateUrls.length === 0);
 
       const sessionId = audioPlaySessionId;
       if (triggerBtn) setSpeakerBtnHighlight(triggerBtn);
-
-      const isSentence = clean.split(/\s+/).length >= 4 || /[.?!]$/.test(clean);
 
       if (!sharedStreamAudio) {
         sharedStreamAudio = new Audio();
@@ -2397,9 +2480,9 @@
         sharedStreamAudio.setAttribute('webkit-playsinline', '');
       }
 
-      const candidateUrls = buildWholeSentenceUrls(clean, isSentence);
       if (!candidateUrls.length) {
-        speakViaNativeTTS(clean, isSentence ? 0.96 : 0.94, () => {
+        const ttsRate = safeRate < 0.99 ? safeRate : (isSentence ? 0.96 : 0.94);
+        speakViaNativeTTS(clean, ttsRate, () => {
           if (sessionId === audioPlaySessionId) clearSpeakerBtnHighlight();
         });
         return;
@@ -2413,21 +2496,57 @@
         try {
           const srcNode = ctx.createBufferSource();
           srcNode.buffer = audioBuffer;
+          srcNode.playbackRate.value = safeRate;
           srcNode.connect(ctx.destination);
           activeWebAudioSource = srcNode;
           clearTimeout(webAudioWatchdog);
-          const durMs = Math.min(22000, Math.max(1800, Math.ceil((audioBuffer.duration || 2) * 1000) + 1200));
+          const durMs = Math.min(26000, Math.max(1800, Math.ceil(((audioBuffer.duration || 2) / safeRate) * 1000) + 1200));
           webAudioWatchdog = setTimeout(() => {
             if (activeWebAudioSource === srcNode) activeWebAudioSource = null;
             if (sessionId === audioPlaySessionId) clearSpeakerBtnHighlight();
           }, durMs);
-          srcNode.onended = () => {
-            clearTimeout(webAudioWatchdog);
-            if (activeWebAudioSource === srcNode) activeWebAudioSource = null;
-            if (sessionId === audioPlaySessionId) clearSpeakerBtnHighlight();
-          };
-          srcNode.start(0);
-          return true;
+
+          const startClock = ctx.currentTime;
+          return await new Promise((resolve) => {
+            let settled = false;
+            const settle = (ok) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(clockStallTimer);
+              resolve(ok);
+            };
+            // Real-time zombie AudioContext clock detector (280ms):
+            // Catches iOS CoreAudio freeze after music/AirPods/background interruption
+            const clockStallTimer = setTimeout(() => {
+              if (sessionId !== audioPlaySessionId) {
+                settle(true);
+                return;
+              }
+              const elapsed = ctx.currentTime - startClock;
+              if (ctx.state !== 'running' || elapsed < 0.015) {
+                webAudioNeedsRecreate = true;
+                clearTimeout(webAudioWatchdog);
+                try {
+                  srcNode.onended = null;
+                  srcNode.stop();
+                  srcNode.disconnect();
+                } catch (e) {}
+                if (activeWebAudioSource === srcNode) activeWebAudioSource = null;
+                settle(false);
+              } else {
+                settle(true);
+              }
+            }, 280);
+
+            srcNode.onended = () => {
+              clearTimeout(webAudioWatchdog);
+              if (activeWebAudioSource === srcNode) activeWebAudioSource = null;
+              if (sessionId === audioPlaySessionId) clearSpeakerBtnHighlight();
+              settle(true);
+            };
+
+            srcNode.start(0);
+          });
         } catch (e) {
           clearTimeout(webAudioWatchdog);
           return false;
@@ -2470,7 +2589,11 @@
           if (!arrBuf || arrBuf.byteLength < 256) return false;
           const ctx = await ensureRunningWebAudioCtx();
           if (!ctx || sessionId !== audioPlaySessionId) return false;
-          const decoded = await ctx.decodeAudioData(arrBuf.slice(0));
+          const decoded = await Promise.race([
+            ctx.decodeAudioData(arrBuf.slice(0)),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('decode_timeout')), 2500))
+          ]);
+          if (!decoded || sessionId !== audioPlaySessionId) return false;
           if (webAudioBufferCache.size >= 80) {
             const firstKey = webAudioBufferCache.keys().next().value;
             if (firstKey) webAudioBufferCache.delete(firstKey);
@@ -2493,7 +2616,8 @@
       const tryNextWholeSentenceStream = () => {
         if (sessionId !== audioPlaySessionId) return;
         if (urlIndex >= candidateUrls.length) {
-          speakViaNativeTTS(clean, isSentence ? 0.96 : 0.94, () => {
+          const ttsRate = safeRate < 0.99 ? safeRate : (isSentence ? 0.96 : 0.94);
+          speakViaNativeTTS(clean, ttsRate, () => {
             if (sessionId === audioPlaySessionId) clearSpeakerBtnHighlight();
           });
           return;
@@ -2540,12 +2664,19 @@
         audio.onerror = advanceOnFail;
 
         audio.muted = false;
+        audio.playbackRate = safeRate;
         audio.src = currentUrl;
         audioWatchdog = setTimeout(advanceOnFail, 2600);
 
         const playPromise = audio.play();
         if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(advanceOnFail);
+          playPromise.catch((err) => {
+            // If iOS gesture token expired after async fallback, skip remaining <audio> URLs immediately
+            if (err && err.name === 'NotAllowedError') {
+              urlIndex = candidateUrls.length;
+            }
+            advanceOnFail();
+          });
         }
       };
 
@@ -2554,7 +2685,8 @@
         const primaryUrl = candidateUrls[0];
         tryWebAudioFirst(primaryUrl).then(ok => {
           if (ok || sessionId !== audioPlaySessionId) return;
-          urlIndex = 1; // skip already-tried /api/tts and continue with fallback streams
+          // If Web Audio failed due to a frozen AudioContext (not /api/tts outage), let <audio> play /api/tts directly
+          urlIndex = isCloudTtsAvailable() ? 0 : 1;
           tryNextWholeSentenceStream();
         });
       } else {
@@ -16892,12 +17024,19 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
     function showPracticeHub() {
       if (typeof stopAllAudio === 'function') stopAllAudio();
+      if (typeof abState !== 'undefined' && abState && abState.timerId) {
+        clearInterval(abState.timerId);
+        abState.timerId = null;
+        abState.active = false;
+      }
       const hub = document.getElementById('practice-hub-panel');
       const chunkPanel = document.getElementById('practice-chunk-panel');
       const discoursePanel = document.getElementById('practice-discourse-panel');
+      const abPanel = document.getElementById('practice-ab-panel');
       if (hub) { hub.classList.remove('hidden'); hub.classList.add('flex'); }
       if (chunkPanel) { chunkPanel.classList.add('hidden'); chunkPanel.classList.remove('flex'); }
       if (discoursePanel) { discoursePanel.classList.add('hidden'); discoursePanel.classList.remove('flex'); }
+      if (abPanel) { abPanel.classList.add('hidden'); abPanel.classList.remove('flex'); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -16906,7 +17045,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const hub = document.getElementById('practice-hub-panel');
       const chunkPanel = document.getElementById('practice-chunk-panel');
       const discoursePanel = document.getElementById('practice-discourse-panel');
+      const abPanel = document.getElementById('practice-ab-panel');
       if (hub) { hub.classList.add('hidden'); hub.classList.remove('flex'); }
+      if (abPanel) { abPanel.classList.add('hidden'); abPanel.classList.remove('flex'); }
       if (mode === 'chunk') {
         if (discoursePanel) { discoursePanel.classList.add('hidden'); discoursePanel.classList.remove('flex'); }
         if (chunkPanel) { chunkPanel.classList.remove('hidden'); chunkPanel.classList.add('flex'); }
@@ -17166,6 +17307,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               <div id="practice-feedback-box" class="hidden space-y-3 pt-1"></div>
             </div>
           `;
+          unlockAudioContextOnce();
           setTimeout(() => {
             speakRawChunk(q.chunk);
             document.getElementById('poly-dictation-input')?.focus();
@@ -22972,6 +23114,2292 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       deleteDiscourseHistoryRecord,
       resumeDraft2FromHistory,
       practiceAgainFromHistory
+    });
+
+    // =========================================================================
+    // ⚡ 场景版 SPEEDRUN · RLHF A/B 审美裁判 (15 MINUTES CYCLE)
+    // =========================================================================
+    // =========================================================================
+    // 15-MIN MINI-BATCH DAILY SPEEDRUN (Pre-training -> SFT -> RLHF -> Error Loop)
+    // =========================================================================
+    const MINIBATCH_THEMES = [
+      {
+        id: 'decline_reschedule',
+        badge: '主题 01 · 高频社交摩擦',
+        title: '职场与生活中婉拒请求 / 协商改期',
+        subtitle: '30 个关联核心语块贯穿 15 分钟：swamped with, push back, take a rain check, loop in, on my plate 等',
+        coreChunks: [
+          { chunk: 'on my plate', meaning: '手头堆满的事务/待办', cat: '02' },
+          { chunk: 'swamped with', meaning: '被某事忙得焦头烂额', cat: '01' },
+          { chunk: 'push back', meaning: '推迟（会议/截止期）', cat: '01' },
+          { chunk: 'take a rain check', meaning: '这次去不了，改天再约', cat: '03' },
+          { chunk: 'loop in', meaning: '把某人拉进沟通/邮件组', cat: '01' },
+          { chunk: 'short notice', meaning: '临时通知/时间仓促', cat: '02' },
+          { chunk: 'squeeze in', meaning: '见缝插针挤出时间安排', cat: '01' },
+          { chunk: 'move things around', meaning: '挪动调整一下日程', cat: '01' },
+          { chunk: 'circle back', meaning: '稍后回头再跟进回复', cat: '01' },
+          { chunk: 'at capacity', meaning: '人手/精力已满负荷', cat: '02' },
+          { chunk: 'pencil in', meaning: '先暂定/初拟一个时间', cat: '01' },
+          { chunk: 'play it by ear', meaning: '视情况而定，随机应变', cat: '03' },
+          { chunk: 'hard stop', meaning: '到点必须准时结束', cat: '02' },
+          { chunk: 'double-booked', meaning: '同一时段日程撞档', cat: '02' },
+          { chunk: 'put on the back burner', meaning: '先搁置/暂缓处理次要事', cat: '03' },
+          { chunk: 'have the bandwidth', meaning: '有时间与精力余量', cat: '02' },
+          { chunk: 'give a heads-up', meaning: '提前打个招呼知会', cat: '01' },
+          { chunk: 'buy some time', meaning: '争取一点缓冲时间', cat: '01' },
+          { chunk: 'carve out time', meaning: '专门挤出一块时间', cat: '01' },
+          { chunk: 'juggling a lot', meaning: '同时应付好几件事', cat: '02' }
+        ],
+        // 00:00 - 01:30 | 12 Next-Chunk Prediction
+        stage1A: [
+          {
+            id: 'dr_1a_1',
+            chunk: 'on my plate',
+            meaning: '手头堆满的事务',
+            before: "I'd love to grab dinner, but I have too much on my ",
+            after: ' this week.',
+            answer: 'plate',
+            options: ['plate', 'desk', 'table'],
+            full: "I'd love to grab dinner, but I have too much on my plate this week."
+          },
+          {
+            id: 'dr_1a_2',
+            chunk: 'swamped with',
+            meaning: '被某事忙得焦头烂额',
+            before: "Sorry I can't jump on this today—I'm completely ",
+            after: ' with the Q4 deck.',
+            answer: 'swamped',
+            options: ['swamped', 'crowded', 'full'],
+            full: "Sorry I can't jump on this today—I'm completely swamped with the Q4 deck."
+          },
+          {
+            id: 'dr_1a_3',
+            chunk: 'take a rain check',
+            meaning: '改天再约',
+            before: "I'm totally wiped out tonight. Can I take a ",
+            after: ' check on drinks?',
+            answer: 'rain',
+            options: ['rain', 'weather', 'cloud'],
+            full: "I'm totally wiped out tonight. Can I take a rain check on drinks?"
+          },
+          {
+            id: 'dr_1a_4',
+            chunk: 'loop in',
+            meaning: '把某人拉进沟通',
+            before: "Let's ",
+            after: " Sarah in on this thread so she can cover while I'm out.",
+            answer: 'loop',
+            options: ['loop', 'ring', 'wrap'],
+            full: "Let's loop Sarah in on this thread so she can cover while I'm out."
+          },
+          {
+            id: 'dr_1a_5',
+            chunk: 'short notice',
+            meaning: '临时通知',
+            before: 'So sorry for the ',
+            after: ' notice—any chance we can shift our 3 PM to tomorrow?',
+            answer: 'short',
+            options: ['short', 'quick', 'small'],
+            full: 'So sorry for the short notice—any chance we can shift our 3 PM to tomorrow?'
+          },
+          {
+            id: 'dr_1a_6',
+            chunk: 'squeeze in',
+            meaning: '挤出时间安排',
+            before: 'My afternoon is pretty packed, but I can ',
+            after: ' you in for 15 minutes at 4.',
+            answer: 'squeeze',
+            options: ['squeeze', 'push', 'press'],
+            full: 'My afternoon is pretty packed, but I can squeeze you in for 15 minutes at 4.'
+          },
+          {
+            id: 'dr_1a_7',
+            chunk: 'move things around',
+            meaning: '挪动调整日程',
+            before: 'Let me see if I can move a few things ',
+            after: ' to make Thursday work.',
+            answer: 'around',
+            options: ['around', 'across', 'behind'],
+            full: 'Let me see if I can move a few things around to make Thursday work.'
+          },
+          {
+            id: 'dr_1a_8',
+            chunk: 'circle back',
+            meaning: '稍后回头再跟进',
+            before: "I'm tied up in a review right now—can I ",
+            after: ' back to you after lunch?',
+            answer: 'circle',
+            options: ['circle', 'spin', 'turn'],
+            full: "I'm tied up in a review right now—can I circle back to you after lunch?"
+          },
+          {
+            id: 'dr_1a_9',
+            chunk: 'at capacity',
+            meaning: '已满负荷',
+            before: 'Our design team is completely at ',
+            after: ' for this sprint.',
+            answer: 'capacity',
+            options: ['capacity', 'volume', 'ceiling'],
+            full: 'Our design team is completely at capacity for this sprint.'
+          },
+          {
+            id: 'dr_1a_10',
+            chunk: 'pencil in',
+            meaning: '先暂定日程',
+            before: "Let's ",
+            after: ' in Friday at 2 PM, and we can adjust if anything pops up.',
+            answer: 'pencil',
+            options: ['pencil', 'pen', 'chalk'],
+            full: "Let's pencil in Friday at 2 PM, and we can adjust if anything pops up."
+          },
+          {
+            id: 'dr_1a_11',
+            chunk: 'play it by ear',
+            meaning: '视情况而定',
+            before: 'My flight might get delayed, so let’s just play it by ',
+            after: ' tonight.',
+            answer: 'ear',
+            options: ['ear', 'eye', 'hand'],
+            full: "My flight might get delayed, so let's just play it by ear tonight."
+          },
+          {
+            id: 'dr_1a_12',
+            chunk: 'hard stop',
+            meaning: '到点必须准时结束',
+            before: 'Just a quick heads-up, I have a ',
+            after: ' stop at 5:00 for a client call.',
+            answer: 'hard',
+            options: ['hard', 'strict', 'heavy'],
+            full: 'Just a quick heads-up, I have a hard stop at 5:00 for a client call.'
+          }
+        ],
+        // 01:30 - 03:00 | 8 Surprisal Training
+        stage1B: [
+          {
+            id: 'dr_1b_1',
+            cue: '把会议往后推迟两天',
+            chunk: 'push back',
+            meaning: '推迟（会议/期限）',
+            correct: 'push back',
+            trap: 'put back',
+            correctVisual: '⏩ push back a meeting（把会议往后推迟）',
+            trapVisual: '↩️ put back a book（把东西放回原处）',
+            full: 'Could we push back the kickoff meeting by two days?'
+          },
+          {
+            id: 'dr_1b_2',
+            cue: '下午三点两个会撞档了',
+            chunk: 'double-booked',
+            meaning: '同一时段撞档',
+            correct: 'double-booked',
+            trap: 'double-scheduled',
+            correctVisual: '📅 I am double-booked at 3 PM（职场高频地道）',
+            trapVisual: '🤖 double-scheduled（生硬直译，母语者极少说）',
+            full: "Looks like I'm double-booked at 3 PM—can we do 4 instead?"
+          },
+          {
+            id: 'dr_1b_3',
+            cue: '先把这个低优先级需求搁置一下',
+            chunk: 'put on the back burner',
+            meaning: '暂缓处理',
+            correct: 'put it on the back burner',
+            trap: 'put it on the back table',
+            correctVisual: '🍳 back burner（灶台后炉小火保温 = 暂缓）',
+            trapVisual: '🪑 back table（逐字直译，无此搭配）',
+            full: "Let's put the redesign on the back burner until launch week is over."
+          },
+          {
+            id: 'dr_1b_4',
+            cue: '我这周真的没精力余量接新活了',
+            chunk: 'have the bandwidth',
+            meaning: '有精力/时间余量',
+            correct: "don't have the bandwidth",
+            trap: "don't have the energy space",
+            correctVisual: '📶 bandwidth（带宽 = 精力与时间承载量）',
+            trapVisual: '🔋 energy space（典型中式拼词）',
+            full: "I'd love to help, but I honestly don't have the bandwidth this week."
+          },
+          {
+            id: 'dr_1b_5',
+            cue: '提前给你打个招呼知会一声',
+            chunk: 'give a heads-up',
+            meaning: '提前打招呼',
+            correct: 'give you a heads-up',
+            trap: 'give you a pre-notice',
+            correctVisual: '🔔 heads-up（自然友好的提前知会）',
+            trapVisual: '📄 pre-notice（生硬造词）',
+            full: 'Just wanted to give you a quick heads-up that the report might slip by a day.'
+          },
+          {
+            id: 'dr_1b_6',
+            cue: '这样能帮团队争取一点缓冲时间',
+            chunk: 'buy some time',
+            meaning: '争取缓冲时间',
+            correct: 'buy us some time',
+            trap: 'win us some buffer time',
+            correctVisual: '⏳ buy some time（固定高频隐喻：争取时间）',
+            trapVisual: '🧱 win buffer time（中文直译腔）',
+            full: 'Sending the rough outline today should buy us some time for the final polish.'
+          },
+          {
+            id: 'dr_1b_7',
+            cue: '我明早能专门挤出半小时处理',
+            chunk: 'carve out time',
+            meaning: '专门挤出时间',
+            correct: 'carve out 30 minutes',
+            trap: 'cut out 30 minutes',
+            correctVisual: '🪓 carve out（从紧凑日程里雕出一块时间）',
+            trapVisual: '✂️ cut out（意为剪掉/戒掉/突然停止）',
+            full: 'I can carve out 30 minutes tomorrow morning to review your draft.'
+          },
+          {
+            id: 'dr_1b_8',
+            cue: '我最近同时在赶好几件事，分身乏术',
+            chunk: 'juggling a lot',
+            meaning: '同时应付多件事',
+            correct: 'juggling a lot right now',
+            trap: 'holding many works right now',
+            correctVisual: '🤹 juggling a lot（抛接多个球 = 多线并进）',
+            trapVisual: '📦 many works（work 不可数 + 典型中式错误）',
+            full: "Bear with me—I'm juggling a lot right now, so replies might be a bit slow."
+          }
+        ],
+        // 03:00 - 05:00 | 10 Audio-First Cloze
+        stage1C: [
+          {
+            id: 'dr_1c_1',
+            contextCn: '朋友约你今晚吃饭，你想改天再约',
+            prefixAudio: 'Can we take a',
+            prefixDisplay: 'Can we take a',
+            hiddenChunk: 'rain check',
+            suffixDisplay: "on tonight's dinner?",
+            full: "Can we take a rain check on tonight's dinner?",
+            chunk: 'take a rain check',
+            meaning: '改天再约'
+          },
+          {
+            id: 'dr_1c_2',
+            contextCn: '礼貌询问能否把截止时间推到周四',
+            prefixAudio: 'Any chance we could push this',
+            prefixDisplay: 'Any chance we could',
+            hiddenChunk: 'push this back',
+            suffixDisplay: 'to Thursday?',
+            full: 'Any chance we could push this back to Thursday?',
+            chunk: 'push back',
+            meaning: '推迟'
+          },
+          {
+            id: 'dr_1c_3',
+            contextCn: '委婉告诉同事你手头事务太满',
+            prefixAudio: 'I have a lot on my',
+            prefixDisplay: 'I have a lot',
+            hiddenChunk: 'on my plate',
+            suffixDisplay: 'right now.',
+            full: 'I have a lot on my plate right now.',
+            chunk: 'on my plate',
+            meaning: '手头堆满事务'
+          },
+          {
+            id: 'dr_1c_4',
+            contextCn: '临时变动日程，先为仓促通知致歉',
+            prefixAudio: 'Sorry for the short',
+            prefixDisplay: 'Sorry for the',
+            hiddenChunk: 'short notice',
+            suffixDisplay: ', something urgent just came up.',
+            full: 'Sorry for the short notice, something urgent just came up.',
+            chunk: 'short notice',
+            meaning: '临时通知'
+          },
+          {
+            id: 'dr_1c_5',
+            contextCn: '顺手把同事 Alex 拉进讨论以免耽误对方',
+            prefixAudio: 'Let me loop',
+            prefixDisplay: 'Let me',
+            hiddenChunk: 'loop Alex in',
+            suffixDisplay: "so we don't hold you up.",
+            full: "Let me loop Alex in so we don't hold you up.",
+            chunk: 'loop in',
+            meaning: '把某人拉进沟通'
+          },
+          {
+            id: 'dr_1c_6',
+            contextCn: '说明自己正被 Q4 报告压得喘不过气',
+            prefixAudio: "I'm completely swamped",
+            prefixDisplay: "I'm completely",
+            hiddenChunk: 'swamped with',
+            suffixDisplay: 'the Q4 report.',
+            full: "I'm completely swamped with the Q4 report.",
+            chunk: 'swamped with',
+            meaning: '忙得焦头烂额'
+          },
+          {
+            id: 'dr_1c_7',
+            contextCn: '先稳住对方，说好明早回头回复',
+            prefixAudio: 'Could I circle',
+            prefixDisplay: 'Could I',
+            hiddenChunk: 'circle back',
+            suffixDisplay: 'to you tomorrow morning?',
+            full: 'Could I circle back to you tomorrow morning?',
+            chunk: 'circle back',
+            meaning: '稍后回头再跟进'
+          },
+          {
+            id: 'dr_1c_8',
+            contextCn: '先把周五下午暂定下来开个短会',
+            prefixAudio: "Let's pencil",
+            prefixDisplay: "Let's",
+            hiddenChunk: 'pencil in',
+            suffixDisplay: 'Friday afternoon for a quick sync.',
+            full: "Let's pencil in Friday afternoon for a quick sync.",
+            chunk: 'pencil in',
+            meaning: '先暂定日程'
+          },
+          {
+            id: 'dr_1c_9',
+            contextCn: '请对方多包涵自己手头收尾的这段时间',
+            prefixAudio: 'Please bear',
+            prefixDisplay: 'Please',
+            hiddenChunk: 'bear with me',
+            suffixDisplay: 'while I wrap up this sprint.',
+            full: 'Please bear with me while I wrap up this sprint.',
+            chunk: 'bear with me',
+            meaning: '请耐心稍等/多包涵'
+          },
+          {
+            id: 'dr_1c_10',
+            contextCn: '虽然档期很紧，但表示会尽量想办法配合',
+            prefixAudio: "My afternoon is tight, but I'll try to make it",
+            prefixDisplay: "My afternoon is tight, but I'll try to",
+            hiddenChunk: 'make it work',
+            suffixDisplay: '.',
+            full: "My afternoon is tight, but I'll try to make it work.",
+            chunk: 'make it work',
+            meaning: '想办法搞定/挤出可行方案'
+          }
+        ],
+        // 05:00 - 06:30 | Stage 2A Intent-to-Demo Mapping (3 groups)
+        stage2A: [
+          {
+            intent: '礼貌拒绝同事临时塞过来的杂活',
+            sentence: "I'd love to help out, but I'm completely swamped with the Q4 report right now. Any chance we could push this back to Thursday?",
+            highlights: ['swamped with', 'push this back'],
+            noteCn: '先释放善意（I’d love to help out），再用 swamped with 交代客观负荷，最后用 Any chance... 给出明确替代时间。'
+          },
+          {
+            intent: '临时取消朋友约饭，但把关系稳稳接住',
+            sentence: "So sorry for the short notice—something urgent just came up. Can we take a rain check and aim for Saturday instead?",
+            highlights: ['short notice', 'take a rain check'],
+            noteCn: 'short notice 精准承接歉意，take a rain check 天然带有“下次一定补上”的温度。'
+          },
+          {
+            intent: '把超出负荷的任务优雅转接给更合适的同事',
+            sentence: "I have a lot on my plate this week, so I don't have the bandwidth to do this justice. Let me loop Sarah in—she's closer to this anyway.",
+            highlights: ['on my plate', 'have the bandwidth', 'loop Sarah in'],
+            noteCn: '不生硬说 “not my job”，而是用 on my plate + bandwidth 说明容量，再用 loop in 主动给解法。'
+          }
+        ],
+        // 06:30 - 08:30 | Stage 2B Frame-Filling & 3x Micro-Shadowing
+        stage2B: {
+          label: '黄金婉拒改期骨架',
+          beforeSlot1: "I'd love to help out, but I'm completely swamped with ",
+          betweenSlots: ' right now. Any chance we could push this back to ',
+          afterSlot2: '?',
+          slot1Placeholder: '填入真实事务，如 final exams',
+          slot2Placeholder: '填入替代时间，如 next Monday',
+          slot1Presets: ['final exams', 'the client deck', 'two urgent deadlines', 'moving apartments'],
+          slot2Presets: ['next Monday', 'Thursday afternoon', 'tomorrow at 10 AM', 'Friday morning'],
+          defaultSlot1: 'final exams',
+          defaultSlot2: 'next Monday'
+        },
+        // 08:30 - 10:00 | Stage 2C 1-to-1 Imitation (45s)
+        stage2C: {
+          scenarioCn: '朋友约你今晚打球，但你昨晚熬夜太累了，想改约周末',
+          capsules: ['take a rain check', 'swamped with'],
+          reference: "I'd love to play, but I'm completely wiped out after pulling a late night—could we take a rain check and hit the court this weekend instead?",
+          timeLimitSec: 45
+        },
+        // 10:00 - 11:30 | Stage 3A Reverse Annotation (1 question)
+        stage3A: {
+          scenarioCn: '你的房东又拖了一周没修漏水的水管，发微信催他但别把关系搞僵',
+          nativeVersion: "Hey Mark, just following up on the leaking pipe from last week—it's still dripping pretty steadily. Any chance a plumber can swing by sometime before Friday?",
+          stiffVersion: 'Hello, I apologize for bothering you again. I apologize for the inconvenience, and I apologize for asking repeatedly, but I would greatly appreciate it if you could kindly arrange for the leaking pipe to be repaired at your earliest convenience.',
+          whyNative: '直接交代现状（still dripping）并用 Any chance... 给出清晰截止窗，语气克制、平视且有礼貌。',
+          whyStiff: '连续堆砌了三个 I apologize for... 外加 at your earliest convenience，显得卑微又像客服机器人模板，反而弱化了催办力度。',
+          winChunk: { chunk: 'Any chance ... before Friday?', meaning: '礼貌但明确地给时间窗口', cat: '04' }
+        },
+        // 11:30 - 14:00 | Stage 3B High-Pressure Roleplay (30s)
+        stage3B: {
+          partnerRole: '直属上司 · 语音消息 5"',
+          partnerAvatar: '👔',
+          partnerLine: 'Hey, sorry for the short notice, could you finish the client deck before 6 PM today?',
+          contextCn: '此时已是下午 4 点，且你手头有紧急任务。请在 30 秒内完成口头/快速书面协商：',
+          goals: ['明确婉拒今天 6 点交稿', '给出明确替代时间（如明早 10 点）'],
+          timeLimitSec: 30,
+          targetChunks: ['on my plate', 'swamped with', 'push back', 'bandwidth', 'move things around'],
+          primaryMissedChunk: { chunk: 'on my plate', meaning: '手头堆满的事务', cat: '02' },
+          goldenSentence: "I hear you on the urgency, and I'd love to get this over to you, but I have a lot on my plate right now with the urgent launch. Any chance we could push this back to 10 AM tomorrow so I can give it a solid pass?",
+          sampleStiff: "No, I can't do that today because I have too many works to do. Maybe tomorrow morning."
+        }
+      },
+      {
+        id: 'nudge_progress',
+        badge: '主题 02 · 跨团队推进',
+        title: '推进卡点与礼貌催进度',
+        subtitle: '核心语块贯穿 15 分钟：follow up on, gentle nudge, in the loop, sign off on, flag a blocker 等',
+        coreChunks: [
+          { chunk: 'follow up on', meaning: '跟进某件事的进展', cat: '01' },
+          { chunk: 'gentle nudge', meaning: '礼貌轻催一下', cat: '02' },
+          { chunk: 'in the loop', meaning: '保持信息同步知情', cat: '02' },
+          { chunk: 'sign off on', meaning: '正式拍板签字通过', cat: '01' },
+          { chunk: 'flag a blocker', meaning: '提前标出卡点/阻塞项', cat: '01' },
+          { chunk: 'on track', meaning: '按计划正常推进中', cat: '02' },
+          { chunk: 'hold things up', meaning: '拖慢/卡住整体进度', cat: '01' },
+          { chunk: 'fall through the cracks', meaning: '被遗漏掉/没人管', cat: '03' },
+          { chunk: 'get the ball rolling', meaning: '把事情先启动起来', cat: '03' },
+          { chunk: 'iron out', meaning: '理顺/解决遗留小问题', cat: '01' },
+          { chunk: 'bump this up', meaning: '把邮件/消息顶上来提醒', cat: '01' },
+          { chunk: 'cut it close', meaning: '时间卡得非常极限', cat: '03' }
+        ],
+        stage1A: [
+          {
+            id: 'np_1a_1', chunk: 'follow up on', meaning: '跟进进展',
+            before: 'Just wanted to ', after: ' up on the contract we sent over Tuesday.',
+            answer: 'follow', options: ['follow', 'catch', 'track'],
+            full: 'Just wanted to follow up on the contract we sent over Tuesday.'
+          },
+          {
+            id: 'np_1a_2', chunk: 'gentle nudge', meaning: '礼貌轻催一下',
+            before: 'Sending a gentle ', after: ' on this—let me know if you need anything from my side.',
+            answer: 'nudge', options: ['nudge', 'push', 'knock'],
+            full: 'Sending a gentle nudge on this—let me know if you need anything from my side.'
+          },
+          {
+            id: 'np_1a_3', chunk: 'in the loop', meaning: '保持同步知情',
+            before: 'Thanks for keeping me in the ', after: ' on the vendor timeline.',
+            answer: 'loop', options: ['loop', 'circle', 'line'],
+            full: 'Thanks for keeping me in the loop on the vendor timeline.'
+          },
+          {
+            id: 'np_1a_4', chunk: 'sign off on', meaning: '拍板签字通过',
+            before: 'We just need legal to sign ', after: ' on the final clause before shipping.',
+            answer: 'off', options: ['off', 'up', 'out'],
+            full: 'We just need legal to sign off on the final clause before shipping.'
+          },
+          {
+            id: 'np_1a_5', chunk: 'on track', meaning: '按计划推进',
+            before: 'Are we still on ', after: ' for Friday’s release?',
+            answer: 'track', options: ['track', 'road', 'path'],
+            full: "Are we still on track for Friday's release?"
+          },
+          {
+            id: 'np_1a_6', chunk: 'hold things up', meaning: '卡住整体进度',
+            before: "I don't want to hold things ", after: ', so feel free to move ahead with option B.',
+            answer: 'up', options: ['up', 'down', 'back'],
+            full: "I don't want to hold things up, so feel free to move ahead with option B."
+          },
+          {
+            id: 'np_1a_7', chunk: 'fall through the cracks', meaning: '被遗漏掉',
+            before: 'Just checking in so this request doesn’t fall through the ', after: '.',
+            answer: 'cracks', options: ['cracks', 'gaps', 'holes'],
+            full: "Just checking in so this request doesn't fall through the cracks."
+          },
+          {
+            id: 'np_1a_8', chunk: 'get the ball rolling', meaning: '先把事情启动起来',
+            before: 'Let’s share a rough draft today just to get the ', after: ' rolling.',
+            answer: 'ball', options: ['ball', 'wheel', 'stone'],
+            full: "Let's share a rough draft today just to get the ball rolling."
+          },
+          {
+            id: 'np_1a_9', chunk: 'iron out', meaning: '解决遗留细节问题',
+            before: 'We still need to ', after: ' out a couple of billing details before launch.',
+            answer: 'iron', options: ['iron', 'wash', 'flat'],
+            full: 'We still need to iron out a couple of billing details before launch.'
+          },
+          {
+            id: 'np_1a_10', chunk: 'bump this up', meaning: '把消息顶上来提醒',
+            before: 'Just ', after: ' this up in your inbox in case it got buried.',
+            answer: 'bumping', options: ['bumping', 'raising', 'lifting'],
+            full: 'Just bumping this up in your inbox in case it got buried.'
+          },
+          {
+            id: 'np_1a_11', chunk: 'cut it close', meaning: '时间卡得太紧',
+            before: 'Waiting until Thursday night is cutting it a bit ', after: ' for QA.',
+            answer: 'close', options: ['close', 'near', 'tight'],
+            full: 'Waiting until Thursday night is cutting it a bit close for QA.'
+          },
+          {
+            id: 'np_1a_12', chunk: 'flag a blocker', meaning: '提前标出阻塞卡点',
+            before: 'Wanted to ', after: ' a quick blocker on the API credentials.',
+            answer: 'flag', options: ['flag', 'mark', 'label'],
+            full: 'Wanted to flag a quick blocker on the API credentials.'
+          }
+        ],
+        stage1B: [
+          {
+            id: 'np_1b_1', cue: '把这封被淹没的邮件顶上来提醒一下',
+            chunk: 'bump this up', meaning: '顶帖/顶邮件提醒',
+            correct: 'bumping this up in your inbox', trap: 'pushing this up in your email',
+            correctVisual: '⬆️ bumping this up（职场邮件礼貌顶帖）', trapVisual: '🤖 pushing this up（生硬直译）',
+            full: 'Just bumping this up in your inbox in case it got buried.'
+          },
+          {
+            id: 'np_1b_2', cue: '怕这件事没人管被遗漏掉',
+            chunk: 'fall through the cracks', meaning: '被遗漏掉',
+            correct: 'fall through the cracks', trap: 'drop through the gaps',
+            correctVisual: '🕳️ fall through the cracks（固定地道习语）', trapVisual: '📐 drop through the gaps（中式拼凑）',
+            full: "Following up just to make sure this doesn't fall through the cracks."
+          },
+          {
+            id: 'np_1b_3', cue: '法务还没正式拍板签字',
+            chunk: 'sign off on', meaning: '正式审批通过',
+            correct: 'sign off on the draft', trap: 'sign down the draft',
+            correctVisual: '✍️ sign off on（正式批准/拍板）', trapVisual: '❌ sign down（无此用法）',
+            full: 'We are just waiting for legal to sign off on the draft.'
+          },
+          {
+            id: 'np_1b_4', cue: '礼貌轻催一下对方回复',
+            chunk: 'gentle nudge', meaning: '礼貌轻催',
+            correct: 'a quick gentle nudge', trap: 'a polite urge',
+            correctVisual: '👋 gentle nudge（轻推一下，自然不冒犯）', trapVisual: '😬 polite urge（生硬且有压迫感）',
+            full: 'Sending a quick gentle nudge on the budget approval.'
+          },
+          {
+            id: 'np_1b_5', cue: '先把细节小毛病理顺解决掉',
+            chunk: 'iron out', meaning: '理顺/解决细节问题',
+            correct: 'iron out the last few details', trap: 'solve out the small details',
+            correctVisual: '🧲 iron out（像熨平褶皱一样理顺细节）', trapVisual: '❌ solve out（搭配错误）',
+            full: 'Let’s hop on a 10-minute call to iron out the last few details.'
+          },
+          {
+            id: 'np_1b_6', cue: '提前预警一个阻塞卡点',
+            chunk: 'flag a blocker', meaning: '预警卡点',
+            correct: 'flag an early blocker', trap: 'warn a stopping point',
+            correctVisual: '🚩 flag a blocker（敏捷团队母语高频）', trapVisual: '🛑 warn a stopping point（翻译腔）',
+            full: 'Wanted to flag an early blocker on the staging environment.'
+          },
+          {
+            id: 'np_1b_7', cue: '别卡到最后一刻才交，太惊险了',
+            chunk: 'cut it close', meaning: '时间卡得很极限',
+            correct: 'cutting it pretty close', trap: 'chasing the last minute',
+            correctVisual: '⏱️ cutting it close（卡点惊险，地道口语）', trapVisual: '🏃 chasing the last minute（直译）',
+            full: 'Shipping on Friday at 5 PM is cutting it pretty close.'
+          },
+          {
+            id: 'np_1b_8', cue: '问问项目是否还在正常轨道上',
+            chunk: 'on track', meaning: '按计划推进',
+            correct: 'still on track for Monday', trap: 'still on the line for Monday',
+            correctVisual: '🚄 on track（在正轨上 = 按计划推进）', trapVisual: '☎️ on the line（意为岌岌可危/在线上）',
+            full: 'Quick check—are we still on track for Monday morning?'
+          }
+        ],
+        stage1C: [
+          {
+            id: 'np_1c_1', contextCn: '礼貌轻催对方看一眼合同',
+            prefixAudio: 'Sending a gentle', prefixDisplay: 'Sending a', hiddenChunk: 'gentle nudge',
+            suffixDisplay: 'on the vendor contract.', full: 'Sending a gentle nudge on the vendor contract.',
+            chunk: 'gentle nudge', meaning: '礼貌轻催'
+          },
+          {
+            id: 'np_1c_2', contextCn: '确保这件事不会被淹没遗漏',
+            prefixAudio: "Just making sure this doesn't fall through the", prefixDisplay: "Just making sure this doesn't", hiddenChunk: 'fall through the cracks',
+            suffixDisplay: '.', full: "Just making sure this doesn't fall through the cracks.",
+            chunk: 'fall through the cracks', meaning: '被遗漏掉'
+          },
+          {
+            id: 'np_1c_3', contextCn: '等老板正式拍板签字',
+            prefixAudio: 'We just need Maya to sign', prefixDisplay: 'We just need Maya to', hiddenChunk: 'sign off on',
+            suffixDisplay: 'the final budget.', full: 'We just need Maya to sign off on the final budget.',
+            chunk: 'sign off on', meaning: '拍板通过'
+          },
+          {
+            id: 'np_1c_4', contextCn: '把邮件顶上来以防被淹没',
+            prefixAudio: 'Just bumping this', prefixDisplay: 'Just', hiddenChunk: 'bumping this up',
+            suffixDisplay: 'in case it got buried.', full: 'Just bumping this up in case it got buried.',
+            chunk: 'bump this up', meaning: '顶消息提醒'
+          },
+          {
+            id: 'np_1c_5', contextCn: '确认是否还能赶上周五上线',
+            prefixAudio: 'Are we still on', prefixDisplay: 'Are we still', hiddenChunk: 'on track',
+            suffixDisplay: "for Friday's launch?", full: "Are we still on track for Friday's launch?",
+            chunk: 'on track', meaning: '按计划推进'
+          },
+          {
+            id: 'np_1c_6', contextCn: '不想拖慢大家进度',
+            prefixAudio: "I don't want to hold things", prefixDisplay: "I don't want to", hiddenChunk: 'hold things up',
+            suffixDisplay: ', so please go ahead.', full: "I don't want to hold things up, so please go ahead.",
+            chunk: 'hold things up', meaning: '卡住进度'
+          },
+          {
+            id: 'np_1c_7', contextCn: '提前把卡点抛出来同步',
+            prefixAudio: 'Wanted to flag a', prefixDisplay: 'Wanted to', hiddenChunk: 'flag a blocker',
+            suffixDisplay: 'before tomorrow’s standup.', full: "Wanted to flag a blocker before tomorrow's standup.",
+            chunk: 'flag a blocker', meaning: '标出阻塞卡点'
+          },
+          {
+            id: 'np_1c_8', contextCn: '先发一版草稿把事推起来',
+            prefixAudio: "Here's a rough draft to get the", prefixDisplay: "Here's a rough draft to", hiddenChunk: 'get the ball rolling',
+            suffixDisplay: '.', full: "Here's a rough draft to get the ball rolling.",
+            chunk: 'get the ball rolling', meaning: '把事情启动起来'
+          },
+          {
+            id: 'np_1c_9', contextCn: '开个短会理顺最后几个细节',
+            prefixAudio: "Let's quickly iron", prefixDisplay: "Let's quickly", hiddenChunk: 'iron out',
+            suffixDisplay: 'the handoff details.', full: "Let's quickly iron out the handoff details.",
+            chunk: 'iron out', meaning: '理顺解决细节'
+          },
+          {
+            id: 'np_1c_10', contextCn: '感谢对方一直保持信息同步',
+            prefixAudio: 'Thanks for keeping me in the', prefixDisplay: 'Thanks for keeping me', hiddenChunk: 'in the loop',
+            suffixDisplay: 'on this!', full: 'Thanks for keeping me in the loop on this!',
+            chunk: 'in the loop', meaning: '保持同步知情'
+          }
+        ],
+        stage2A: [
+          {
+            intent: '礼貌催同事尽快审批，又不显得咄咄逼人',
+            sentence: "Just bumping this up in your inbox—we're hoping to get legal to sign off on this by Thursday so we stay on track.",
+            highlights: ['bumping this up', 'sign off on', 'on track'],
+            noteCn: '用 bumping this up 化解催促尴尬，把截止点绑在共同目标（stay on track）上。'
+          },
+          {
+            intent: '提前同步卡点，主动请人解堵',
+            sentence: "Wanted to flag a quick blocker on the API key—we don't want this to hold things up before QA starts.",
+            highlights: ['flag a quick blocker', 'hold things up'],
+            noteCn: '对事不对人，把问题归因到 blocker 上，团队协作感瞬间拉满。'
+          },
+          {
+            intent: '温和二次跟进已读不回的协作方',
+            sentence: "Sending a gentle nudge on the design handoff just so it doesn't fall through the cracks. Let me know if we need to iron out anything first!",
+            highlights: ['gentle nudge', 'fall through the cracks', 'iron out'],
+            noteCn: 'gentle nudge + iron out 既催了进度，又给了对方一个顺畅的台阶。'
+          }
+        ],
+        stage2B: {
+          label: '礼貌催进度黄金骨架',
+          beforeSlot1: 'Just sending a gentle nudge on ',
+          betweenSlots: '—any chance we can get this signed off by ',
+          afterSlot2: ' so we stay on track?',
+          slot1Placeholder: '填入跟进事项，如 the Q3 budget',
+          slot2Placeholder: '填入节点，如 Thursday noon',
+          slot1Presets: ['the Q3 budget', 'the design specs', 'the client contract', 'the staging build'],
+          slot2Presets: ['Thursday noon', 'end of day tomorrow', 'Friday morning', '3 PM today'],
+          defaultSlot1: 'the Q3 budget',
+          defaultSlot2: 'Thursday noon'
+        },
+        stage2C: {
+          scenarioCn: '合作方拖了三天没回你的上线确认邮件，你要发一条简短消息礼貌催一下，提醒别耽误周五上线',
+          capsules: ['gentle nudge', 'on track'],
+          reference: "Hey! Just sending a gentle nudge on the launch checklist—want to make sure we're still on track for Friday.",
+          timeLimitSec: 45
+        },
+        stage3A: {
+          scenarioCn: '设计师还没给终稿，你在 Slack 群里催进度，既要推进度又不想让人下不来台',
+          nativeVersion: "Hey Mia, just checking in on the landing page mocks—are we still on track for 4 PM, or is there any blocker I can help clear?",
+          stiffVersion: 'Hi Mia, why have you still not uploaded the final design? We are waiting for you and if you are late our entire launch will be delayed.',
+          whyNative: '用 checking in + on track 温和对齐时间点，并顺带问有没有 blocker 能帮忙扫清，极易拿到正面回复。',
+          whyStiff: '直接质问 why have you still not... 并在群里归责，会立刻引发对方防御心理。',
+          winChunk: { chunk: 'any blocker I can help clear?', meaning: '有没有我能帮忙扫清的卡点', cat: '04' }
+        },
+        stage3B: {
+          partnerRole: '跨部门负责人 · 语音消息 5"',
+          partnerAvatar: '🧑‍💻',
+          partnerLine: "Hey, sorry I've been slammed—I totally forgot about the API review. Is it super urgent?",
+          contextCn: '你的团队明天一早就要提测，没他的审批全员都会被卡住。请在 30 秒内回复：',
+          goals: ['温和说明今天必须拿到确认的原因', '给出降低对方负担的具体方式（如只看关键 2 页/开 5 分钟短会）'],
+          timeLimitSec: 30,
+          targetChunks: ['hold things up', 'sign off', 'on track', 'blocker', 'iron out'],
+          primaryMissedChunk: { chunk: 'sign off on', meaning: '正式拍板通过', cat: '01' },
+          goldenSentence: "Totally get that you're slammed! We're kicking off QA first thing tomorrow, so getting your quick sign-off today keeps us on track—happy to hop on a 5-minute call to iron out just the two key endpoints.",
+          sampleStiff: 'Yes it is very urgent, we must test tomorrow morning so please finish checking it today quickly.'
+        }
+      }
+    ];
+
+    // Keep SCENARIO_AB_DECK alias for backward compatibility
+    const SCENARIO_AB_DECK = MINIBATCH_THEMES[0].stage1A;
+
+    function getSpeedrunErrorLoopKey() {
+      const acct = (typeof currentUserAccount === 'string' && currentUserAccount.trim())
+        ? currentUserAccount.trim().toLowerCase()
+        : 'guest';
+      return 'lexislab_speedrun_error_loop_v1_' + acct;
+    }
+
+    function loadSpeedrunErrorLoop() {
+      try {
+        const raw = localStorage.getItem(getSpeedrunErrorLoopKey());
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSpeedrunErrorLoop(list) {
+      try {
+        localStorage.setItem(getSpeedrunErrorLoopKey(), JSON.stringify((list || []).slice(0, 12)));
+      } catch (e) {}
+    }
+
+    let abState = {
+      active: false,
+      themeId: 'decline_reschedule',
+      stage: 0, // 0=intro/theme picker, 1=Pre-training, 2=SFT, 3=RLHF, 4=Error Loop
+      subStep: '1A', // 1A, 1B, 1C | 2A, 2B, 2C | 3A, 3B | 4
+      secondsLeft: 15 * 60,
+      timerId: null,
+      cardSecondsLeft: 10,
+      cardTimerId: null,
+      autoAudio: true,
+      streak: 0,
+      maxStreak: 0,
+      // Stage 1 state
+      s1Index: 0,
+      s1Answered: false,
+      s1Picked: null,
+      s1WrongShake: false,
+      s1AudioRevealed: false,
+      s1AudioPlaying: false,
+      s1DoneCount: 0,
+      s1CorrectCount: 0,
+      // Stage 2 state
+      s2aIndex: 0,
+      s2bSlot1: '',
+      s2bSlot2: '',
+      s2bSynthesized: '',
+      s2bShadowCount: 0,
+      s2bRecording: false,
+      s2bRecStartTs: 0,
+      s2bTranscript: '',
+      s2cInput: '',
+      s2cSubmitted: false,
+      s2cTimeLeft: 45,
+      // Stage 3 state
+      s3aOrder: ['native', 'stiff'],
+      s3aPicked: null,
+      s3bShowSubtitle: false,
+      s3bInput: '',
+      s3bTimeLeft: 30,
+      s3bRecording: false,
+      s3bLoading: false,
+      s3bFeedback: null,
+      // Stage 4 Error Loop
+      stage1Errors: [], // [{chunk, meaning, full, source}]
+      stage3Errors: [],
+      s4Shadowed: false,
+      s4LoopSaved: false,
+      yesterdayCarryOver: [],
+      completedStages: { 1: false, 2: false, 3: false, 4: false },
+      finished: false
+    };
+
+    let speedrunSpeechRec = null;
+    let speedrunAutoAdvanceTimer = null;
+
+    function getActiveMiniBatchTheme() {
+      return MINIBATCH_THEMES.find(t => t.id === abState.themeId) || MINIBATCH_THEMES[0];
+    }
+
+    function clearSpeedrunSubTimers() {
+      if (abState.cardTimerId) {
+        clearInterval(abState.cardTimerId);
+        abState.cardTimerId = null;
+      }
+      if (speedrunAutoAdvanceTimer) {
+        clearTimeout(speedrunAutoAdvanceTimer);
+        speedrunAutoAdvanceTimer = null;
+      }
+      stopSpeedrunVoiceCapture(true);
+    }
+
+    function speakSpeedrunSlow(text, triggerBtn = null) {
+      speakRawChunk(text, triggerBtn, 0.78);
+    }
+
+    function recordStage1Error(item) {
+      if (!item || !item.chunk) return;
+      const key = item.chunk.toLowerCase();
+      if (!abState.stage1Errors.some(e => e.chunk.toLowerCase() === key)) {
+        abState.stage1Errors.push({
+          chunk: item.chunk,
+          meaning: item.meaning || '核心高频语块',
+          full: item.full || item.chunk,
+          source: '第一阶段卡壳'
+        });
+      }
+    }
+
+    function updateScenarioAbHeader() {
+      const streakEl = document.getElementById('ab-streak-pill');
+      const timerEl = document.getElementById('ab-timer-pill');
+      const audioBtn = document.getElementById('ab-audio-toggle-btn');
+      if (streakEl) streakEl.textContent = `🔥 x${abState.streak}`;
+      if (timerEl) timerEl.textContent = formatSeeFlowTimer(abState.secondsLeft);
+      if (audioBtn) {
+        audioBtn.textContent = abState.autoAudio ? '🔊 自动读' : '🔇 静音';
+        audioBtn.className = abState.autoAudio
+          ? 'px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-bold text-obsidian-mint transition'
+          : 'px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/15 text-[11px] font-bold text-obsidian-sage transition';
+      }
+      renderSpeedrunStepper();
+    }
+
+    function renderSpeedrunStepper() {
+      const el = document.getElementById('speedrun-stage-stepper');
+      if (!el) return;
+      const steps = [
+        { num: 1, tag: '00–05m', label: '语感输入' },
+        { num: 2, tag: '05–10m', label: 'SFT 范本' },
+        { num: 3, tag: '10–14m', label: 'RLHF 实战' },
+        { num: 4, tag: '14–15m', label: '误差闭环' }
+      ];
+      el.innerHTML = steps.map(st => {
+        const isActive = abState.stage === st.num;
+        const isDone = abState.completedStages[st.num];
+        const cls = isActive
+          ? 'bg-emerald-500/20 border-emerald-400/60 text-obsidian-ink'
+          : isDone
+            ? 'bg-emerald-500/10 border-emerald-400/30 text-obsidian-mint'
+            : 'bg-white/[0.04] border-white/10 text-obsidian-sage hover:bg-white/[0.08]';
+        return `
+          <button type="button" onclick="jumpSpeedrunStage(${st.num})" class="px-2 py-1.5 rounded-xl border text-center transition cursor-pointer ${cls}">
+            <div class="text-[9.5px] font-mono font-bold opacity-80">${isDone ? '✓ ' : ''}${st.tag}</div>
+            <div class="text-[11px] font-extrabold truncate">${st.label}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function startScenarioSpeedrun(themeIdOverride = null) {
+      if (typeof stopAllAudio === 'function') stopAllAudio();
+      clearInterval(abState.timerId);
+      clearSpeedrunSubTimers();
+
+      const chosenThemeId = themeIdOverride || abState.themeId || 'decline_reschedule';
+      const theme = MINIBATCH_THEMES.find(t => t.id === chosenThemeId) || MINIBATCH_THEMES[0];
+      const carry = loadSpeedrunErrorLoop();
+
+      abState = {
+        active: true,
+        themeId: theme.id,
+        stage: 0,
+        subStep: '1A',
+        secondsLeft: 15 * 60,
+        timerId: null,
+        cardSecondsLeft: 10,
+        cardTimerId: null,
+        autoAudio: abState.autoAudio !== false,
+        streak: 0,
+        maxStreak: 0,
+        s1Index: 0,
+        s1Answered: false,
+        s1Picked: null,
+        s1WrongShake: false,
+        s1AudioRevealed: false,
+        s1AudioPlaying: false,
+        s1DoneCount: 0,
+        s1CorrectCount: 0,
+        s2aIndex: 0,
+        s2bSlot1: theme.stage2B.defaultSlot1,
+        s2bSlot2: theme.stage2B.defaultSlot2,
+        s2bSynthesized: '',
+        s2bShadowCount: 0,
+        s2bRecording: false,
+        s2bRecStartTs: 0,
+        s2bTranscript: '',
+        s2cInput: '',
+        s2cSubmitted: false,
+        s2cTimeLeft: theme.stage2C.timeLimitSec || 45,
+        s3aOrder: Math.random() < 0.5 ? ['native', 'stiff'] : ['stiff', 'native'],
+        s3aPicked: null,
+        s3bShowSubtitle: false,
+        s3bInput: '',
+        s3bTimeLeft: theme.stage3B.timeLimitSec || 30,
+        s3bRecording: false,
+        s3bLoading: false,
+        s3bFeedback: null,
+        stage1Errors: [],
+        stage3Errors: [],
+        s4Shadowed: false,
+        s4LoopSaved: false,
+        yesterdayCarryOver: carry,
+        completedStages: { 1: false, 2: false, 3: false, 4: false },
+        finished: false
+      };
+
+      const hub = document.getElementById('practice-hub-panel');
+      const chunkPanel = document.getElementById('practice-chunk-panel');
+      const discoursePanel = document.getElementById('practice-discourse-panel');
+      const abPanel = document.getElementById('practice-ab-panel');
+      if (hub) { hub.classList.add('hidden'); hub.classList.remove('flex'); }
+      if (chunkPanel) { chunkPanel.classList.add('hidden'); chunkPanel.classList.remove('flex'); }
+      if (discoursePanel) { discoursePanel.classList.add('hidden'); discoursePanel.classList.remove('flex'); }
+      if (abPanel) { abPanel.classList.remove('hidden'); abPanel.classList.add('flex'); }
+
+      updateScenarioAbHeader();
+      renderScenarioAbStage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectSpeedrunTheme(themeId) {
+      const theme = MINIBATCH_THEMES.find(t => t.id === themeId);
+      if (!theme) return;
+      abState.themeId = theme.id;
+      abState.s2bSlot1 = theme.stage2B.defaultSlot1;
+      abState.s2bSlot2 = theme.stage2B.defaultSlot2;
+      abState.s2cTimeLeft = theme.stage2C.timeLimitSec || 45;
+      abState.s3bTimeLeft = theme.stage3B.timeLimitSec || 30;
+      renderScenarioAbStage();
+    }
+
+    function beginMiniBatchSession() {
+      if (abState.timerId) clearInterval(abState.timerId);
+      abState.timerId = setInterval(() => {
+        if (!abState.active || abState.finished) return;
+        abState.secondsLeft = Math.max(0, abState.secondsLeft - 1);
+        const timerEl = document.getElementById('ab-timer-pill');
+        if (timerEl) timerEl.textContent = formatSeeFlowTimer(abState.secondsLeft);
+        if (abState.secondsLeft <= 0) {
+          finishScenarioSpeedrun();
+        }
+      }, 1000);
+      jumpSpeedrunStage(1);
+    }
+
+    function jumpSpeedrunStage(stageNum, subStepOverride = null) {
+      clearSpeedrunSubTimers();
+      if (typeof stopAllAudio === 'function') stopAllAudio();
+      if (!abState.timerId && stageNum >= 1 && stageNum <= 4) {
+        abState.timerId = setInterval(() => {
+          if (!abState.active || abState.finished) return;
+          abState.secondsLeft = Math.max(0, abState.secondsLeft - 1);
+          const timerEl = document.getElementById('ab-timer-pill');
+          if (timerEl) timerEl.textContent = formatSeeFlowTimer(abState.secondsLeft);
+        }, 1000);
+      }
+
+      abState.stage = stageNum;
+      abState.finished = (stageNum === 4);
+
+      if (stageNum === 1) {
+        abState.subStep = subStepOverride || '1A';
+        abState.s1Index = 0;
+        abState.s1Answered = false;
+        abState.s1Picked = null;
+        abState.s1WrongShake = false;
+        abState.s1AudioRevealed = false;
+        abState.s1AudioPlaying = false;
+        startStage1CardTimer();
+      } else if (stageNum === 2) {
+        abState.subStep = subStepOverride || '2A';
+        if (abState.subStep === '2C' && !abState.s2cSubmitted) {
+          startTimedCountdown('s2cTimeLeft', 's2c-timer-badge');
+        }
+      } else if (stageNum === 3) {
+        abState.subStep = subStepOverride || '3A';
+        if (abState.subStep === '3B' && !abState.s3bFeedback) {
+          startTimedCountdown('s3bTimeLeft', 's3b-timer-badge');
+        }
+      } else if (stageNum === 4) {
+        abState.subStep = '4';
+      }
+
+      updateScenarioAbHeader();
+      renderScenarioAbStage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startStage1CardTimer() {
+      clearSpeedrunSubTimers();
+      abState.cardSecondsLeft = 10;
+      abState.cardTimerId = setInterval(() => {
+        if (!abState.active || abState.stage !== 1 || abState.s1Answered || abState.s1AudioRevealed) return;
+        abState.cardSecondsLeft = Math.max(0, abState.cardSecondsLeft - 1);
+        const bar = document.getElementById('s1-pace-bar');
+        const txt = document.getElementById('s1-pace-text');
+        if (bar) bar.style.width = `${(abState.cardSecondsLeft / 10) * 100}%`;
+        if (txt) txt.textContent = `${abState.cardSecondsLeft}s`;
+      }, 1000);
+    }
+
+    function startTimedCountdown(stateField, badgeId) {
+      clearSpeedrunSubTimers();
+      abState.cardTimerId = setInterval(() => {
+        if (!abState.active) return;
+        if (abState[stateField] > 0) {
+          abState[stateField]--;
+          const el = document.getElementById(badgeId);
+          if (el) el.textContent = `⏱ ${abState[stateField]}s`;
+        }
+      }, 1000);
+    }
+
+    function exitScenarioSpeedrun() {
+      clearInterval(abState.timerId);
+      abState.timerId = null;
+      clearSpeedrunSubTimers();
+      abState.active = false;
+      if (typeof stopAllAudio === 'function') stopAllAudio();
+      showPracticeHub();
+    }
+
+    function toggleScenarioAbAutoAudio() {
+      abState.autoAudio = !abState.autoAudio;
+      updateScenarioAbHeader();
+      showToast(abState.autoAudio ? '🔊 已开启自动原声朗读' : '🔇 已关闭自动朗读');
+    }
+
+    function finishScenarioSpeedrun() {
+      clearSpeedrunSubTimers();
+      abState.completedStages[4] = true;
+      jumpSpeedrunStage(4);
+    }
+
+    // ---- Stage 1 Handlers ----
+    function pickStage1AOption(opt) {
+      if (abState.s1Answered) return;
+      const theme = getActiveMiniBatchTheme();
+      const q = theme.stage1A[abState.s1Index];
+      if (!q) return;
+
+      abState.s1Answered = true;
+      abState.s1Picked = opt;
+      abState.s1DoneCount++;
+      const isRight = opt === q.answer;
+      if (isRight) {
+        abState.s1CorrectCount++;
+        abState.streak++;
+        if (abState.streak > abState.maxStreak) abState.maxStreak = abState.streak;
+        abState.s1WrongShake = false;
+      } else {
+        abState.streak = 0;
+        abState.s1WrongShake = true;
+        recordStage1Error(q);
+      }
+
+      updateScenarioAbHeader();
+      renderScenarioAbStage();
+      if (abState.autoAudio || !isRight) {
+        speakRawChunk(q.full);
+      }
+      speedrunAutoAdvanceTimer = setTimeout(() => {
+        if (abState.active && abState.stage === 1 && abState.subStep === '1A' && abState.s1Answered) {
+          nextStage1Item();
+        }
+      }, isRight ? 950 : 1850);
+    }
+
+    function pickStage1BOption(choice) {
+      if (abState.s1Answered) return;
+      const theme = getActiveMiniBatchTheme();
+      const q = theme.stage1B[abState.s1Index];
+      if (!q) return;
+
+      abState.s1Answered = true;
+      abState.s1Picked = choice;
+      abState.s1DoneCount++;
+      const isRight = choice === q.correct;
+      if (isRight) {
+        abState.s1CorrectCount++;
+        abState.streak++;
+        if (abState.streak > abState.maxStreak) abState.maxStreak = abState.streak;
+        abState.s1WrongShake = false;
+      } else {
+        abState.streak = 0;
+        abState.s1WrongShake = true;
+        recordStage1Error(q);
+      }
+
+      updateScenarioAbHeader();
+      renderScenarioAbStage();
+      if (abState.autoAudio || !isRight) {
+        speakRawChunk(q.full);
+      }
+    }
+
+    function playStage1CClip(btnEl = null) {
+      const theme = getActiveMiniBatchTheme();
+      const q = theme.stage1C[abState.s1Index];
+      if (!q) return;
+      abState.s1AudioPlaying = true;
+      const wave = document.getElementById('s1c-wave-box');
+      if (wave) wave.classList.add('speedrun-wave-active');
+      speakRawChunk(q.prefixAudio, btnEl);
+      setTimeout(() => {
+        abState.s1AudioPlaying = false;
+        const w = document.getElementById('s1c-wave-box');
+        if (w) w.classList.remove('speedrun-wave-active');
+      }, 2200);
+    }
+
+    function revealStage1CAudio() {
+      const theme = getActiveMiniBatchTheme();
+      const q = theme.stage1C[abState.s1Index];
+      if (!q) return;
+      abState.s1AudioRevealed = true;
+      renderScenarioAbStage();
+      speakRawChunk(q.full);
+    }
+
+    function rateStage1C(knewIt) {
+      const theme = getActiveMiniBatchTheme();
+      const q = theme.stage1C[abState.s1Index];
+      if (!q) return;
+      abState.s1DoneCount++;
+      if (knewIt) {
+        abState.s1CorrectCount++;
+        abState.streak++;
+        if (abState.streak > abState.maxStreak) abState.maxStreak = abState.streak;
+      } else {
+        abState.streak = 0;
+        recordStage1Error(q);
+      }
+      nextStage1Item();
+    }
+
+    function nextStage1Item() {
+      clearSpeedrunSubTimers();
+      const theme = getActiveMiniBatchTheme();
+      if (abState.subStep === '1A') {
+        if (abState.s1Index + 1 < theme.stage1A.length) {
+          abState.s1Index++;
+          abState.s1Answered = false;
+          abState.s1Picked = null;
+          abState.s1WrongShake = false;
+          startStage1CardTimer();
+          renderScenarioAbStage();
+        } else {
+          jumpSpeedrunStage(1, '1B');
+        }
+      } else if (abState.subStep === '1B') {
+        if (abState.s1Index + 1 < theme.stage1B.length) {
+          abState.s1Index++;
+          abState.s1Answered = false;
+          abState.s1Picked = null;
+          abState.s1WrongShake = false;
+          startStage1CardTimer();
+          renderScenarioAbStage();
+        } else {
+          jumpSpeedrunStage(1, '1C');
+        }
+      } else if (abState.subStep === '1C') {
+        if (abState.s1Index + 1 < theme.stage1C.length) {
+          abState.s1Index++;
+          abState.s1AudioRevealed = false;
+          abState.s1AudioPlaying = false;
+          startStage1CardTimer();
+          renderScenarioAbStage();
+        } else {
+          abState.completedStages[1] = true;
+          showToast('🎉 第一阶段预训练完成！进入 SFT 范本过渡区');
+          jumpSpeedrunStage(2, '2A');
+        }
+      }
+    }
+
+    // ---- Stage 2 Handlers ----
+    function setStage2AIndex(idx) {
+      const theme = getActiveMiniBatchTheme();
+      abState.s2aIndex = Math.max(0, Math.min(theme.stage2A.length - 1, idx));
+      renderScenarioAbStage();
+    }
+
+    function setStage2BPreset(slotNum, val) {
+      if (slotNum === 1) abState.s2bSlot1 = val;
+      else abState.s2bSlot2 = val;
+      const inp = document.getElementById(slotNum === 1 ? 's2b-slot1-input' : 's2b-slot2-input');
+      if (inp) inp.value = val;
+    }
+
+    function synthesizeStage2BSentence() {
+      const theme = getActiveMiniBatchTheme();
+      const s1 = (document.getElementById('s2b-slot1-input')?.value || abState.s2bSlot1 || theme.stage2B.defaultSlot1).trim();
+      const s2 = (document.getElementById('s2b-slot2-input')?.value || abState.s2bSlot2 || theme.stage2B.defaultSlot2).trim();
+      abState.s2bSlot1 = s1;
+      abState.s2bSlot2 = s2;
+      abState.s2bSynthesized = `${theme.stage2B.beforeSlot1}${s1}${theme.stage2B.betweenSlots}${s2}${theme.stage2B.afterSlot2}`;
+      abState.s2bShadowCount = 0;
+      abState.s2bTranscript = '';
+      renderScenarioAbStage();
+      if (abState.autoAudio) speakRawChunk(abState.s2bSynthesized);
+    }
+
+    function startSpeedrunVoiceCapture(mode) {
+      if (mode === '2B') {
+        if (abState.s2bRecording) return;
+        abState.s2bRecording = true;
+        abState.s2bRecStartTs = Date.now();
+        abState.s2bTranscript = '';
+      } else if (mode === '3B') {
+        if (abState.s3bRecording) return;
+        abState.s3bRecording = true;
+      }
+      renderScenarioAbStage();
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        try {
+          stopSpeedrunVoiceCapture(true);
+          speedrunSpeechRec = new SpeechRec();
+          speedrunSpeechRec.lang = 'en-US';
+          speedrunSpeechRec.interimResults = true;
+          speedrunSpeechRec.continuous = false;
+          speedrunSpeechRec.onresult = (evt) => {
+            let txt = '';
+            for (let i = 0; i < evt.results.length; i++) {
+              txt += evt.results[i][0].transcript + ' ';
+            }
+            const clean = txt.trim();
+            if (mode === '2B') {
+              abState.s2bTranscript = clean;
+              const out = document.getElementById('s2b-live-transcript');
+              if (out) out.textContent = clean ? `🎙️ 识别到：“${clean}”` : '🎙️ 正在聆听你的跟读节奏...';
+            } else if (mode === '3B') {
+              abState.s3bInput = clean;
+              const ta = document.getElementById('s3b-reply-input');
+              if (ta) ta.value = clean;
+            }
+          };
+          speedrunSpeechRec.onerror = () => {};
+          speedrunSpeechRec.start();
+        } catch (e) {}
+      }
+    }
+
+    function stopSpeedrunVoiceCapture(silent = false, mode = null) {
+      if (speedrunSpeechRec) {
+        try { speedrunSpeechRec.stop(); } catch (e) {}
+        speedrunSpeechRec = null;
+      }
+      if (silent) {
+        abState.s2bRecording = false;
+        abState.s3bRecording = false;
+        return;
+      }
+      if (mode === '2B' && abState.s2bRecording) {
+        const heldMs = Date.now() - (abState.s2bRecStartTs || 0);
+        abState.s2bRecording = false;
+        if (heldMs >= 650 || abState.s2bTranscript) {
+          abState.s2bShadowCount = Math.min(3, abState.s2bShadowCount + 1);
+          if (abState.s2bShadowCount >= 3) {
+            showToast('🔥 3 遍影子跟读完成！口腔肌肉已热身');
+          } else {
+            showToast(`✅ 完成第 ${abState.s2bShadowCount}/3 遍跟读`);
+          }
+        } else {
+          showToast('🎙️ 请按住说话按钮完整跟读一遍（至少 1 秒）');
+        }
+        renderScenarioAbStage();
+      } else if (mode === '3B' && abState.s3bRecording) {
+        abState.s3bRecording = false;
+        renderScenarioAbStage();
+      }
+    }
+
+    function toggleStage2BShadowManual() {
+      if (abState.s2bRecording) {
+        stopSpeedrunVoiceCapture(false, '2B');
+      } else {
+        startSpeedrunVoiceCapture('2B');
+      }
+    }
+
+    function insertStage2CCapsule(chunkText) {
+      const ta = document.getElementById('s2c-reply-input');
+      if (!ta) return;
+      const cur = ta.value.trim();
+      ta.value = cur ? `${cur} ${chunkText}` : chunkText;
+      abState.s2cInput = ta.value;
+      ta.focus();
+    }
+
+    function submitStage2CImitation() {
+      const ta = document.getElementById('s2c-reply-input');
+      const val = (ta ? ta.value : abState.s2cInput).trim();
+      if (!val) {
+        showToast('先写或说出 1–2 句回复再交卷哦');
+        return;
+      }
+      clearSpeedrunSubTimers();
+      abState.s2cInput = val;
+      abState.s2cSubmitted = true;
+      abState.completedStages[2] = true;
+      renderScenarioAbStage();
+      if (abState.autoAudio) {
+        speakRawChunk(getActiveMiniBatchTheme().stage2C.reference);
+      }
+    }
+
+    // ---- Stage 3 Handlers (RLHF Reverse Annotation + Roleplay Rubric) ----
+    function pickScenarioAbChoice(letter) {
+      if (abState.s3aPicked) return;
+      abState.s3aPicked = letter;
+      const pickedKind = letter === 'A' ? abState.s3aOrder[0] : abState.s3aOrder[1];
+      if (pickedKind === 'native') {
+        abState.streak++;
+        if (abState.streak > abState.maxStreak) abState.maxStreak = abState.streak;
+      } else {
+        abState.streak = 0;
+      }
+      updateScenarioAbHeader();
+      renderScenarioAbStage();
+      if (abState.autoAudio) {
+        speakRawChunk(getActiveMiniBatchTheme().stage3A.nativeVersion);
+      }
+    }
+
+    function nextScenarioAbQuestion() {
+      if (abState.stage === 3 && abState.subStep === '3A') {
+        jumpSpeedrunStage(3, '3B');
+      } else {
+        nextStage1Item();
+      }
+    }
+
+    function setStage2CInput(val) {
+      abState.s2cInput = String(val || '');
+    }
+
+    function setStage3BInput(val) {
+      abState.s3bInput = String(val || '');
+    }
+
+    function fillStage3BSample() {
+      const b = getActiveMiniBatchTheme().stage3B;
+      abState.s3bInput = b.sampleStiff;
+      renderScenarioAbStage();
+    }
+
+    function toggleStage3BSubtitle() {
+      abState.s3bShowSubtitle = !abState.s3bShowSubtitle;
+      renderScenarioAbStage();
+    }
+
+    function toggleStage3BVoice() {
+      if (abState.s3bRecording) {
+        stopSpeedrunVoiceCapture(false, '3B');
+      } else {
+        startSpeedrunVoiceCapture('3B');
+      }
+    }
+
+    function evaluateStage3BLocal(replyText, theme) {
+      const lower = replyText.toLowerCase();
+      const hasDecline = /\b(can't|cannot|won't|tight|swamped|plate|push|tomorrow|later|not able|tough|hard to|bandwidth|slammed)\b/i.test(lower);
+      const hasAltTime = /\b(tomorrow|morning|10|9|11|noon|afternoon|monday|tuesday|wednesday|thursday|friday|5-minute|call|today|before qa)\b/i.test(lower);
+      const isHarsh = /\b(no,\s*i can't|i cannot do that|impossible|no way|too many works|must finish)\b/i.test(lower);
+      const isOverApologetic = (lower.match(/\b(sorry|apologize)\b/g) || []).length >= 3;
+      const usedChunks = theme.stage3B.targetChunks.filter(c => lower.includes(c.toLowerCase()));
+
+      let goalStatus = '✅';
+      let goalText = '清晰完成了本轮核心交际目标：既守住了底线，又给出了可落地的替代方案。';
+      if (!hasDecline && !hasAltTime) {
+        goalStatus = '⚠️';
+        goalText = '回复偏模糊，建议明确说明“今天 6 点前无法完成”并抛出一个具体替代时间（如明早 10 点）。';
+      } else if (!hasAltTime) {
+        goalStatus = '⚠️';
+        goalText = '已经拒绝/说明了情况，但还缺一个明确的替代时间点（例如明早 10 点），否则对方还得追问。';
+      }
+
+      let toneStatus = '✅';
+      let toneText = '语气克制平视，既有职场边界感又不伤协作关系。';
+      if (isHarsh) {
+        toneStatus = '⚠️';
+        toneText = '开头或措辞偏生硬（例如直接说 "No, I can\'t do that" 或带命令感），在职场中容易引发防御心理；建议先用 "I hear you / I\'d love to..." 缓冲。';
+      } else if (isOverApologetic) {
+        toneStatus = '⚠️';
+        toneText = '连续道歉次数过多，显得过度卑微；职场协商只需简短致意一次，把重点放在客观负荷与替代方案。';
+      }
+
+      const naturalTip = usedChunks.length
+        ? `你在实战中成功自主调出了核心语块：${usedChunks.join(' / ')}！对照下方母语黄金版，再听一遍连读重音。`
+        : `实战高压下还没来得及调出本轮核心语块（如 ${theme.stage3B.primaryMissedChunk.chunk}），系统已自动将其标记进第 4 阶段「明日唤醒卡」。`;
+
+      return {
+        goalStatus,
+        goalText,
+        toneStatus,
+        toneText,
+        naturalTip,
+        userOriginal: replyText,
+        nativeUpgrade: theme.stage3B.goldenSentence,
+        usedChunks,
+        missedTarget: usedChunks.length === 0 ? theme.stage3B.primaryMissedChunk : null
+      };
+    }
+
+    async function submitStage3BRoleplay() {
+      const ta = document.getElementById('s3b-reply-input');
+      const val = (ta ? ta.value : abState.s3bInput).trim();
+      if (!val) {
+        showToast('请先按住说话或输入你的回复再交卷');
+        return;
+      }
+      unlockAudioContextOnce();
+      clearSpeedrunSubTimers();
+      abState.s3bInput = val;
+      abState.s3bLoading = true;
+      renderScenarioAbStage();
+
+      const theme = getActiveMiniBatchTheme();
+      let feedback = evaluateStage3BLocal(val, theme);
+
+      // Optional Cloudflare /api/chat live RLHF Rubric upgrade (falls back seamlessly in preview/offline)
+      try {
+        if (typeof apiCloudRequest === 'function' && window.location.protocol.startsWith('http') && !/localhost|127\.0\.0\.1/.test(window.location.hostname)) {
+          const prompt = [
+            '你是母语级英语口语 RLHF 考官。请严格用 JSON 回复（不要 markdown 代码块），字段：',
+            '{"goalStatus":"✅或⚠️","goalText":"一句话评价是否完成目标","toneStatus":"✅或⚠️","toneText":"一句话评价职场语气与社交摩擦","naturalTip":"一句话指出最该升级的语块","nativeUpgrade":"基于用户原意改写的1-2句母语自然版，严禁客服腔和AI书面腔"}',
+            `对方刚说：${theme.stage3B.partnerLine}`,
+            `场景约束：${theme.stage3B.contextCn} 目标：${theme.stage3B.goals.join(' + ')}`,
+            `推荐语块池：${theme.stage3B.targetChunks.join(', ')}`,
+            `用户回复：${val}`
+          ].join('\n');
+          const resp = await apiCloudRequest('/api/chat', { messages: [{ role: 'user', content: prompt }] });
+          const rawReply = resp && (resp.reply || resp.content || (resp.choices && resp.choices[0]?.message?.content));
+          if (rawReply) {
+            const m = String(rawReply).match(/\{[\s\S]*\}/);
+            if (m) {
+              const parsed = JSON.parse(m[0]);
+              if (parsed.goalText && parsed.toneText && parsed.nativeUpgrade) {
+                feedback = {
+                  ...feedback,
+                  goalStatus: parsed.goalStatus || feedback.goalStatus,
+                  goalText: parsed.goalText,
+                  toneStatus: parsed.toneStatus || feedback.toneStatus,
+                  toneText: parsed.toneText,
+                  naturalTip: parsed.naturalTip || feedback.naturalTip,
+                  nativeUpgrade: parsed.nativeUpgrade
+                };
+              }
+            }
+          }
+        }
+      } catch (e) {}
+
+      abState.s3bLoading = false;
+      abState.s3bFeedback = feedback;
+      abState.completedStages[3] = true;
+      if (feedback.missedTarget) {
+        abState.stage3Errors = [{
+          chunk: feedback.missedTarget.chunk,
+          meaning: feedback.missedTarget.meaning,
+          full: feedback.nativeUpgrade,
+          source: '第三阶段未调出'
+        }];
+      } else {
+        abState.stage3Errors = [];
+      }
+
+      updateScenarioAbHeader();
+      renderScenarioAbStage();
+      if (abState.autoAudio) {
+        speakRawChunk(feedback.nativeUpgrade);
+      }
+    }
+
+    // ---- Stage 4 Handlers (Error Loop) ----
+    function buildStage4WakeupCards() {
+      const theme = getActiveMiniBatchTheme();
+      const cards = [];
+      abState.stage1Errors.slice(0, 2).forEach(e => cards.push(e));
+      abState.stage3Errors.slice(0, 1).forEach(e => {
+        if (!cards.some(c => c.chunk.toLowerCase() === e.chunk.toLowerCase())) cards.push(e);
+      });
+      // Guarantee 2-3 high-value cards even on a spotless run
+      for (const fallback of theme.coreChunks) {
+        if (cards.length >= 3) break;
+        if (!cards.some(c => c.chunk.toLowerCase() === fallback.chunk.toLowerCase())) {
+          const match1A = theme.stage1A.find(x => x.chunk.toLowerCase() === fallback.chunk.toLowerCase());
+          cards.push({
+            chunk: fallback.chunk,
+            meaning: fallback.meaning,
+            full: match1A ? match1A.full : theme.stage3B.goldenSentence,
+            source: '本轮巩固精选'
+          });
+        }
+      }
+      return cards.slice(0, 3);
+    }
+
+    function markStage4ShadowDone() {
+      abState.s4Shadowed = true;
+      const golden = (abState.s3bFeedback && abState.s3bFeedback.nativeUpgrade) || getActiveMiniBatchTheme().stage3B.goldenSentence;
+      speakRawChunk(golden);
+      renderScenarioAbStage();
+    }
+
+    function completeTodayErrorLoop() {
+      const cards = buildStage4WakeupCards();
+      const existing = loadSpeedrunErrorLoop();
+      const merged = [...cards];
+      existing.forEach(item => {
+        if (merged.length < 8 && !merged.some(m => m.chunk.toLowerCase() === String(item.chunk || '').toLowerCase())) {
+          merged.push(item);
+        }
+      });
+      saveSpeedrunErrorLoop(merged);
+      abState.s4LoopSaved = true;
+      abState.completedStages[4] = true;
+      clearInterval(abState.timerId);
+      abState.timerId = null;
+      updateScenarioAbHeader();
+      renderScenarioAbStage();
+      showToast('🌅 今日闭环完成！已将 3 个唤醒语块写入明日微循环');
+    }
+
+    // ---- Main Renderer ----
+    function renderScenarioAbStage() {
+      const stage = document.getElementById('scenario-ab-stage');
+      if (!stage) return;
+      const theme = getActiveMiniBatchTheme();
+
+      // Stage 0: 15-Min Mini-Batch Briefing & Theme Picker
+      if (abState.stage === 0) {
+        const carryHtml = abState.yesterdayCarryOver.length ? `
+          <div class="p-3 rounded-2xl bg-amber-400/10 border border-amber-400/35 space-y-1.5">
+            <div class="text-[11px] font-extrabold text-amber-600">🔁 昨日误差回流 · 自动混入今日微循环</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${abState.yesterdayCarryOver.slice(0, 4).map(c => `
+                <span class="px-2 py-0.5 rounded-lg bg-amber-400/15 border border-amber-400/30 text-[11px] font-bold text-obsidian-ink">${escapeHtmlStr(c.chunk)}</span>
+              `).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        stage.innerHTML = `
+          <div class="bento-glass rounded-[26px] p-5 space-y-4 page-enter">
+            <div class="space-y-1.5">
+              <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-obsidian-mint">15-MIN MINI-BATCH · 黄金比例 5-5-4-1</span>
+              <h3 class="text-lg font-extrabold text-obsidian-ink tracking-tight">选择今日单主题微循环</h3>
+              <p class="text-xs text-obsidian-sage leading-relaxed">
+                15 分钟内死磕同一个高频社交功能：前 5 分钟盲猜与听觉冲击，中间 5 分钟脚手架跟读，最后 4 分钟脱离提示实战，1 分钟误差回流。
+              </p>
+            </div>
+
+            ${carryHtml}
+
+            <div class="space-y-2.5">
+              ${MINIBATCH_THEMES.map(t => {
+                const selected = t.id === abState.themeId;
+                return `
+                  <button type="button" onclick="selectSpeedrunTheme('${t.id}')" class="w-full text-left p-4 rounded-2xl border transition cursor-pointer space-y-1.5 ${selected ? 'bg-emerald-500/15 border-emerald-400/60' : 'bg-white/[0.04] border-white/10 hover:bg-white/[0.08]'}">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[10.5px] font-extrabold text-obsidian-mint">${escapeHtmlStr(t.badge)}</span>
+                      <span class="text-[11px] font-extrabold ${selected ? 'text-obsidian-mint' : 'text-obsidian-sage'}">${selected ? '✓ 已选主题' : '切换'}</span>
+                    </div>
+                    <div class="text-sm font-extrabold text-obsidian-ink">${escapeHtmlStr(t.title)}</div>
+                    <div class="text-[11px] text-obsidian-sage leading-relaxed">${escapeHtmlStr(t.subtitle)}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-left">
+              <div class="p-2.5 rounded-xl bg-black/20 border border-white/10">
+                <div class="text-[10px] font-mono font-bold text-obsidian-mint">00:00 – 05:00 · 预训练</div>
+                <div class="text-[11px] font-bold text-obsidian-ink mt-0.5">盲猜 12 + 狙击 8 + 听觉截断 10</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-black/20 border border-white/10">
+                <div class="text-[10px] font-mono font-bold text-amber-500">05:00 – 10:00 · SFT</div>
+                <div class="text-[11px] font-bold text-obsidian-ink mt-0.5">意图范本 + 骨架3遍跟读 + 45s仿写</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-black/20 border border-white/10">
+                <div class="text-[10px] font-mono font-bold text-violet-400">10:00 – 14:00 · RLHF</div>
+                <div class="text-[11px] font-bold text-obsidian-ink mt-0.5">A/B 逆向标注 + 30s 高压实战</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-black/20 border border-white/10">
+                <div class="text-[10px] font-mono font-bold text-sky-400">14:00 – 15:00 · 闭环</div>
+                <div class="text-[11px] font-bold text-obsidian-ink mt-0.5">明日唤醒卡自动写入下轮循环</div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="beginMiniBatchSession()"
+              class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-sm font-extrabold shadow-lg transition cursor-pointer"
+            >
+              ⚡ 开始 15 分钟微循环
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Stage 1: Pre-training (1A / 1B / 1C)
+      if (abState.stage === 1) {
+        const subTabs = [
+          { id: '1A', label: '1A 语块盲猜 (12)' },
+          { id: '1B', label: '1B 误差狙击 (8)' },
+          { id: '1C', label: '1C 听觉截断 (10)' }
+        ];
+        const subTabHtml = `
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            ${subTabs.map(st => `
+              <button type="button" onclick="jumpSpeedrunStage(1, '${st.id}')" class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${abState.subStep === st.id ? 'bg-emerald-500/20 border-emerald-400/50 text-obsidian-ink' : 'bg-white/[0.04] border-white/10 text-obsidian-sage'}">${st.label}</button>
+            `).join('')}
+          </div>
+        `;
+
+        if (abState.subStep === '1A') {
+          const q = theme.stage1A[abState.s1Index];
+          const isRight = abState.s1Picked === q.answer;
+          const blankHtml = abState.s1Answered
+            ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/25 border border-emerald-400/60 text-obsidian-mint font-extrabold">${escapeHtmlStr(q.answer)}</span>`
+            : `<span class="inline-block min-w-[68px] border-b-2 border-emerald-400/70 text-center text-emerald-400 font-mono">___</span>`;
+
+          stage.innerHTML = `
+            ${subTabHtml}
+            <div class="bento-glass rounded-[26px] p-5 space-y-4 ${abState.s1WrongShake ? 'speedrun-shake' : 'page-enter'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-obsidian-mint">PRE-TRAINING · 语块盲猜接龙</span>
+                <span class="text-[11px] font-mono font-bold text-obsidian-sage">${abState.s1Index + 1} / ${theme.stage1A.length} · <span id="s1-pace-text">${abState.cardSecondsLeft}s</span></span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div id="s1-pace-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-700" style="width:${(abState.cardSecondsLeft / 10) * 100}%"></div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-black/20 border border-white/10 text-base sm:text-lg font-extrabold text-obsidian-ink leading-relaxed">
+                “${escapeHtmlStr(q.before)}${blankHtml}${escapeHtmlStr(q.after)}”
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                ${q.options.map(opt => {
+                  let cls = 'bg-white/[0.06] hover:bg-white/[0.13] border-white/15 text-obsidian-ink';
+                  if (abState.s1Answered) {
+                    if (opt === q.answer) cls = 'bg-emerald-500/25 border-emerald-400 text-obsidian-mint';
+                    else if (opt === abState.s1Picked) cls = 'bg-rose-500/20 border-rose-400 text-rose-400';
+                    else cls = 'bg-black/15 border-white/5 text-obsidian-sage opacity-50';
+                  }
+                  return `
+                    <button type="button" onclick="pickStage1AOption('${escapeJsSingleAttr(opt)}')" ${abState.s1Answered ? 'disabled' : ''} class="py-3.5 px-2 rounded-2xl border text-sm font-extrabold transition cursor-pointer ${cls}">
+                      ${escapeHtmlStr(opt)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${abState.s1Answered ? `
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  <span class="text-xs font-extrabold ${isRight ? 'text-obsidian-mint' : 'text-amber-500'}">
+                    ${isRight ? '⚡ 直觉命中' : `🔁 误差校准：${escapeHtmlStr(q.chunk)}（已记入错题）`}
+                  </span>
+                  <button type="button" onclick="nextStage1Item()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-extrabold text-obsidian-ink cursor-pointer">
+                    下一题 →
+                  </button>
+                </div>
+              ` : `
+                <div class="text-[11px] text-obsidian-sage text-center">凭第一直觉 3 秒点选 · 无语法弹窗，靠误差微调语感</div>
+              `}
+            </div>
+          `;
+          return;
+        }
+
+        if (abState.subStep === '1B') {
+          const q = theme.stage1B[abState.s1Index];
+          const isRight = abState.s1Picked === q.correct;
+          const pair = (abState.s1Index % 2 === 0) ? [q.correct, q.trap] : [q.trap, q.correct];
+          stage.innerHTML = `
+            ${subTabHtml}
+            <div class="bento-glass rounded-[26px] p-5 space-y-4 ${abState.s1WrongShake ? 'speedrun-shake' : 'page-enter'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-amber-500">SURPRISAL TRAINING · 反直觉误差狙击</span>
+                <span class="text-[11px] font-mono font-bold text-obsidian-sage">${abState.s1Index + 1} / ${theme.stage1B.length} · <span id="s1-pace-text">${abState.cardSecondsLeft}s</span></span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div id="s1-pace-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-700" style="width:${(abState.cardSecondsLeft / 10) * 100}%"></div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-black/20 border border-white/10 space-y-1">
+                <div class="text-[11px] font-bold text-amber-500">🎯 语境信号</div>
+                <div class="text-base font-extrabold text-obsidian-ink">「${escapeHtmlStr(q.cue)}」</div>
+              </div>
+
+              <div class="space-y-2.5">
+                ${pair.map(opt => {
+                  let cls = 'bg-white/[0.06] hover:bg-white/[0.12] border-white/15 text-obsidian-ink';
+                  if (abState.s1Answered) {
+                    if (opt === q.correct) cls = 'bg-emerald-500/20 border-emerald-400 text-obsidian-mint';
+                    else if (opt === abState.s1Picked) cls = 'bg-rose-500/20 border-rose-400 text-rose-400';
+                    else cls = 'bg-black/15 border-white/10 opacity-55';
+                  }
+                  return `
+                    <button type="button" onclick="pickStage1BOption('${escapeJsSingleAttr(opt)}')" ${abState.s1Answered ? 'disabled' : ''} class="w-full text-left p-4 rounded-2xl border text-sm font-extrabold transition cursor-pointer ${cls}">
+                      ${escapeHtmlStr(opt)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${abState.s1Answered ? `
+                <div class="p-3.5 rounded-2xl bg-black/25 border border-white/15 space-y-2 page-enter">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold ${isRight ? 'text-obsidian-mint' : 'text-amber-500'}">
+                      ${isRight ? '✨ 躲过中式直译陷阱！' : '⚡ 画面冲击对比（已记入错题）'}
+                    </span>
+                    <button type="button" onclick="speakRawChunk('${escapeJsSingleAttr(q.full)}', this)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-[11px] font-bold text-obsidian-mint cursor-pointer">🔊 听原声</button>
+                  </div>
+                  <div class="text-xs font-bold text-obsidian-mint">${escapeHtmlStr(q.correctVisual)}</div>
+                  <div class="text-xs text-rose-400">${escapeHtmlStr(q.trapVisual)}</div>
+                  <div class="text-xs text-obsidian-ink/90 pt-1 border-t border-white/10">“${escapeHtmlStr(q.full)}”</div>
+                </div>
+                <button type="button" onclick="nextStage1Item()" class="primary-cta-btn w-full py-3 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-sm font-extrabold cursor-pointer">
+                  下一题 →
+                </button>
+              ` : ''}
+            </div>
+          `;
+          return;
+        }
+
+        // 1C: Audio-First Cloze
+        const q = theme.stage1C[abState.s1Index];
+        stage.innerHTML = `
+          ${subTabHtml}
+          <div class="bento-glass rounded-[26px] p-5 space-y-4 page-enter">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-sky-400">AUDIO-FIRST CLOZE · 听觉截断预测</span>
+              <span class="text-[11px] font-mono font-bold text-obsidian-sage">${abState.s1Index + 1} / ${theme.stage1C.length}</span>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-black/20 border border-white/10 text-xs font-semibold text-obsidian-sage">
+              🎧 语境：${escapeHtmlStr(q.contextCn)}
+            </div>
+
+            <!-- Waveform Box -->
+            <div class="p-5 rounded-[22px] bg-gradient-to-br from-emerald-500/10 to-sky-500/10 border border-emerald-400/25 flex flex-col items-center space-y-3">
+              <div id="s1c-wave-box" class="flex items-center justify-center gap-1.5 h-12 ${abState.s1AudioPlaying ? 'speedrun-wave-active' : ''}">
+                ${[24, 38, 18, 44, 30, 42, 22, 36, 46, 28, 34, 18].map(h => `<span class="speedrun-wave-bar" style="height:${h}px"></span>`).join('')}
+              </div>
+              <div class="text-xs font-bold text-obsidian-ink text-center">
+                ${abState.s1AudioRevealed
+                  ? `“${escapeHtmlStr(q.prefixDisplay)} <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-obsidian-mint">${escapeHtmlStr(q.hiddenChunk)}</span> ${escapeHtmlStr(q.suffixDisplay)}”`
+                  : `“${escapeHtmlStr(q.prefixDisplay)} <span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-500 font-mono">[ 🔇 消音截断 ]</span> ...”`}
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="playStage1CClip(this)" class="px-4 py-2 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] border border-white/15 text-xs font-extrabold text-obsidian-ink cursor-pointer">
+                  ▶️ 播放截断原声
+                </button>
+                ${!abState.s1AudioRevealed ? `
+                  <button type="button" onclick="revealStage1CAudio()" class="px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">
+                    👁️ 核对完整原声
+                  </button>
+                ` : `
+                  <button type="button" onclick="speakRawChunk('${escapeJsSingleAttr(q.full)}', this)" class="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-extrabold text-obsidian-mint cursor-pointer">
+                    🔊 再听连读重音
+                  </button>
+                `}
+              </div>
+            </div>
+
+            ${abState.s1AudioRevealed ? `
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="rateStage1C(false)" class="py-3 rounded-2xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-xs font-extrabold text-amber-500 cursor-pointer">
+                  ⚡ 刚才卡壳了（记入错题）
+                </button>
+                <button type="button" onclick="rateStage1C(true)" class="py-3 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-xs font-extrabold text-obsidian-mint cursor-pointer">
+                  ✅ 顺着节奏秒接上了
+                </button>
+              </div>
+            ` : `
+              <div class="text-[11px] text-obsidian-sage text-center">先听截断音频，在心里（或轻声）顺着语调补出被消音的语块，再点击核对原声</div>
+            `}
+          </div>
+        `;
+        return;
+      }
+
+      // Stage 2: SFT (2A / 2B / 2C)
+      if (abState.stage === 2) {
+        const subTabs = [
+          { id: '2A', label: '2A 意图—范本 (3)' },
+          { id: '2B', label: '2B 骨架填词与跟读' },
+          { id: '2C', label: '2C 近邻仿写 (45s)' }
+        ];
+        const subTabHtml = `
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            ${subTabs.map(st => `
+              <button type="button" onclick="jumpSpeedrunStage(2, '${st.id}')" class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${abState.subStep === st.id ? 'bg-amber-400/20 border-amber-400/50 text-obsidian-ink' : 'bg-white/[0.04] border-white/10 text-obsidian-sage'}">${st.label}</button>
+            `).join('')}
+          </div>
+        `;
+
+        if (abState.subStep === '2A') {
+          const demo = theme.stage2A[abState.s2aIndex] || theme.stage2A[0];
+          let highlighted = escapeHtmlStr(demo.sentence);
+          demo.highlights.forEach(h => {
+            const safeH = escapeHtmlStr(h);
+            const jsH = escapeJsSingleAttr(h);
+            highlighted = highlighted.replace(safeH, `<button type="button" onclick="speakRawChunk('${jsH}', this)" class="inline px-1.5 py-0.5 mx-0.5 rounded-lg bg-emerald-500/20 border-b-2 border-emerald-400 text-obsidian-mint font-extrabold cursor-pointer">${safeH}</button>`);
+          });
+
+          stage.innerHTML = `
+            ${subTabHtml}
+            <div class="bento-glass rounded-[26px] p-5 space-y-4 page-enter">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-amber-500">SFT · 意图—范本配对 (${abState.s2aIndex + 1}/${theme.stage2A.length})</span>
+                <div class="flex items-center gap-1">
+                  ${theme.stage2A.map((_, i) => `
+                    <button type="button" onclick="setStage2AIndex(${i})" class="w-6 h-6 rounded-lg text-[11px] font-extrabold border cursor-pointer ${i === abState.s2aIndex ? 'bg-amber-400/25 border-amber-400 text-obsidian-ink' : 'bg-white/[0.05] border-white/10 text-obsidian-sage'}">${i + 1}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="p-3 rounded-2xl bg-amber-400/12 border border-amber-400/35 text-xs font-extrabold text-amber-600">
+                🎯 【意图：${escapeHtmlStr(demo.intent)}】
+              </div>
+
+              <div class="p-4 rounded-2xl bg-black/20 border border-white/10 text-[15px] font-bold text-obsidian-ink leading-relaxed">
+                “${highlighted}”
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="speakSpeedrunSlow('${escapeJsSingleAttr(demo.sentence)}', this)" class="flex-1 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-xs font-extrabold text-obsidian-ink cursor-pointer">
+                  🐢 慢速精听 (0.76x)
+                </button>
+                <button type="button" onclick="speakRawChunk('${escapeJsSingleAttr(demo.sentence)}', this)" class="flex-1 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-extrabold text-obsidian-mint cursor-pointer">
+                  🔊 常速原声 (1.0x)
+                </button>
+              </div>
+
+              <div class="text-xs text-obsidian-sage leading-relaxed">💡 ${escapeHtmlStr(demo.noteCn)}</div>
+
+              <div class="flex gap-2">
+                ${abState.s2aIndex + 1 < theme.stage2A.length ? `
+                  <button type="button" onclick="setStage2AIndex(${abState.s2aIndex + 1})" class="primary-cta-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-white text-sm font-extrabold cursor-pointer">
+                    下一组意图范本 (${abState.s2aIndex + 2}/${theme.stage2A.length}) →
+                  </button>
+                ` : `
+                  <button type="button" onclick="jumpSpeedrunStage(2, '2B')" class="primary-cta-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-sm font-extrabold cursor-pointer">
+                    进入 2B：骨架填词与 3 遍跟读 →
+                  </button>
+                `}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        if (abState.subStep === '2B') {
+          const f = theme.stage2B;
+          const pct = Math.round((abState.s2bShadowCount / 3) * 100);
+          stage.innerHTML = `
+            ${subTabHtml}
+            <div class="bento-glass rounded-[26px] p-5 space-y-4 page-enter">
+              <div class="space-y-1">
+                <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-amber-500">SFT · 骨架填词与 3 遍影子跟读</span>
+                <div class="text-xs text-obsidian-sage">把你真实生活中的事务填进原生骨架，再跟着原声顺嘴跟读 3 遍。</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-black/20 border border-white/10 space-y-3 text-sm font-bold text-obsidian-ink leading-relaxed">
+                <div>
+                  ${escapeHtmlStr(f.beforeSlot1)}
+                  <input id="s2b-slot1-input" type="text" value="${escapeHtmlStr(abState.s2bSlot1)}" placeholder="${escapeHtmlStr(f.slot1Placeholder)}" class="inline-block w-44 max-w-full px-2.5 py-1 mx-1 my-1 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-xs font-extrabold text-obsidian-mint focus:outline-none" />
+                  ${escapeHtmlStr(f.betweenSlots)}
+                  <input id="s2b-slot2-input" type="text" value="${escapeHtmlStr(abState.s2bSlot2)}" placeholder="${escapeHtmlStr(f.slot2Placeholder)}" class="inline-block w-40 max-w-full px-2.5 py-1 mx-1 my-1 rounded-xl bg-amber-400/15 border border-amber-400/50 text-xs font-extrabold text-amber-500 focus:outline-none" />
+                  ${escapeHtmlStr(f.afterSlot2)}
+                </div>
+                <div class="space-y-1.5 pt-1 border-t border-white/10">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10.5px] text-obsidian-sage">空 1 速填：</span>
+                    ${f.slot1Presets.map(p => `<button type="button" onclick="setStage2BPreset(1, '${escapeJsSingleAttr(p)}')" class="px-2 py-0.5 rounded-lg bg-white/[0.06] hover:bg-emerald-500/20 text-[10.5px] font-semibold text-obsidian-ink cursor-pointer">${escapeHtmlStr(p)}</button>`).join('')}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10.5px] text-obsidian-sage">空 2 速填：</span>
+                    ${f.slot2Presets.map(p => `<button type="button" onclick="setStage2BPreset(2, '${escapeJsSingleAttr(p)}')" class="px-2 py-0.5 rounded-lg bg-white/[0.06] hover:bg-amber-400/20 text-[10.5px] font-semibold text-obsidian-ink cursor-pointer">${escapeHtmlStr(p)}</button>`).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" onclick="synthesizeStage2BSentence()" class="w-full py-2.5 rounded-2xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/45 text-xs font-extrabold text-obsidian-ink cursor-pointer">
+                ✨ 合成我的专属地道句
+              </button>
+
+              ${abState.s2bSynthesized ? `
+                <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/35 space-y-3 page-enter">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-extrabold text-obsidian-mint">🎯 你的专属句子</span>
+                    <button type="button" onclick="speakRawChunk('${escapeJsSingleAttr(abState.s2bSynthesized)}', this)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-[11px] font-bold text-obsidian-mint cursor-pointer">🔊 原声领读</button>
+                  </div>
+                  <div class="text-sm font-extrabold text-obsidian-ink leading-relaxed">“${escapeHtmlStr(abState.s2bSynthesized)}”</div>
+
+                  <!-- 3x Shadowing Progress -->
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px] font-bold">
+                      <span class="text-obsidian-sage">🗣️ 3 遍影子跟读进度</span>
+                      <span class="text-obsidian-mint font-mono">${abState.s2bShadowCount} / 3 遍</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-300" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+
+                  <div id="s2b-live-transcript" class="text-[11px] text-obsidian-sage min-h-[16px]">
+                    ${abState.s2bRecording ? '🎙️ 正在聆听你的跟读节奏... 说完松开（或再次点击）' : (abState.s2bTranscript ? `🎙️ 上次识别：“${escapeHtmlStr(abState.s2bTranscript)}”` : '按住下方话筒跟着原声节奏顺嘴说满 3 遍')}
+                  </div>
+
+                  <button
+                    type="button"
+                    onpointerdown="startSpeedrunVoiceCapture('2B')"
+                    onpointerup="stopSpeedrunVoiceCapture(false, '2B')"
+                    class="w-full py-3.5 rounded-2xl text-sm font-extrabold transition select-none touch-none cursor-pointer ${abState.s2bRecording ? 'bg-rose-500 text-white shadow-lg scale-[0.99]' : 'bg-white/[0.1] hover:bg-white/[0.16] border border-white/20 text-obsidian-ink'}"
+                  >
+                    ${abState.s2bRecording ? '🔴 正在跟读... 松开计入 1 遍' : (abState.s2bShadowCount >= 3 ? '🏆 已完成 3/3 遍跟读（可继续练）' : `🎙️ 按住跟读（第 ${abState.s2bShadowCount + 1} / 3 遍）`)}
+                  </button>
+
+                  <button type="button" onclick="jumpSpeedrunStage(2, '2C')" class="primary-cta-btn w-full py-3 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-sm font-extrabold cursor-pointer">
+                    ${abState.s2bShadowCount >= 3 ? '口腔已热身！进入 2C 近邻仿写 →' : '跳过剩余跟读，直接进 2C 仿写 →'}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+          return;
+        }
+
+        // 2C: 1-to-1 Imitation (45s)
+        const c = theme.stage2C;
+        const lowerAns = (abState.s2cInput || '').toLowerCase();
+        const hitCapsules = c.capsules.filter(cap => lowerAns.includes(cap.toLowerCase()));
+        stage.innerHTML = `
+          ${subTabHtml}
+          <div class="bento-glass rounded-[26px] p-5 space-y-4 page-enter">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-amber-500">1-TO-1 IMITATION · 近邻场景仿写</span>
+              <span id="s2c-timer-badge" class="text-[11px] font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-500">⏱ ${abState.s2cTimeLeft}s</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-black/20 border border-white/10 space-y-1">
+              <div class="text-[11px] font-bold text-amber-500">🎬 拆掉一半辅助轮</div>
+              <div class="text-sm font-extrabold text-obsidian-ink leading-relaxed">【场景：${escapeHtmlStr(c.scenarioCn)}】</div>
+              <div class="text-[11px] text-obsidian-sage">在 45 秒内打出 1–2 句完整回复，要求至少嵌入 1 个底部胶囊语块。</div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-bold text-obsidian-sage">💊 可用胶囊（点击插入）：</span>
+              ${c.capsules.map(cap => `
+                <button type="button" onclick="insertStage2CCapsule('${escapeJsSingleAttr(cap)}')" class="px-3 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-extrabold text-obsidian-mint cursor-pointer">${escapeHtmlStr(cap)}</button>
+              `).join('')}
+            </div>
+
+            <textarea
+              id="s2c-reply-input"
+              rows="3"
+              oninput="setStage2CInput(this.value)"
+              placeholder="输入你的 1–2 句英文回复（支持直接用 iPhone 键盘听写）..."
+              class="w-full p-3.5 rounded-2xl bg-black/25 border border-white/15 text-sm text-obsidian-ink placeholder:text-obsidian-sage/60 focus:outline-none focus:border-emerald-400"
+            >${escapeHtmlStr(abState.s2cInput)}</textarea>
+
+            ${!abState.s2cSubmitted ? `
+              <button type="button" onclick="submitStage2CImitation()" class="primary-cta-btn w-full py-3 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-sm font-extrabold cursor-pointer">
+                提交仿写并核对母语范本
+              </button>
+            ` : `
+              <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/35 space-y-2.5 page-enter">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold ${hitCapsules.length ? 'text-obsidian-mint' : 'text-amber-500'}">
+                    ${hitCapsules.length ? `✅ 成功嵌入语块：${hitCapsules.join(' / ')}` : '💡 本次未检测到胶囊语块，看看母语者怎么自然嵌入：'}
+                  </span>
+                  <button type="button" onclick="speakRawChunk('${escapeJsSingleAttr(c.reference)}', this)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-[11px] font-bold text-obsidian-mint cursor-pointer">🔊 听范本</button>
+                </div>
+                <div class="text-xs font-bold text-obsidian-ink leading-relaxed">“${escapeHtmlStr(c.reference)}”</div>
+              </div>
+              <button type="button" onclick="jumpSpeedrunStage(3, '3A')" class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white text-sm font-extrabold cursor-pointer">
+                撤掉所有提示！进入第三阶段 RLHF 实战 →
+              </button>
+            `}
+          </div>
+        `;
+        return;
+      }
+
+      // Stage 3: RLHF (3A Reverse Annotation / 3B Roleplay)
+      if (abState.stage === 3) {
+        const subTabs = [
+          { id: '3A', label: '3A 逆向标注热身 (1)' },
+          { id: '3B', label: '3B 高压语音实战 (30s)' }
+        ];
+        const subTabHtml = `
+          <div class="flex items-center gap-1.5">
+            ${subTabs.map(st => `
+              <button type="button" onclick="jumpSpeedrunStage(3, '${st.id}')" class="px-3 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${abState.subStep === st.id ? 'bg-violet-500/20 border-violet-400/50 text-obsidian-ink' : 'bg-white/[0.04] border-white/10 text-obsidian-sage'}">${st.label}</button>
+            `).join('')}
+          </div>
+        `;
+
+        if (abState.subStep === '3A') {
+          const r = theme.stage3A;
+          const optA = abState.s3aOrder[0] === 'native' ? r.nativeVersion : r.stiffVersion;
+          const optB = abState.s3aOrder[1] === 'native' ? r.nativeVersion : r.stiffVersion;
+          const correctLetter = abState.s3aOrder[0] === 'native' ? 'A' : 'B';
+          const answered = Boolean(abState.s3aPicked);
+          const isRight = abState.s3aPicked === correctLetter;
+
+          const renderCard = (letter, text) => {
+            const isWin = letter === correctLetter;
+            const isPicked = abState.s3aPicked === letter;
+            let cls = 'bg-white/[0.04] hover:bg-white/[0.09] border-white/15';
+            let tag = '';
+            if (answered) {
+              if (isWin) {
+                cls = 'bg-emerald-500/15 border-emerald-400/60';
+                tag = '<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-obsidian-mint">✓ 直接、克制且有礼貌</span>';
+              } else if (isPicked) {
+                cls = 'bg-rose-500/15 border-rose-400/55';
+                tag = '<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400">✗ 过度客套/客服腔</span>';
+              } else {
+                cls = 'bg-black/15 border-white/10 opacity-60';
+              }
+            }
+            return `
+              <button type="button" onclick="pickScenarioAbChoice('${letter}')" ${answered ? 'disabled' : ''} class="w-full text-left p-4 rounded-2xl border transition space-y-2 ${cls} ${answered ? 'cursor-default' : 'cursor-pointer'}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-extrabold bg-white/10 text-obsidian-ink">${letter}</span>
+                  ${tag}
+                </div>
+                <div class="text-[13px] font-bold text-obsidian-ink leading-relaxed">“${escapeHtmlStr(text)}”</div>
+              </button>
+            `;
+          };
+
+          stage.innerHTML = `
+            ${subTabHtml}
+            <div class="bento-glass rounded-[26px] p-5 space-y-3.5 page-enter">
+              <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-violet-400">RLHF · 逆向标注热身（先当一次母语裁判）</span>
+              <div class="p-3.5 rounded-2xl bg-black/20 border border-white/10 text-xs font-extrabold text-obsidian-ink leading-relaxed">
+                📍 场景：${escapeHtmlStr(r.scenarioCn)}
+              </div>
+              <div class="space-y-2.5">
+                ${renderCard('A', optA)}
+                ${renderCard('B', optB)}
+              </div>
+              ${answered ? `
+                <div class="p-3.5 rounded-2xl border space-y-2 page-enter ${isRight ? 'bg-emerald-500/10 border-emerald-400/35' : 'bg-amber-400/10 border-amber-400/35'}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold ${isRight ? 'text-obsidian-mint' : 'text-amber-500'}">
+                      ${isRight ? '✨ 审美校准命中！' : `⚡ 标注揭晓：更得体的是 Version ${correctLetter}`}
+                    </span>
+                    <button type="button" onclick="speakRawChunk('${escapeJsSingleAttr(r.nativeVersion)}', this)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-[11px] font-bold text-obsidian-mint cursor-pointer">🔊 听地道版</button>
+                  </div>
+                  <div class="text-[11.5px] text-obsidian-ink/90 leading-relaxed">✅ <b>赢在哪：</b>${escapeHtmlStr(r.whyNative)}</div>
+                  <div class="text-[11.5px] text-obsidian-sage leading-relaxed">❌ <b>另一版问题：</b>${escapeHtmlStr(r.whyStiff)}</div>
+                </div>
+                <button type="button" onclick="jumpSpeedrunStage(3, '3B')" class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white text-sm font-extrabold cursor-pointer">
+                  进入 3B：高压微场景 30s 实战 →
+                </button>
+              ` : ''}
+            </div>
+          `;
+          return;
+        }
+
+        // 3B: High-Pressure Micro-Scenario Roleplay + 3-Dimension Rubric
+        const b = theme.stage3B;
+        const fb = abState.s3bFeedback;
+        stage.innerHTML = `
+          ${subTabHtml}
+          <div class="bento-glass rounded-[26px] p-5 space-y-4 page-enter">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-violet-400">RLHF · 高压微场景语音实战（零提示）</span>
+              <span id="s3b-timer-badge" class="text-[11px] font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-400">⏱ ${abState.s3bTimeLeft}s</span>
+            </div>
+
+            <!-- Simulated WeChat / Voice Message Bubble -->
+            <div class="p-4 rounded-2xl bg-black/25 border border-white/10 space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-violet-500/20 border border-violet-400/40 flex items-center justify-center text-base">${b.partnerAvatar}</div>
+                <div>
+                  <div class="text-xs font-extrabold text-obsidian-ink">${escapeHtmlStr(b.partnerRole)}</div>
+                  <div class="text-[10.5px] text-obsidian-sage">${escapeHtmlStr(b.contextCn)}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="speakRawChunk('${escapeJsSingleAttr(b.partnerLine)}', this)" class="flex-1 flex items-center justify-between px-4 py-2.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-extrabold text-obsidian-ink cursor-pointer">
+                  <span>🔊 播放对方语音消息</span>
+                  <span class="font-mono text-obsidian-mint">5"</span>
+                </button>
+                <button type="button" onclick="toggleStage3BSubtitle()" class="px-3 py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-[11px] font-bold text-obsidian-sage cursor-pointer">
+                  ${abState.s3bShowSubtitle ? '隐藏字幕' : '看字幕'}
+                </button>
+              </div>
+              ${abState.s3bShowSubtitle ? `
+                <div class="p-2.5 rounded-xl bg-white/[0.05] text-xs font-semibold text-obsidian-ink/90 leading-relaxed">“${escapeHtmlStr(b.partnerLine)}”</div>
+              ` : ''}
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${b.goals.map((g, i) => `<span class="px-2 py-0.5 rounded-lg bg-violet-500/15 border border-violet-400/30 text-[10.5px] font-bold text-obsidian-ink">🎯 目标 ${i + 1}：${escapeHtmlStr(g)}</span>`).join('')}
+              </div>
+            </div>
+
+            ${!fb ? `
+              <div class="space-y-2.5">
+                <button
+                  type="button"
+                  onclick="toggleStage3BVoice()"
+                  class="w-full py-3.5 rounded-2xl text-sm font-extrabold transition cursor-pointer ${abState.s3bRecording ? 'bg-rose-500 text-white shadow-lg' : 'bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/45 text-obsidian-ink'}"
+                >
+                  ${abState.s3bRecording ? '🔴 正在听写语音... 点击停止' : '🎙️ 点击语音口述（或直接下方输入）'}
+                </button>
+
+                <textarea
+                  id="s3b-reply-input"
+                  rows="3"
+                  oninput="setStage3BInput(this.value)"
+                  placeholder="无提示自由输出你的协商回复（30 秒内交卷）..."
+                  class="w-full p-3.5 rounded-2xl bg-black/25 border border-white/15 text-sm text-obsidian-ink placeholder:text-obsidian-sage/60 focus:outline-none focus:border-violet-400"
+                >${escapeHtmlStr(abState.s3bInput)}</textarea>
+
+                <div class="flex gap-2">
+                  <button type="button" onclick="fillStage3BSample()" class="px-3 py-3 rounded-2xl bg-white/[0.06] border border-white/10 text-[11px] font-bold text-obsidian-sage cursor-pointer">
+                    填入示例试测
+                  </button>
+                  <button type="button" onclick="submitStage3BRoleplay()" ${abState.s3bLoading ? 'disabled' : ''} class="primary-cta-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white text-sm font-extrabold cursor-pointer">
+                    ${abState.s3bLoading ? '⏳ 正在生成 RLHF 三维诊断...' : '交卷 · 生成 RLHF 评分卡'}
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <!-- 3-Dimension RLHF Rubric Card -->
+              <div class="space-y-2.5 page-enter">
+                <div class="p-3.5 rounded-2xl bg-black/25 border border-emerald-400/35 space-y-2">
+                  <div class="text-xs font-extrabold text-obsidian-mint">📋 RLHF 三维诊断卡</div>
+                  <div class="text-xs text-obsidian-ink leading-relaxed"><b>1. 目标达成（${fb.goalStatus}）：</b>${escapeHtmlStr(fb.goalText)}</div>
+                  <div class="text-xs text-obsidian-ink leading-relaxed"><b>2. 语气匹配（${fb.toneStatus}）：</b>${escapeHtmlStr(fb.toneText)}</div>
+                  <div class="text-xs text-obsidian-sage leading-relaxed"><b>3. 母语自然度：</b>${escapeHtmlStr(fb.naturalTip)}</div>
+                </div>
+
+                <!-- Side-by-Side Same-Screen Comparison -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-400/30 space-y-1">
+                    <div class="text-[10.5px] font-extrabold text-rose-400">你的实战原句</div>
+                    <div class="text-xs text-obsidian-ink/90 leading-relaxed">“${escapeHtmlStr(fb.userOriginal)}”</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-emerald-500/12 border border-emerald-400/45 space-y-1.5">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-[10.5px] font-extrabold text-obsidian-mint">✨ 母语黄金重构版</span>
+                      <button type="button" onclick="speakRawChunk('${escapeJsSingleAttr(fb.nativeUpgrade)}', this)" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-[10.5px] font-bold text-obsidian-mint cursor-pointer">🔊 原声对比</button>
+                    </div>
+                    <div class="text-xs font-bold text-obsidian-ink leading-relaxed">“${escapeHtmlStr(fb.nativeUpgrade)}”</div>
+                  </div>
+                </div>
+
+                <button type="button" onclick="jumpSpeedrunStage(4)" class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-sm font-extrabold cursor-pointer">
+                  进入第 4 阶段：生成明日唤醒卡 →
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+        return;
+      }
+
+      // Stage 4: Error Loop (14:00 - 15:00)
+      const wakeupCards = buildStage4WakeupCards();
+      const goldenSentence = (abState.s3bFeedback && abState.s3bFeedback.nativeUpgrade) || theme.stage3B.goldenSentence;
+      const usedSec = Math.max(0, 15 * 60 - abState.secondsLeft);
+      const usedMin = Math.floor(usedSec / 60);
+      const usedRem = usedSec % 60;
+
+      stage.innerHTML = `
+        <div class="bento-glass rounded-[26px] p-5 space-y-4 page-enter">
+          <div class="text-center space-y-1">
+            <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-400/35 text-2xl mx-auto flex items-center justify-center">🌅</div>
+            <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-sky-400">ERROR LOOP · 14:00–15:00 误差回流闭环</div>
+            <h3 class="text-lg font-extrabold text-obsidian-ink">今日「明日唤醒卡」已生成</h3>
+            <p class="text-xs text-obsidian-sage">本轮用时 ${usedMin} 分 ${usedRem} 秒 · 最高连击 🔥 x${abState.maxStreak}</p>
+          </div>
+
+          <!-- Wakeup Cards -->
+          <div class="space-y-2">
+            <div class="text-[11px] font-extrabold text-obsidian-sage">📌 自动提取的 ${wakeupCards.length} 个卡壳/核心语块（明日将混入微循环）：</div>
+            ${wakeupCards.map(c => {
+              const already = rawChunks.some(r => r.chunk.toLowerCase() === String(c.chunk || '').toLowerCase());
+              const safeC = escapeJsSingleAttr(c.chunk);
+              const safeM = escapeJsSingleAttr(c.meaning);
+              const safeF = escapeJsSingleAttr(c.full || goldenSentence);
+              return `
+                <div class="p-3 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-between gap-2">
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-xs font-extrabold text-obsidian-mint">${escapeHtmlStr(c.chunk)}</span>
+                      <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.08] text-obsidian-sage">${escapeHtmlStr(c.source)}</span>
+                    </div>
+                    <div class="text-[11px] text-obsidian-sage">${escapeHtmlStr(c.meaning)}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="speakRawChunk('${safeF}', this)" class="px-2 py-1 rounded-lg bg-white/[0.08] text-[10.5px] text-obsidian-ink cursor-pointer">🔊</button>
+                    <button type="button" onclick="saveDiscourseChunkToRaw('${safeC}', '${safeM}', '${safeF}', this)" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold cursor-pointer ${already ? 'bg-emerald-400/20 text-obsidian-mint' : 'bg-amber-300 text-[#1D1504]'}">${already ? '✓ 已收录' : '＋ 存语块本'}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Final Golden Shadowing -->
+          <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/35 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-obsidian-mint">🗣️ 收尾跟读 1 遍实战优化黄金句</span>
+              <button type="button" onclick="markStage4ShadowDone()" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer ${abState.s4Shadowed ? 'bg-emerald-500 text-white' : 'bg-emerald-500/20 text-obsidian-mint'}">
+                ${abState.s4Shadowed ? '✓ 已跟读' : '🔊 听并跟读 1 遍'}
+              </button>
+            </div>
+            <div class="text-xs font-bold text-obsidian-ink leading-relaxed">“${escapeHtmlStr(goldenSentence)}”</div>
+          </div>
+
+          ${!abState.s4LoopSaved ? `
+            <button type="button" onclick="completeTodayErrorLoop()" class="primary-cta-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-sm font-extrabold shadow-lg cursor-pointer">
+              ✅ 完成今日闭环（写入明日微循环）
+            </button>
+          ` : `
+            <div class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/45 text-center text-xs font-extrabold text-obsidian-mint">
+              🏆 今日 15 分钟微循环已完成！这 ${wakeupCards.length} 个语块已进入明日唤醒队列。
+            </div>
+            <div class="flex gap-2.5">
+              <button type="button" onclick="exitScenarioSpeedrun()" class="flex-1 py-3 rounded-2xl bg-white/[0.08] border border-white/10 text-xs font-bold text-obsidian-ink cursor-pointer">
+                返回实战入口
+              </button>
+              <button type="button" onclick="startScenarioSpeedrun()" class="primary-cta-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-xs font-extrabold cursor-pointer">
+                ⚡ 换个主题再刷一轮
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    Object.assign(window, {
+      startScenarioSpeedrun,
+      exitScenarioSpeedrun,
+      pickScenarioAbChoice,
+      nextScenarioAbQuestion,
+      toggleScenarioAbAutoAudio,
+      finishScenarioSpeedrun,
+      selectSpeedrunTheme,
+      beginMiniBatchSession,
+      jumpSpeedrunStage,
+      pickStage1AOption,
+      pickStage1BOption,
+      playStage1CClip,
+      revealStage1CAudio,
+      rateStage1C,
+      nextStage1Item,
+      setStage2AIndex,
+      setStage2BPreset,
+      synthesizeStage2BSentence,
+      startSpeedrunVoiceCapture,
+      stopSpeedrunVoiceCapture,
+      toggleStage2BShadowManual,
+      insertStage2CCapsule,
+      submitStage2CImitation,
+      toggleStage3BSubtitle,
+      toggleStage3BVoice,
+      submitStage3BRoleplay,
+      markStage4ShadowDone,
+      completeTodayErrorLoop,
+      speakSpeedrunSlow,
+      setStage2CInput,
+      setStage3BInput,
+      fillStage3BSample
     });
   </script>
 
