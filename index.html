@@ -20678,6 +20678,34 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       return catalog;
     }
 
+    const AI_TOPIC_KEYWORD_RULES = [
+      { topicHints: ['职场', '工作', '项目', '商务', '简报', '公关', '客户', '汇报', '会议'], keywords: /\b(meeting|project|deadline|client|boss|colleague|office|schedule|presentation|report|email|salary|interview|team|manager|workplace|agenda|proposal|strategy|roadmap|feedback|collaborate|decision|negotiate|contract|quarterly|stakeholder|kpi)\b|开会|会议|项目|职场|工作|同事|老板|客户|汇报|方案|面试|商务|简报|截止|决定|谈判|协作/i },
+      { topicHints: ['旅行', '出行', '探索', '方位'], keywords: /\b(travel|trip|flight|airport|hotel|train|ticket|luggage|tour|tourist|map|street|bus|subway|metro|taxi|cab|direction|itinerary|boarding|passport|destination|commute|turn left|turn right)\b|旅行|旅游|出行|机场|酒店|机票|火车|地铁|打车|地图|问路|方位|行程|护照/i },
+      { topicHints: ['饮食', '餐厅', '厨房', '烹饪'], keywords: /\b(cook|kitchen|recipe|meal|dinner|lunch|breakfast|restaurant|menu|waiter|dish|delicious|taste|coffee|tea|drink|pizza|bake|fry|boil|ingredient|table for)\b|做饭|烹饪|厨房|餐厅|点餐|点单|美食|咖啡|晚饭|午饭|早餐|味道/i },
+      { topicHints: ['学习', '校园', '学术', '议论', '作文'], keywords: /\b(study|exam|homework|class|classroom|school|college|university|teacher|professor|student|grade|paper|essay|research|thesis|lecture|library|semester|assignment|reading)\b|学习|校园|考试|作业|老师|同学|大学|论文|作文|阅读|课程/i },
+      { topicHints: ['购物', '消费', '需求', '数字'], keywords: /\b(buy|shop|shopping|price|discount|sale|refund|receipt|pay|cash|card|checkout|order|delivery|bank|bill|budget|afford|worth|bargain|cost)\b|买|购物|价格|打折|折扣|退款|付款|现金|消费|预算|账单|银行/i },
+      { topicHints: ['健康', '运动', '身心'], keywords: /\b(health|healthy|doctor|hospital|clinic|medicine|sleep|exercise|gym|workout|tired|exhausted|stress|sick|ill|pain|headache|fever|diet|mental)\b|健康|医生|医院|药|睡觉|运动|健身|累|压力|生病|头疼|身心/i },
+      { topicHints: ['居家', '租房', '邻里', '作息'], keywords: /\b(rent|apartment|flat|house|landlord|roommate|clean|laundry|repair|neighbor|furniture|chore|wake up|bedtime|routine|morning)\b|租房|房东|室友|居家|打扫|洗衣|邻居|作息|起床|家务/i },
+      { topicHints: ['科技', '数码', '社交媒'], keywords: /\b(app|phone|smartphone|computer|laptop|online|internet|software|bug|data|screen|wifi|post|social media|account|password|upload|download|update|digital)\b|手机|电脑|软件|网络|互联网|科技|数码|社交媒体|发帖|账号|屏幕/i },
+      { topicHints: ['电影', '追剧'], keywords: /\b(movie|film|cinema|series|episode|season|actor|actress|director|plot|spoiler|binge|trailer|scene)\b|电影|追剧|剧集|剧情|剧透|导演|演员|影院/i },
+      { topicHints: ['音乐', '演出'], keywords: /\b(music|song|singer|band|concert|live|album|lyrics|melody|guitar|piano|playlist|encore)\b|音乐|歌曲|演唱会|现场|乐队|专辑|歌词/i },
+      { topicHints: ['社交', '人际', '寒暄', '礼貌', '问候', '求助', '确认'], keywords: /\b(friend|party|chat|hang out|sorry|apologize|thank|thanks|please|excuse me|pardon|agree|disagree|opinion|feel|mood|favor|help|welcome|pleasure)\b|朋友|聚会|闲聊|社交|人际|道歉|感谢|礼貌|寒暄|帮忙|感受/i },
+      { topicHints: ['Have / Take / Make'], keywords: /\b(have|has|had|take|takes|took|make|makes|made)\b/i },
+      { topicHints: ['Get / Go / Put'], keywords: /\b(get|gets|got|go|goes|went|put|puts)\b/i }
+    ];
+
+    function scoreTopicSemanticMatch(topicName, combinedText) {
+      let score = 0;
+      const tName = String(topicName || '');
+      for (const rule of AI_TOPIC_KEYWORD_RULES) {
+        const topicMatchesRule = rule.topicHints.some(h => tName.includes(h));
+        if (topicMatchesRule && rule.keywords.test(combinedText)) {
+          score += 10;
+        }
+      }
+      return score;
+    }
+
     function resolveTargetTopicForAiChunk(item) {
       const chunkText = String(item && item.chunk || '').trim();
       const rawZone = String(item && item.zone || '').toLowerCase().trim();
@@ -20698,30 +20726,60 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const topics = SUBCATEGORY_TOPICS[targetSubId] || [];
 
       const rawTopicId = String(item && item.topicId || '').trim();
-      const rawTopicName = String(item && item.topicName || '').trim();
+      const rawTopicName = String(item && item.topicName || '').replace(/^(?:🤖|🌐)\s*/, '').trim();
+      const ex = (item && item.examples && item.examples[0]) || { en: item && item.en || '', cn: item && item.cn || '' };
+      const combinedText = [chunkText, item && item.meaning || '', ex.en || '', ex.cn || ''].join(' ');
+
+      if (zone === 'starter' && rawTopicId && rawTopicId.startsWith('core300_')) {
+        const coreTopics = SUBCATEGORY_TOPICS['starter_0_core300'] || [];
+        const coreMatch = coreTopics.find(t => t.id === rawTopicId);
+        if (coreMatch) {
+          return { zone, cat, subId: 'starter_0_core300', subTitle: '跨场景核心语块', topic: coreMatch };
+        }
+      }
+
       let matchedTopic = null;
 
+      // 1. Direct match inside targetSubId (only trust if it doesn't badly conflict with semantic keywords, or when exact)
       if (rawTopicId) {
-        matchedTopic = topics.find(t => t.id === rawTopicId);
-        if (!matchedTopic) {
-          const suffix = rawTopicId.replace(/^(?:spoken|written)_[1-4]_[a-z]+_/, '');
-          if (suffix && suffix !== rawTopicId) {
-            matchedTopic = topics.find(t => t.id.endsWith(suffix));
-          }
-        }
+        matchedTopic = topics.find(t => t.id === rawTopicId) || null;
       }
       if (!matchedTopic && rawTopicName) {
-        matchedTopic = topics.find(t => t.name === rawTopicName || t.name.includes(rawTopicName) || rawTopicName.includes(t.name));
+        matchedTopic = topics.find(t => t.name === rawTopicName || t.name.includes(rawTopicName) || rawTopicName.includes(t.name)) || null;
       }
-      if (!matchedTopic && zone === 'starter' && rawTopicId && rawTopicId.startsWith('core300_')) {
-        const coreTopics = SUBCATEGORY_TOPICS['starter_0_core300'] || [];
-        matchedTopic = coreTopics.find(t => t.id === rawTopicId);
-        if (matchedTopic) {
-          return { zone, cat, subId: 'starter_0_core300', subTitle: '跨场景核心语块', topic: matchedTopic };
+
+      // 2. Cross-subcategory lookup in the same zone (e.g. AI gave 'work_fixed' or 'work' while cat is '01'/'02')
+      if (!matchedTopic && (rawTopicId || rawTopicName)) {
+        const zoneSubIds = Object.values(ZONE_SUB_MAP[zone] || {});
+        let sourceTopicName = rawTopicName;
+        if (!sourceTopicName && rawTopicId) {
+          for (const sid of zoneSubIds) {
+            const found = (SUBCATEGORY_TOPICS[sid] || []).find(t => t.id === rawTopicId);
+            if (found) { sourceTopicName = found.name; break; }
+          }
+        }
+        if (sourceTopicName) {
+          matchedTopic = topics.find(t => t.name === sourceTopicName || t.name.includes(sourceTopicName) || sourceTopicName.includes(t.name)) || null;
         }
       }
+
+      // 3. Semantic keyword scoring across target topics (overrides empty/unmatched or obvious mismatch)
+      let bestSemanticTopic = null;
+      let bestSemanticScore = 0;
+      for (const t of topics) {
+        const s = scoreTopicSemanticMatch(t.name, combinedText);
+        if (s > bestSemanticScore) {
+          bestSemanticScore = s;
+          bestSemanticTopic = t;
+        }
+      }
+      if (bestSemanticTopic && (!matchedTopic || scoreTopicSemanticMatch(matchedTopic.name, combinedText) === 0)) {
+        matchedTopic = bestSemanticTopic;
+      }
+
+      // 4. Deterministic safe fallback (prefer general social/work/daily topic over random travel)
       if (!matchedTopic && topics.length > 0) {
-        matchedTopic = topics[Math.floor(Math.random() * topics.length)];
+        matchedTopic = topics.find(t => /社交|职场|日常|寒暄|表达/.test(t.name)) || topics[0];
       }
 
       const subCfg = ZONE_SUBCATEGORIES[zone] && ZONE_SUBCATEGORIES[zone].items
@@ -20792,6 +20850,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             meaning: chunkObj.meaning,
             en: chunkObj.en,
             cn: chunkObj.cn,
+            _clsV2: true,
             addedAt: Date.now()
           });
           storedKeys.add(normKey);
@@ -20834,7 +20893,29 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         if (!raw) return 0;
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed) || !parsed.length) return 0;
-        return ingestAiExpandedChunksToLocalLibrary(parsed, false).length;
+        let migrated = false;
+        const normalized = parsed.map(it => {
+          if (!it || !it.chunk) return it;
+          if (it._clsV2) return it;
+          migrated = true;
+          const target = resolveTargetTopicForAiChunk(it);
+          if (target && target.topic) {
+            return {
+              ...it,
+              zone: target.zone,
+              cat: target.cat,
+              subId: target.subId,
+              topicId: target.topic.id,
+              topicName: target.topic.name,
+              _clsV2: true
+            };
+          }
+          return { ...it, _clsV2: true };
+        });
+        if (migrated) {
+          try { localStorage.setItem(KEY_AI_CORPUS_CHUNKS, JSON.stringify(normalized)); } catch (e) {}
+        }
+        return ingestAiExpandedChunksToLocalLibrary(normalized, false).length;
       } catch (e) {
         return 0;
       }
@@ -20845,15 +20926,19 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const recentMap = getRecentServedMap();
       const existingLower = new Set(sfState.queue.map(x => x.chunk.toLowerCase()));
       const catalog = getAiTargetTopicCatalog();
-      const sampledTopics = catalog.slice().sort(() => Math.random() - 0.5).slice(0, 12);
-      const topicPromptList = sampledTopics.map(t => `${t.zone}|${t.topicId}|${t.topicName}`).join(' ; ');
+      const uniqueTopicsMap = new Map();
+      catalog.forEach(t => {
+        const key = `${t.zone}|${t.topicName}`;
+        if (!uniqueTopicsMap.has(key)) uniqueTopicsMap.set(key, `${t.zone}:${t.topicName}`);
+      });
+      const topicPromptList = Array.from(uniqueTopicsMap.values()).join(' ; ');
 
       let aiChunks = [];
       try {
         const resp = await apiCloudRequest('/api/chat', {
           messages: [{
             role: 'user',
-            content: `请生成 ${targetAiCount} 个真实英语世界中最高频、母语者日常或职场真正会用到的地道语块（严禁生僻词），覆盖口语(spoken)、书面语(written)与零基础高频(starter)，并自动归类到以下最匹配的话题之一：[${topicPromptList}]。分类 cat 必须严格遵守：01=固定语块（无开放槽位）、02=半固定语块（含可替换槽位如.../one's/介词后接宾语）、03=情景套话、04=逻辑框架。请只返回 JSON：{ "reply": "ok", "chunks": [ { "chunk": "...", "zone": "spoken|written|starter", "cat": "01|02|03|04", "topicId": "...", "meaning": "纯中文释义(不含任何英文)", "examples": [{ "en": "...", "cn": "..." }] } ] }`
+            content: `请生成 ${targetAiCount} 个真实英语世界中最高频、母语者日常或职场真正会用到的地道语块（严禁生僻词），覆盖口语(spoken)、书面语(written)与零基础高频(starter)，并严格按语义归类到最匹配的话题名称之一：[${topicPromptList}]（注意：办公/开会/项目归职场类，交通/旅游归出行类，绝不可乱归类）。分类 cat 必须严格遵守：01=固定语块（无开放槽位）、02=半固定语块（含可替换槽位如.../one's/介词后接宾语）、03=情景套话、04=逻辑框架。请只返回 JSON：{ "reply": "ok", "chunks": [ { "chunk": "...", "zone": "spoken|written|starter", "cat": "01|02|03|04", "topicName": "上述列表中的精确话题名", "meaning": "纯中文释义(不含任何英文)", "examples": [{ "en": "...", "cn": "..." }] } ] }`
           }]
         });
         if (resp && resp.ok && resp.data) {
