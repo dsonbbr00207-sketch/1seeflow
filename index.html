@@ -16461,11 +16461,16 @@ function inferChunkCategory(chunkText, typeHint, catHint) {
   const words = cleanLower.split(/\s+/).filter(Boolean);
   if (words.length === 0) return '01';
 
-  // 04 逻辑框架：话语引导从句 (what ... is that / ... is that / given that / provided that)、观点立场与逻辑连接框架
-  if (words.length >= 2 && /\bthat$/.test(cleanLower) && !/\b(?:take|took|taken|assume|believe|think|hope|know)\s+it\s+for\s+granted\s+that$/i.test(cleanLower)) {
+  // 04 逻辑框架：话语引导从句、逻辑连接词 (however / therefore / moreover...)、观点立场与逻辑框架
+  const discourseProbe = cleanLower.replace(/(?:\.\.\.|…)+$/g, '').replace(/[,;:]+$/g, '').trim();
+  const discourseWords = discourseProbe.split(/\s+/).filter(Boolean);
+  if (discourseWords.length >= 2 && /\bthat$/.test(discourseProbe) && !/\b(?:take|took|taken|assume|believe|think|hope|know)\s+it\s+for\s+granted\s+that$/i.test(discourseProbe)) {
     return '04';
   }
-  if (/^(?:what\s+(?:i|we|you|they|one)\s+(?:would|'d|’d|might|could|should|need\s+to|want\s+to)\s+(?:argue|say|suggest|point\s+out|emphasize|note|add)|the\s+(?:point|thing|truth|fact|reason|problem|issue|reality|bottom\s+line|whole\s+idea)\s+(?:is|of|i['’]m\s+trying\s+to\s+make\s+is)|it\s+(?:goes\s+without\s+saying|is\s+worth\s+noting|is\s+clear|turns\s+out|appears|seems)|on\s+the\s+(?:one|other)\s+hand|from\s+(?:my|our|a\s+[a-z]+)\s+(?:perspective|point\s+of\s+view|standpoint)|as\s+far\s+as\s+(?:i['’]?m|we['’]?re)\s+concerned|in\s+(?:my|our)\s+(?:view|opinion)|to\s+(?:be\s+honest|tell\s+the\s+truth|put\s+it\s+simply|sum\s+up|conclude)|in\s+other\s+words|that\s+being\s+said|having\s+said\s+that|when\s+it\s+comes\s+to|speaking\s+of|as\s+a\s+(?:result|consequence)|on\s+top\s+of\s+that|what['’]s\s+more|not\s+to\s+mention|needless\s+to\s+say|as\s+long\s+as|even\s+(?:though|if)|in\s+order\s+to|despite\s+the\s+fact|regardless\s+of|first\s+and\s+foremost|last\s+but\s+not\s+least|all\s+things\s+considered|(?:broadly|strictly|generally)\s+speaking|as\s+opposed\s+to|whether\s+or\s+not|no\s+matter\s+(?:how|what|where|when|who)|not\s+only\b|would\s+rather\b|the\s+more\b)/i.test(cleanLower)) {
+  if (/^(?:however|therefore|moreover|furthermore|nevertheless|nonetheless|consequently|meanwhile|instead|otherwise|additionally|admittedly|undoubtedly|interestingly|surprisingly|fortunately|unfortunately|overall|thus|hence|accordingly|similarly|conversely)\b/i.test(discourseProbe)) {
+    return '04';
+  }
+  if (/^(?:what\s+(?:i|we|you|they|one|matters|strikes\s+me)\b|the\s+(?:reason\s+why|point|thing|truth|fact|reason|problem|issue|reality|bottom\s+line|whole\s+idea)\s+(?:i\b|we\b|is|of|why\b|i['’]m\s+trying\s+to\s+make\s+is)|(?:that|this|which)\s+is\s+(?:why|because|to\s+say)|there\s+is\s+no\s+(?:doubt|denying)\s+that|it\s+(?:goes\s+without\s+saying|is\s+(?:worth\s+noting|important\s+to\s+note|widely\s+(?:believed|acknowledged)|clear|essential|crucial)|turns\s+out|appears|seems)|(?:on\s+the\s+(?:one|other)\s+hand|on\s+the\s+contrary)|from\s+(?:my|our|a\s+[a-z]+)\s+(?:perspective|point\s+of\s+view|standpoint)|as\s+far\s+as\s+(?:i['’]?m|we['’]?re)\s+concerned|in\s+(?:my|our)\s+(?:view|opinion)|to\s+(?:be\s+honest|tell\s+the\s+truth|put\s+it\s+simply|sum\s+up|conclude|summarize|begin\s+with)|in\s+(?:other\s+words|contrast|comparison|addition|conclusion|summary|particular|general)|that\s+(?:being\s+)?said|having\s+said\s+that|even\s+so|at\s+the\s+same\s+time|when\s+it\s+comes\s+to|speaking\s+of|as\s+a\s+(?:result|consequence|matter\s+of\s+fact)|for\s+(?:instance|example)|on\s+top\s+of\s+that|what['’]s\s+more|not\s+to\s+mention|needless\s+to\s+say|as\s+long\s+as|even\s+(?:though|if)|in\s+(?:order|spite)\s+(?:to|of)|despite\s+the\s+fact|due\s+to\s+the\s+fact|regardless\s+of|given\s+that|provided\s+that|assuming\s+that|first\s+and\s+foremost|last\s+but\s+not\s+least|all\s+things\s+considered|(?:broadly|strictly|generally)\s+speaking|as\s+opposed\s+to|whether\s+or\s+not|no\s+matter\s+(?:how|what|where|when|who)|not\s+only\b|would\s+rather\b|the\s+more\b)/i.test(discourseProbe)) {
     return '04';
   }
   // Strip trailing ... / … for collocation checks so "put up with ..." / "let go of ..." / "obsession with ..." become '02' instead of '04'
@@ -16482,7 +16487,7 @@ function inferChunkCategory(chunkText, typeHint, catHint) {
   }
 
   // 03 情景套话：高频交际套话/寒暄/礼貌请求（即使未带句末标点）
-  if (/^(?:sounds\s+(?:good|great|like\s+a\s+plan)|fair\s+enough|no\s+(?:worries|problem|rush)|my\s+bad|excuse\s+me|pardon\s+me|thank\s+you\s+for|thanks\s+for|sorry\s+(?:for|about)|i['’]?d\s+love\s+to|would\s+you\s+mind|could\s+you\s+please|any\s+chance\s+(?:we|you)\s+could|let\s+me\s+(?:know|double-?check)|keep\s+me\s+posted|feel\s+free\s+to|take\s+care|have\s+a\s+good\s+one|long\s+time\s+no\s+see|count\s+me\s+(?:in|out)|(?:it['’]?s\s+)?up\s+to\s+you|bear\s+with\s+me|hang\s+in\s+there|long\s+story\s+short|for\s+what\s+it['’]?s\s+worth|if\s+you\s+ask\s+me)\b/i.test(cleanLower)) {
+  if (/^(?:sounds\s+(?:good|great|like\s+a\s+plan)|fair\s+enough|no\s+(?:worries|problem|rush|big\s+deal)|my\s+bad|never\s+mind|excuse\s+me|pardon\s+me|thank\s+you\s+for|thanks\s+for|sorry\s+(?:for|about)|i['’]?d\s+love\s+to|i['’]?ll\s+get\s+back\s+to\s+you|would\s+you\s+mind|could\s+you\s+please|any\s+chance\s+(?:we|you)\s+could|let\s+me\s+(?:know|double-?check)|keep\s+me\s+posted|feel\s+free\s+to|take\s+care|take\s+it\s+easy|have\s+a\s+good\s+one|long\s+time\s+no\s+see|count\s+me\s+(?:in|out)|(?:it['’]?s\s+)?up\s+to\s+you|bear\s+with\s+me|hang\s+in\s+there|long\s+story\s+short|for\s+what\s+it['’]?s\s+worth|if\s+you\s+ask\s+me|(?:that\s+)?makes\s+(?:total\s+|complete\s+)?sense|good\s+(?:point|for\s+you)|you\s+bet|go\s+ahead|help\s+yourself|make\s+yourself\s+at\s+home|same\s+here|i\s+see\s+what\s+you\s+mean)\b/i.test(cleanLower)) {
     return '03';
   }
 
@@ -20850,7 +20855,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             meaning: chunkObj.meaning,
             en: chunkObj.en,
             cn: chunkObj.cn,
-            _clsV2: true,
+            _clsV3: true,
             addedAt: Date.now()
           });
           storedKeys.add(normKey);
@@ -20896,7 +20901,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         let migrated = false;
         const normalized = parsed.map(it => {
           if (!it || !it.chunk) return it;
-          if (it._clsV2) return it;
+          if (it._clsV3) return it;
           migrated = true;
           const target = resolveTargetTopicForAiChunk(it);
           if (target && target.topic) {
@@ -20907,10 +20912,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               subId: target.subId,
               topicId: target.topic.id,
               topicName: target.topic.name,
-              _clsV2: true
+              _clsV3: true
             };
           }
-          return { ...it, _clsV2: true };
+          return { ...it, _clsV3: true };
         });
         if (migrated) {
           try { localStorage.setItem(KEY_AI_CORPUS_CHUNKS, JSON.stringify(normalized)); } catch (e) {}
