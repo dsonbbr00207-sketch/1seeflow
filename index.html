@@ -21328,7 +21328,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       if (!s || s.length < 3 || s.length > 42) return false;
       if (/[?!。！？…]|\.\.\.|\[|\]/.test(s)) return false;
       const words = s.split(/\s+/).filter(Boolean);
-      if (words.length < 2 || words.length > 4) return false;
+      if (words.length < 2 || words.length > 5) return false;
       const low = s.toLowerCase();
       // Reject verbs, clauses, greetings, discourse markers
       if (/^(?:i|we|you|they|he|she|it|let|how|what|why|when|where|who|however|therefore|moreover|please|could|would|should|can|will|do|does|did|don't|make|take|get|put|have|has|had|go|going|run|keep|give|come|bring|turn|look|feel|stay|try|be|is|are|was|were|to|in|on|at|for|with|from|by|as|if|though|although|despite|because|since|while|sounds|fair|no|my|sorry|thank|thanks|excuse|pardon)\b/.test(low)) {
@@ -21509,47 +21509,98 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       return shuffle(picked).slice(0, targetCount);
     }
 
+    function parseAiChunksResponsePayload(resp) {
+      if (!resp || !resp.ok || !resp.data) return [];
+      const d = resp.data;
+      const cand = (d.reply && typeof d.reply === 'object') ? d.reply : (d.response && typeof d.response === 'object') ? d.response : d;
+      let list = Array.isArray(cand.chunks) ? cand.chunks : (Array.isArray(d.chunks) ? d.chunks : (Array.isArray(cand) ? cand : []));
+      if (!list.length && typeof (d.reply || d.response) === 'string') {
+        const rawText = String(d.reply || d.response);
+        const objMatch = rawText.match(/(\{[\s\S]*"chunks"[\s\S]*\})/);
+        if (objMatch) {
+          try { list = JSON.parse(objMatch[1]).chunks || []; } catch (e) {}
+        }
+        if (!list.length) {
+          const arrMatch = rawText.match(/(\[[\s\S]*\])/);
+          if (arrMatch) {
+            try {
+              const arr = JSON.parse(arrMatch[1]);
+              if (Array.isArray(arr)) list = arr;
+            } catch (e) {}
+          }
+        }
+      }
+      return Array.isArray(list) ? list : [];
+    }
+
     async function prefetchAiNounChunksForSeeFlow() {
       const targetAiCount = Math.max(8, Math.min(25, _sfNextAiQuota || 10));
+      const askCount = Math.min(28, targetAiCount + 6);
       const recentMap = getRecentServedMap();
       const existingLower = new Set(sfState.queue.map(x => x.chunk.toLowerCase()));
       const topics = SUBCATEGORY_TOPICS.starter_5_life_nouns || [];
       const topicPromptList = topics.map(t => `${t.id}|${t.name}`).join(' ; ');
+      const sampleExisting = [];
+      topics.forEach(t => (t.chunks || []).slice(0, 4).forEach(c => sampleExisting.push(c.chunk)));
+      const avoidStr = sampleExisting.slice(0, 24).join(', ');
 
       let aiChunks = [];
+      let cloudReachable = false;
       try {
         const resp = await apiCloudRequest('/api/chat', {
           messages: [{
             role: 'user',
-            content: `请生成 ${targetAiCount} 个真实英语世界中最高频、日常生活必用的【纯名词词块 / 复合名词】（如 social insurance、seat belt、kitchen sink、traffic light、power bank、vending machine、property fee 这类具体事物、设施、制度、食品或日用品名称）。【铁律】：1. 只能是 2-3 个词的纯名词词块；2. 严禁生成任何动词短语、形容词、感叹句、整句、介词短语或逻辑连接词；3. 严格按语义归类到以下 10 个生活名词话题之一：[${topicPromptList}]。请只返回 JSON：{ "reply": "ok", "chunks": [ { "chunk": "...", "topicId": "...", "meaning": "纯中文释义(不含任何英文)", "examples": [{ "en": "...", "cn": "..." }] } ] }`
+            content: `请生成 ${askCount} 个真实英语世界中高频实用、但不要和常见基础词重复的【纯名词词块 / 复合名词】（具体事物、设施、政务民生、办公、数码、医疗、交通或生活用品，如 electric scooter、carbon footprint、boarding gate、laundry detergent、property tax、dental implant 这类表达，不要重复 ${avoidStr} 等基础词）。【铁律】：1. 只能是 2-4 个词的纯名词词块；2. 严禁生成任何动词短语、形容词、感叹句、整句、介词短语或逻辑连接词；3. 严格按语义归类到以下 10 个话题之一：[${topicPromptList}]。请只返回 JSON：{ "reply": "ok", "chunks": [ { "chunk": "...", "topicId": "...", "meaning": "纯中文释义(不含任何英文)", "examples": [{ "en": "...", "cn": "..." }] } ] }`
           }]
         });
-        if (resp && resp.ok && resp.data) {
-          const d = resp.data;
-          const cand = (d.reply && typeof d.reply === 'object') ? d.reply : (d.response && typeof d.response === 'object') ? d.response : d;
-          let list = Array.isArray(cand.chunks) ? cand.chunks : (Array.isArray(d.chunks) ? d.chunks : []);
-          if (!list.length && typeof (d.reply || d.response) === 'string') {
-            const m = String(d.reply || d.response).match(/(\{[\s\S]*"chunks"[\s\S]*\})/);
-            if (m) { try { list = JSON.parse(m[1]).chunks || []; } catch (e) {} }
-          }
-          aiChunks = list;
+        if (resp && !resp.unavailable && resp.ok) {
+          cloudReachable = true;
+          aiChunks = parseAiChunksResponsePayload(resp);
+        } else if (resp && resp.unavailable) {
+          sfState.aiDebugReason = 'offline';
+        } else {
+          sfState.aiDebugReason = `api_error_${(resp && resp.status) || 'unknown'}`;
         }
-      } catch (e) {}
+      } catch (e) {
+        sfState.aiDebugReason = 'network_error';
+      }
 
       let incoming = [];
       if (aiChunks.length > 0) {
-        incoming = ingestAiNounChunksToLocalLibrary(aiChunks, true)
+        incoming = ingestAiNounChunksToLocalLibrary(aiChunks, true, true)
           .filter(it => !existingLower.has(it.chunk.toLowerCase()) && !sfSessionServed.has(it.chunk.toLowerCase()) && !recentMap[it.chunk.toLowerCase()])
           .slice(0, targetAiCount);
-      } else {
+        // If every returned noun duplicated local 500 or failed validation, do 1 quick retry asking for more specific/niche real-life nouns
+        if (!incoming.length) {
+          try {
+            const retryResp = await apiCloudRequest('/api/chat', {
+              messages: [{
+                role: 'user',
+                content: `刚才的词块与本地库重复了。请重新生成 ${askCount} 个【全新、进阶、不重复】的真实生活复合名词词块（例如物业/市政/数码/医疗/餐饮/交通细分名词，每个 2-4 词，纯名词，不要动词或整句），归类到：[${topicPromptList}]。只返回 JSON：{ "reply": "ok", "chunks": [ { "chunk": "...", "topicId": "...", "meaning": "纯中文释义", "examples": [{ "en": "...", "cn": "..." }] } ] }`
+              }]
+            });
+            const retryList = parseAiChunksResponsePayload(retryResp);
+            if (retryList.length > 0) {
+              incoming = ingestAiNounChunksToLocalLibrary(retryList, true, true)
+                .filter(it => !existingLower.has(it.chunk.toLowerCase()) && !sfSessionServed.has(it.chunk.toLowerCase()) && !recentMap[it.chunk.toLowerCase()])
+                .slice(0, targetAiCount);
+            }
+          } catch (e) {}
+          if (!incoming.length) sfState.aiDebugReason = 'all_filtered';
+        }
+      } else if (cloudReachable) {
+        sfState.aiDebugReason = 'parse_error';
+      }
+
+      if (!incoming.length && !cloudReachable) {
         incoming = ingestAiNounChunksToLocalLibrary(HIGH_FREQ_EXTERNAL_NOUN_CHUNKS, false, false)
           .filter(it => !existingLower.has(it.chunk.toLowerCase()) && !sfSessionServed.has(it.chunk.toLowerCase()) && !recentMap[it.chunk.toLowerCase()])
           .slice(0, targetAiCount);
       }
 
       if (!sfState.active || sfState.mode !== 'life_nouns' || !incoming.length) return;
-      sfState.aiFromCloud = aiChunks.length > 0;
-      sfState.aiExpandedItems = aiChunks.length > 0 ? incoming.slice() : [];
+      sfState.aiFromCloud = cloudReachable && incoming.length > 0;
+      sfState.aiExpandedItems = sfState.aiFromCloud ? incoming.slice() : [];
       const insertStart = Math.min(sfState.queue.length, sfState.cursor + 3);
       sfState.queue.splice(insertStart, 0, ...incoming);
       if (sfState.queue.length > SEEFLOW_CYCLE_SIZE + targetAiCount) {
@@ -22223,7 +22274,15 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                   `;
                 }).join('')}
               </div>
-            ` : `<p class="text-[11px] text-obsidian-sage">当前处于离线或本地预览模式，未接入云端 AI 扩库接口。</p>`}
+            ` : `<p class="text-[11px] text-obsidian-sage">${
+              sfState.aiDebugReason === 'all_filtered'
+                ? '云端 AI 返回的名词本轮均已存在于本地库中，未重复入库。'
+                : sfState.aiDebugReason === 'parse_error'
+                  ? '云端 AI 接口已响应，但本次返回格式未能解析，下一轮会自动重试。'
+                  : (sfState.aiDebugReason && String(sfState.aiDebugReason).startsWith('api_error_'))
+                    ? '云端 AI 接口暂未成功返回（可能请求超时或服务端限流），下一轮会自动重试。'
+                    : '当前处于离线或本地预览模式，未接入云端 AI 扩库接口。'
+            }</p>`}
           </div>
         `;
 
