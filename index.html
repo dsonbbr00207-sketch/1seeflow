@@ -15682,16 +15682,80 @@
       }
     }
 
+    function readLocalAiList(storageKey) {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function mergeAiSyncLists(localArr, remoteArr) {
+      const merged = [];
+      const seen = new Set();
+      [...(Array.isArray(remoteArr) ? remoteArr : []), ...(Array.isArray(localArr) ? localArr : [])].forEach(it => {
+        if (!it || !it.chunk) return;
+        const k = typeof normalizeChunkLookupKey === 'function'
+          ? normalizeChunkLookupKey(it.chunk)
+          : String(it.chunk).trim().toLowerCase();
+        if (!k || seen.has(k)) return;
+        seen.add(k);
+        merged.push(it);
+      });
+      return merged;
+    }
+
+    function extractAndSyncRemoteAiData(remoteFsrs) {
+      const cleanFsrs = {};
+      let remoteCorpus = [];
+      let remoteNouns = [];
+      if (remoteFsrs && typeof remoteFsrs === 'object') {
+        Object.keys(remoteFsrs).forEach(k => {
+          if (k === '_lexislab_ai_corpus_v1') {
+            if (Array.isArray(remoteFsrs[k])) remoteCorpus = remoteFsrs[k];
+          } else if (k === '_lexislab_ai_nouns_v1') {
+            if (Array.isArray(remoteFsrs[k])) remoteNouns = remoteFsrs[k];
+          } else {
+            cleanFsrs[k] = remoteFsrs[k];
+          }
+        });
+      }
+
+      const localCorpus = readLocalAiList(KEY_AI_CORPUS_CHUNKS);
+      const localNouns = readLocalAiList(KEY_AI_NOUN_CHUNKS);
+      const mergedCorpus = mergeAiSyncLists(localCorpus, remoteCorpus);
+      const mergedNouns = mergeAiSyncLists(localNouns, remoteNouns);
+
+      try {
+        if (mergedCorpus.length) localStorage.setItem(KEY_AI_CORPUS_CHUNKS, JSON.stringify(mergedCorpus));
+        if (mergedNouns.length) localStorage.setItem(KEY_AI_NOUN_CHUNKS, JSON.stringify(mergedNouns));
+      } catch (e) {}
+
+      if (typeof hydrateAiExpandedCorpus === 'function') hydrateAiExpandedCorpus();
+      if (typeof hydrateAiNounCorpus === 'function') hydrateAiNounCorpus();
+      if (typeof refreshHomeSeeFlowSubtitle === 'function') refreshHomeSeeFlowSubtitle();
+
+      // If local device had extra AI chunks not yet on remote, push merged data back to cloud
+      const needsPushBack = (mergedCorpus.length > remoteCorpus.length) || (mergedNouns.length > remoteNouns.length);
+      return { cleanFsrs, needsPushBack, mergedCorpusCount: mergedCorpus.length, mergedNounsCount: mergedNouns.length };
+    }
+
     function scheduleCloudKvSync() {
       if (!currentUserAccount || !currentAuthPasswordHash) return;
       clearTimeout(cloudSyncDebounce);
       cloudSyncDebounce = setTimeout(async () => {
         const normKey = currentUserAccount.trim().toLowerCase();
+        const syncFsrs = (fsrsRecords && typeof fsrsRecords === 'object') ? { ...fsrsRecords } : {};
+        const aiCorpus = readLocalAiList(KEY_AI_CORPUS_CHUNKS);
+        const aiNouns = readLocalAiList(KEY_AI_NOUN_CHUNKS);
+        if (aiCorpus.length) syncFsrs._lexislab_ai_corpus_v1 = aiCorpus;
+        if (aiNouns.length) syncFsrs._lexislab_ai_nouns_v1 = aiNouns;
+
         const resp = await apiCloudRequest('/api/sync', {
           normKey,
           passwordHash: currentAuthPasswordHash,
           chunks: rawChunks,
-          fsrs: fsrsRecords
+          fsrs: syncFsrs
         });
         if (resp && resp.ok) {
           isCloudBacked = true;
@@ -15898,7 +15962,8 @@
             isCloudBacked = true;
             const displayUser = cloudLogin.data.username || rawUsername;
             const remoteChunks = Array.isArray(cloudLogin.data.chunks) ? cloudLogin.data.chunks.map(normalizeRawItem) : [];
-            const remoteFsrs = (cloudLogin.data.fsrs && typeof cloudLogin.data.fsrs === 'object') ? cloudLogin.data.fsrs : {};
+            const rawRemoteFsrs = (cloudLogin.data.fsrs && typeof cloudLogin.data.fsrs === 'object') ? cloudLogin.data.fsrs : {};
+            const { cleanFsrs, needsPushBack } = extractAndSyncRemoteAiData(rawRemoteFsrs);
 
             reg[normKey] = {
               username: displayUser,
@@ -15908,10 +15973,11 @@
             saveAccountsRegistry(reg);
             try {
               localStorage.setItem(getAccountRawChunksKey(normKey), JSON.stringify(remoteChunks));
-              localStorage.setItem(getAccountFsrsKey(normKey), JSON.stringify(remoteFsrs));
+              localStorage.setItem(getAccountFsrsKey(normKey), JSON.stringify(cleanFsrs));
             } catch (e) {}
 
             completeAccountLogin(displayUser, pwdHash);
+            if (needsPushBack) scheduleCloudKvSync();
             showToast(`☁️ 云端登录成功，已同步 ${remoteChunks.length} 条生语块`);
           } else {
             isCloudBacked = false;
@@ -19723,13 +19789,20 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         if (!cloudLogin.unavailable && cloudLogin.ok && currentUserAccount) {
           isCloudBacked = true;
           const remoteChunks = Array.isArray(cloudLogin.data.chunks) ? cloudLogin.data.chunks.map(normalizeRawItem) : [];
-          const remoteFsrs = (cloudLogin.data.fsrs && typeof cloudLogin.data.fsrs === 'object') ? cloudLogin.data.fsrs : {};
+          const rawRemoteFsrs = (cloudLogin.data.fsrs && typeof cloudLogin.data.fsrs === 'object') ? cloudLogin.data.fsrs : {};
+          const { cleanFsrs, needsPushBack } = extractAndSyncRemoteAiData(rawRemoteFsrs);
           try {
             localStorage.setItem(getAccountRawChunksKey(normKey), JSON.stringify(remoteChunks));
-            localStorage.setItem(getAccountFsrsKey(normKey), JSON.stringify(remoteFsrs));
+            localStorage.setItem(getAccountFsrsKey(normKey), JSON.stringify(cleanFsrs));
           } catch (e) {}
           loadRawChunks();
           loadFsrsRecords();
+          if (needsPushBack) scheduleCloudKvSync();
+          if (!document.getElementById('view-topic-select').classList.contains('hidden')) {
+            openTopicSelectView();
+          } else if (!document.getElementById('view-zone-subcategories').classList.contains('hidden')) {
+            openZoneSubcategories(activeZoneType);
+          }
           const modalBadge = document.getElementById('modal-sync-badge');
           if (modalBadge) modalBadge.textContent = '☁️ Cloudflare KV 云端永久保存';
         }
@@ -21076,6 +21149,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           try {
             localStorage.setItem(KEY_AI_CORPUS_CHUNKS, JSON.stringify(storedList));
           } catch (e) {}
+          scheduleCloudKvSync();
         }
       }
       return ingested;
@@ -21430,6 +21504,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         _chunkHighlightCorpusCache = null;
         if (persist) {
           try { localStorage.setItem(KEY_AI_NOUN_CHUNKS, JSON.stringify(storedList)); } catch (e) {}
+          scheduleCloudKvSync();
         }
       }
       return ingested;
