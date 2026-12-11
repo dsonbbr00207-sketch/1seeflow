@@ -2000,7 +2000,7 @@
       if (activeZoneType !== 'written' || activeWrittenTier === 'all') {
         return chunks || [];
       }
-      return (chunks || []).filter(c => c.tier === activeWrittenTier);
+      return (chunks || []).filter(c => !c.tier || c.tier === activeWrittenTier || c.isAiExpanded);
     }
 
     function filterTopicsByWrittenTier(topics) {
@@ -18143,7 +18143,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const isSpoken = activeZoneType !== 'written';
       const accentText = isSpoken ? 'text-obsidian-mint' : 'text-sky-300';
       const zoneLabel = activeZoneType === 'starter' ? '🌱 零基础通用语块' : (activeZoneType === 'spoken' ? '🎙️ 口语区' : '✍️ 书面语区');
-      const filteredTopicChunks = filterChunksByWrittenTier(topic.chunks);
+      const filteredTopicChunks = filterChunksByWrittenTier(topic.chunks).slice().sort((a, b) => (b && b.isAiExpanded ? 1 : 0) - (a && a.isAiExpanded ? 1 : 0));
 
       document.getElementById('study-topic-count-pill').textContent = `${filteredTopicChunks.length} 个核心语块`;
 
@@ -20831,7 +20831,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
         const chunkObj = {
           chunk: chunkText,
-          type: `AI 扩库 · ${catLabel}`,
+          type: `🌐 AI 扩库 · ${catLabel}`,
+          tier: target.topic.tier || undefined,
           phonetic: String(item.phonetic || '').trim(),
           meaning,
           note: `AI 云端自动归类至「${zoneLabel} · ${target.topic.name}」`,
