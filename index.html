@@ -15291,10 +15291,36 @@
             enTitle: 'Plug-and-Play Starter Frames · 3 大主题',
             desc: '记住万能句首骨架，替换一个单词就能表达任何意思',
             examples: 'Can I have [名词]? · Where is [地点]? · I would like to [动词]...'
+          },
+          {
+            id: 'starter_5_life_nouns',
+            num: '05',
+            title: '生活名词词块 500',
+            enTitle: 'Real-World Everyday Noun Chunks · 10 大生活场景',
+            desc: '社保、安全带、厨房水池等 500 个真实生活名词词块 + 🌐 AI 专属名词云库',
+            examples: 'social insurance · seat belt · kitchen sink · traffic light'
           }
         ]
       }
     };
+
+    const STARTER_LIFE_NOUNS_RAW = [{"id": "life_noun_home", "icon": "🏠", "name": "居家与厨房设施", "enName": "Home & Kitchen Essentials", "desc": "厨房水池、洗衣机、热水器等 50 个居家高频名词词块", "items": [["kitchen sink", "厨房水池", "Please put the dirty bowls in the kitchen sink.", "请把脏碗放进厨房水池里。"], ["cutting board", "菜板；砧板", "Rinse the cutting board after chopping raw meat.", "切完生肉后把菜板冲干净。"], ["washing machine", "洗衣机", "The washing machine just finished its spin cycle.", "洗衣机刚甩干结束。"], ["rice cooker", "电饭煲", "Press the button on the rice cooker before dinner.", "晚饭前按下电饭煲的开关。"], ["air conditioner", "空调", "Turn down the air conditioner, it is freezing in here.", "把空调调高点，屋里太冷了。"], ["water heater", "热水器", "We need someone to check the bathroom water heater.", "我们需要找人检修一下浴室热水器。"], ["trash can", "垃圾桶", "Empty the trash can before leaving the house.", "出门前把垃圾桶倒了。"], ["coffee table", "茶几", "Leave the remote control on the coffee table.", "把遥控器放在茶几上就行。"], ["bed sheet", "床单", "I change the bed sheet every Sunday morning.", "我每周日早上都会换床单。"], ["pillow case", "枕套", "This cotton pillow case feels really soft.", "这个纯棉枕套摸起来很舒服。"], ["shower head", "花洒；淋浴喷头", "The shower head has weak water pressure today.", "今天花洒的水压有点小。"], ["toilet paper", "卫生纸；卷纸", "We are almost out of toilet paper.", "我们家卫生纸快用完了。"], ["dish soap", "洗洁精", "Add a drop of dish soap to the sponge.", "在海绵上滴一滴洗洁精。"], ["frying pan", "平底煎锅", "Heat a little oil in the frying pan.", "在平底煎锅里热一点油。"], ["microwave oven", "微波炉", "Warm up the leftovers in the microwave oven.", "用微波炉把剩菜热一下。"], ["range hood", "抽油烟机", "Turn on the range hood while stir-frying.", "炒菜的时候把抽油烟机打开。"], ["dining table", "餐桌", "Everyone gathered around the dining table.", "大家围坐在餐桌旁。"], ["floor mat", "地垫", "Wipe your shoes on the floor mat first.", "先把鞋在地垫上蹭干净。"], ["door lock", "门锁", "Double-check the door lock before bed.", "睡前再确认一下门锁。"], ["light switch", "电灯开关", "The light switch is right next to the door.", "电灯开关就在门旁边。"], ["power strip", "插线板；排插", "Plug the lamp into the power strip under the desk.", "把台灯插在桌下的插线板上。"], ["wall outlet", "墙壁插座", "Is there a free wall outlet near the sofa?", "沙发旁边有空的墙壁插座吗？"], ["air purifier", "空气净化器", "The air purifier runs quietly all night.", "空气净化器整晚运行都很安静。"], ["vacuum cleaner", "吸尘器", "Use the vacuum cleaner on the living room rug.", "用吸尘器吸一下客厅地毯。"], ["laundry basket", "脏衣篮", "Toss your gym clothes into the laundry basket.", "把运动服扔进脏衣篮里。"], ["clothes hanger", "衣架", "Hang the wet shirt on a clothes hanger.", "把湿衬衫挂在衣架上。"], ["drying rack", "晾衣架", "Put the drying rack out on the balcony.", "把晾衣架搬到阳台上。"], ["bath towel", "浴巾", "Grab a clean bath towel from the shelf.", "从架子上拿一条干净浴巾。"], ["paper towel", "厨房纸巾", "Wipe up the spill with a paper towel.", "用厨房纸巾把洒出来的擦掉。"], ["garbage bag", "垃圾袋", "Tie up the garbage bag tightly.", "把垃圾袋系紧。"], ["storage box", "收纳箱", "Pack the winter sweaters in a storage box.", "把冬天的毛衣收进收纳箱里。"], ["shoe rack", "鞋架", "Line your sneakers up on the shoe rack.", "把运动鞋整齐摆在鞋架上。"], ["curtain rod", "窗帘杆", "The curtain rod came loose on one side.", "窗帘杆有一边松了。"], ["window screen", "纱窗", "Close the window screen to keep mosquitoes out.", "关好纱窗，别让蚊子进来。"], ["ceiling fan", "吊扇", "The ceiling fan keeps the bedroom breezy.", "吊扇让卧室很凉爽。"], ["desk lamp", "台灯", "Turn on the desk lamp when reading at night.", "晚上看书把台灯打开。"], ["alarm clock", "闹钟", "Set the alarm clock for six thirty.", "把闹钟定在六点半。"], ["water filter", "净水器；滤芯", "It is time to replace the water filter.", "该换净水器滤芯了。"], ["electric kettle", "电热水壶", "Boil some water in the electric kettle.", "用电热水壶烧点水。"], ["coffee maker", "咖啡机", "The coffee maker brews a fresh pot in five minutes.", "咖啡机五分钟就能煮好一壶。"], ["measuring cup", "量杯", "Pour one measuring cup of milk into the bowl.", "往碗里倒一量杯牛奶。"], ["bottle opener", "开瓶器", "Do you know where the bottle opener is?", "你知道开瓶器放哪儿了吗？"], ["can opener", "开罐器", "Use the can opener to open the tuna.", "用开罐器把金枪鱼罐头打开。"], ["plastic wrap", "保鲜膜", "Cover the fruit with plastic wrap.", "用保鲜膜把水果封起来。"], ["aluminum foil", "锡纸；铝箔纸", "Wrap the potatoes in aluminum foil before baking.", "烤之前用锡纸把土豆包起来。"], ["ice cube tray", "制冰格", "Refill the ice cube tray and put it back.", "把制冰格加满水放回去。"], ["drain pipe", "下水管", "The drain pipe under the sink is leaking.", "水池下面的下水管漏水了。"], ["smoke alarm", "烟雾报警器", "Test the smoke alarm batteries twice a year.", "每年测两次烟雾报警器电池。"], ["door peephole", "猫眼；门镜", "Look through the door peephole before opening.", "开门前先从猫眼看一下。"], ["key chain", "钥匙扣", "I attached the gym fob to my key chain.", "我把健身房门禁扣在钥匙扣上了。"]]}, {"id": "life_noun_transport", "icon": "🚗", "name": "出行、车辆与交通", "enName": "Transport & Travel", "desc": "安全带、红绿灯、登机牌等 50 个出行高频名词词块", "items": [["seat belt", "安全带", "Please fasten your seat belt before takeoff.", "起飞前请系好安全带。"], ["traffic light", "红绿灯", "Turn left at the next traffic light.", "在下一个红绿灯左转。"], ["parking lot", "停车场", "The underground parking lot is full today.", "今天地下停车场满了。"], ["bus stop", "公交车站", "Wait for me at the bus stop across the street.", "在街对面的公交站等我。"], ["subway station", "地铁站", "The nearest subway station is a five-minute walk.", "最近的地铁站走路五分钟。"], ["boarding pass", "登机牌", "Keep your passport and boarding pass ready.", "请提前准备好护照和登机牌。"], ["traffic jam", "交通堵塞；堵车", "We got stuck in a massive traffic jam.", "我们遇到大堵车了。"], ["speed limit", "限速", "Watch the speed limit in the school zone.", "经过学校路段注意限速。"], ["zebra crossing", "斑马线", "Cars must slow down at the zebra crossing.", "车辆在斑马线前必须减速。"], ["gas station", "加油站", "Let us stop at the gas station to fill up.", "我们在加油站停一下加满油。"], ["toll booth", "收费站", "Slow down as you approach the toll booth.", "快到收费站时减速慢行。"], ["driver's license", "驾驶证；驾照", "Bring your driver's license to rent a car.", "租车要带好你的驾照。"], ["license plate", "车牌", "I could not read the car's license plate in the dark.", "天太黑我没看清那辆车的车牌。"], ["steering wheel", "方向盘", "Keep both hands on the steering wheel.", "双手握好方向盘。"], ["rearview mirror", "后视镜", "Check the rearview mirror before changing lanes.", "变道前先看后视镜。"], ["car trunk", "汽车后备箱", "Load the suitcases into the car trunk.", "把行李箱放进后备箱。"], ["flat tire", "爆胎；瘪胎", "We pulled over because of a flat tire.", "车胎瘪了，我们靠边停了。"], ["rush hour", "交通高峰期", "Avoid driving downtown during rush hour.", "高峰期尽量别开车进市中心。"], ["bike lane", "自行车道", "Stay inside the bike lane for safety.", "为了安全请骑在自行车道里。"], ["one-way street", "单行道", "Careful, this is a one-way street.", "小心，这是一条单行道。"], ["roundabout exit", "环岛出口", "Take the second roundabout exit.", "从环岛第二个出口驶出。"], ["train ticket", "火车票", "I booked a high-speed train ticket online.", "我在网上订了一张高铁票。"], ["ticket machine", "自动售票机", "You can buy a metro card at the ticket machine.", "可以在自动售票机买地铁卡。"], ["luggage tag", "行李牌", "Write your phone number on the luggage tag.", "在行李牌上写上你的手机号。"], ["carry-on bag", "随身登机包", "My laptop fits neatly in my carry-on bag.", "我的电脑正好能放进登机包。"], ["checked baggage", "托运行李", "Drop off your checked baggage at counter six.", "去六号柜台办理行李托运。"], ["baggage claim", "行李提取处", "Meet me by the baggage claim carousel.", "在行李提取转盘旁等我。"], ["boarding gate", "登机口", "Our boarding gate changed from B4 to C12.", "我们的登机口从 B4 改到 C12 了。"], ["window seat", "靠窗座位", "I always prefer a window seat on long flights.", "长途飞行我总是更喜欢靠窗座位。"], ["aisle seat", "靠过道座位", "An aisle seat makes it easy to stretch your legs.", "靠过道座位方便伸腿。"], ["flight delay", "航班延误", "Bad weather caused a two-hour flight delay.", "恶劣天气导致航班延误了两小时。"], ["shuttle bus", "接驳车；班车", "Take the free shuttle bus to Terminal 2.", "坐免费接驳车去二号航站楼。"], ["taxi stand", "出租车候客点", "There is a long line at the taxi stand.", "出租车候客点排着长队。"], ["car rental", "租车服务", "The car rental desk is right outside arrivals.", "租车柜台就在到达大厅外面。"], ["parking space", "停车位", "It took twenty minutes to find a parking space.", "找个停车位花了二十分钟。"], ["parking ticket", "违停罚单", "I got a parking ticket for staying over the limit.", "超时停车我吃了张罚单。"], ["speed bump", "减速带", "Brake gently before the speed bump.", "过减速带前轻踩刹车。"], ["road sign", "路标；交通标志", "Follow the road sign to the airport.", "顺着路标往机场开。"], ["highway exit", "高速出口", "Do not miss the next highway exit.", "别错过下一个高速出口。"], ["service area", "高速服务区", "Let us grab coffee at the next service area.", "我们在下个服务区买杯咖啡吧。"], ["charging station", "充电站", "There is a fast charging station at the mall.", "商场里有一个快充站。"], ["security check", "安检", "Take your belt off at the security check.", "过安检时把皮带解下来。"], ["customs form", "海关申报单", "Fill out the customs form before landing.", "落地前把海关申报单填好。"], ["travel insurance", "旅游保险", "Always buy travel insurance for overseas trips.", "出国旅行一定要买旅游保险。"], ["round-trip ticket", "往返票", "A round-trip ticket is cheaper than two singles.", "往返票比买两张单程便宜。"], ["express train", "特快列车", "The express train reaches the city in thirty minutes.", "特快列车三十分钟就能进城。"], ["bus pass", "公交月票；乘车卡", "Tap your bus pass on the reader.", "把公交卡贴在刷卡区。"], ["pedestrian bridge", "过街天桥", "Cross the avenue via the pedestrian bridge.", "走过街天桥过这条大道。"], ["exit ramp", "下桥匝道；出口匝道", "Merge right for the exit ramp.", "向右并线准备进出口匝道。"], ["turn signal", "转向灯", "Use your turn signal before pulling out.", "起步变道前记得打转向灯。"]]}, {"id": "life_noun_civic", "icon": "🏛️", "name": "民生、社保与金融", "enName": "Civic, Social & Finance", "desc": "社保、医保、个税、物业费等 50 个民生与金融名词词块", "items": [["social insurance", "社会保险；社保", "Both the employer and employee pay social insurance.", "用人单位和员工都需要缴纳社保。"], ["social security", "社会保障；社保（美式）", "You need a social security number to open an account.", "开户需要提供社会保障号。"], ["health insurance", "医疗保险；医保", "Does your health insurance cover dental care?", "你的医保包含牙科报销吗？"], ["income tax", "个人所得税", "Income tax is deducted automatically from my paycheck.", "个税会从我的工资里自动扣除。"], ["property fee", "物业费", "We pay the property fee once every quarter.", "我们每季度交一次物业费。"], ["utility bill", "水电燃气账单", "The utility bill was higher this winter.", "今年冬天的水电费账单偏高。"], ["credit card", "信用卡", "I use my credit card for travel bookings.", "我订机酒一般用信用卡。"], ["debit card", "借记卡；储蓄卡", "You can withdraw cash with your debit card.", "你可以用储蓄卡取现。"], ["bank account", "银行账户", "She opened a new bank account near her office.", "她在公司附近新开了个银行账户。"], ["interest rate", "利率", "The bank just lowered its mortgage interest rate.", "银行刚刚下调了房贷利率。"], ["exchange rate", "汇率", "Check the exchange rate before converting currency.", "换汇前先看一眼汇率。"], ["id card", "身份证", "Bring your id card to check into the hotel.", "办理酒店入住需要带身份证。"], ["birth certificate", "出生证明", "Keep your birth certificate in a safe folder.", "把出生证明放在安全文件夹里。"], ["marriage license", "结婚证", "They picked up their marriage license this morning.", "他们今天上午领了结婚证。"], ["housing fund", "住房公积金", "You can use your housing fund to pay rent.", "住房公积金可以用来付房租。"], ["pension plan", "养老金计划", "Starting a pension plan early makes a huge difference.", "尽早规划养老金差别很大。"], ["life insurance", "人寿保险", "He bought life insurance after his daughter was born.", "女儿出生后他买了份人寿保险。"], ["car insurance", "车险", "My car insurance renews next month.", "我的车险下个月到期续保。"], ["insurance claim", "保险理赔申请", "Submit the hospital receipt with your insurance claim.", "提交理赔申请时附上医院发票。"], ["credit score", "信用评分；征信分", "Paying bills on time boosts your credit score.", "按时还款能提高信用分。"], ["credit limit", "信用额度", "The bank raised my credit limit automatically.", "银行自动帮我提升了信用额度。"], ["bank transfer", "银行转账", "I paid the rent via bank transfer.", "我通过银行转账付了房租。"], ["wire transfer", "电汇", "An international wire transfer takes two business days.", "跨境电汇需要两个工作日。"], ["cash withdrawal", "现金取款", "There is a small fee for an overseas cash withdrawal.", "境外取现会收一点手续费。"], ["account balance", "账户余额", "Let me check my account balance on the app.", "我在手机软件上查一下账户余额。"], ["monthly statement", "月度账单", "Review your monthly statement for unknown charges.", "核对月度账单看看有没有异常扣费。"], ["security deposit", "押金", "The landlord refunded my security deposit in full.", "房东把我的押金全额退还了。"], ["lease agreement", "租房合同", "Read the lease agreement carefully before signing.", "签字前仔细看一遍租房合同。"], ["down payment", "首付款", "They saved for five years for the down payment.", "他们攒了五年钱凑齐了首付。"], ["mortgage loan", "房屋按揭贷款", "We locked in a twenty-year mortgage loan.", "我们办了二十年的房屋按揭。"], ["service charge", "服务费", "Check if the bill already includes a service charge.", "看看账单里是不是已经含了服务费。"], ["late fee", "滞纳金；逾期费", "Pay before Friday to avoid a late fee.", "周五前缴清可以避免滞纳金。"], ["tax refund", "退税", "I received my annual tax refund last week.", "我上周收到了年度退税。"], ["tax return", "纳税申报表", "Remember to file your tax return before April.", "记得在四月前完成报税。"], ["public holiday", "法定节假日", "Banks are closed on every public holiday.", "法定节假日银行都不营业。"], ["residence permit", "居住证；居留许可", "He renewed his residence permit online.", "他在网上续签了居住证。"], ["visa application", "签证申请", "Your visa application is currently under review.", "你的签证申请目前正在审核中。"], ["notary public", "公证处；公证员", "Get this document stamped by a notary public.", "把这份文件拿去公证处盖章。"], ["household registration", "户口；户籍登记", "Bring your household registration booklet.", "带好你的户口本。"], ["mobile payment", "移动支付", "Almost every street vendor accepts mobile payment.", "几乎每个路边摊都支持移动支付。"], ["auto-pay", "自动扣款", "I set up auto-pay for my internet bill.", "我给宽带账单设了自动扣款。"], ["living expenses", "生活开销", "Track your monthly living expenses closely.", "记清楚每月的日常开销。"], ["emergency fund", "应急备用金", "Keep six months of rent in an emergency fund.", "应急备用金里至少留六个月房租。"], ["stock market", "股票市场；股市", "The stock market closed slightly higher today.", "今天股市小幅收涨。"], ["mutual fund", "共同基金；公募基金", "She invests a fixed amount in a mutual fund.", "她每月定投一笔基金。"], ["savings account", "储蓄账户", "Transfer the bonus into your savings account.", "把奖金转进储蓄账户里。"], ["annual fee", "年费", "This card waives the annual fee for the first year.", "这张卡首年免年费。"], ["pin number", "银行卡密码", "Cover the keypad when entering your pin number.", "输入密码时遮挡一下键盘。"], ["official seal", "公章", "The contract requires the company's official seal.", "合同需要加盖公司公章。"], ["proof of address", "住址证明", "A recent utility bill works as proof of address.", "近期水电账单可以当住址证明。"]]}, {"id": "life_noun_shopping", "icon": "🛍️", "name": "购物、消费与快递", "enName": "Shopping & Delivery", "desc": "购物车、试衣间、配送费等 50 个消费高频名词词块", "items": [["shopping cart", "购物车", "Add the apples to your shopping cart.", "把苹果加进购物车里。"], ["fitting room", "试衣间", "Where is the fitting room on this floor?", "这一层的试衣间在哪里？"], ["cash register", "收银台；收银机", "Please line up at the cash register.", "请在收银台排队结账。"], ["price tag", "价签；价格标签", "I cannot find the price tag on this jacket.", "这件外套上找不到价签。"], ["delivery fee", "配送费；运费", "Orders over fifty dollars have no delivery fee.", "满五十美元免配送费。"], ["return policy", "退换货政策", "Ask about the return policy before buying sale items.", "买打折商品前问清楚退换货政策。"], ["gift card", "礼品卡", "She gave me a bookstore gift card for my birthday.", "她生日送了我一张书店礼品卡。"], ["customer service", "客户服务；客服", "Call customer service if the parcel is damaged.", "如果包裹破损了就联系客服。"], ["online store", "网店", "This online store ships within twenty-four hours.", "这家网店二十四小时内发货。"], ["sales tax", "销售税；消费税", "The sticker price does not include sales tax.", "标价里不含销售税。"], ["shopping bag", "购物袋", "Would you like a paper shopping bag?", "需要纸质购物袋吗？"], ["checkout counter", "结账柜台", "Self-service machines are next to the checkout counter.", "自助结账机就在收银台旁边。"], ["discount code", "折扣码；优惠码", "Enter the discount code at checkout.", "结账时输入这个优惠码。"], ["loyalty card", "会员积分卡", "Scan your loyalty card to earn points.", "扫一下会员卡可以积分。"], ["gift wrap", "礼品包装", "Do you offer free gift wrap?", "你们提供免费礼品包装吗？"], ["tracking number", "快递单号", "Send me the tracking number once it ships.", "发货后把快递单号发我。"], ["parcel locker", "快递柜", "Your package is waiting in the parcel locker.", "你的快递已经放进快递柜了。"], ["delivery driver", "快递员；配送员", "The delivery driver left the box at the front desk.", "快递员把箱子放前台了。"], ["shipping address", "收货地址", "Double-check your shipping address before paying.", "付款前再核对一下收货地址。"], ["express delivery", "加急快递；特快专递", "Choose express delivery if you need it by Friday.", "周五前要用到就选加急快递。"], ["free shipping", "包邮；免运费", "Add one more item to qualify for free shipping.", "再凑一件就能包邮了。"], ["flash sale", "限时抢购；秒杀", "The headphones sold out during the flash sale.", "这款耳机在秒杀时卖光了。"], ["clearance sale", "清仓大甩卖", "Winter coats are half off in the clearance sale.", "清仓甩卖冬装五折。"], ["warranty card", "保修卡", "Keep the warranty card inside the box.", "把保修卡留在包装盒里。"], ["sales receipt", "购物小票；收据", "Hold on to your sales receipt for returns.", "留好购物小票方便退货。"], ["refund request", "退款申请", "My refund request was approved in ten minutes.", "我的退款申请十分钟就通过了。"], ["store credit", "商店抵用券；购物余额", "They offered store credit instead of cash.", "他们只退购物余额不退现金。"], ["brand name", "品牌名", "I care more about fabric than the brand name.", "比起牌子我更看重面料。"], ["size chart", "尺码表", "Check the size chart before ordering shoes online.", "网上买鞋前先看尺码表。"], ["grocery store", "杂货店；食品超市", "Pick up some eggs at the grocery store.", "去超市顺手买点鸡蛋。"], ["farmer's market", "农贸市场", "Fresh peaches are cheap at the farmer's market.", "农贸市场的新鲜桃子很便宜。"], ["department store", "百货商场", "The cosmetics counter is on the first floor of the department store.", "百货商场一楼是化妆品专柜。"], ["flea market", "跳蚤市场", "I found a vintage lamp at the flea market.", "我在跳蚤市场淘了盏复古台灯。"], ["display window", "橱窗", "That blue dress in the display window caught my eye.", "橱窗里那条蓝裙子一下子吸引了我。"], ["barcode scanner", "条码扫描仪", "Hold the label under the barcode scanner.", "把条形码对准扫描仪。"], ["gift box", "礼盒", "The tea comes in a nice wooden gift box.", "这茶装在一个精致的木质礼盒里。"], ["bulk order", "大宗订单；团购单", "We got twenty percent off on our bulk order.", "我们团购拿到了八折优惠。"], ["pre-order", "预售；预订", "The new console is available for pre-order today.", "新款游戏机今天开放预售。"], ["wish list", "心愿单；收藏夹", "Save it to your wish list for now.", "先把它加进收藏夹吧。"], ["product review", "商品评价", "Always read the negative product review first.", "买东西前先看差评。"], ["expiration date", "保质期；截止日期", "Check the expiration date on the milk carton.", "看一眼牛奶盒上的保质期。"], ["ingredient list", "配料表", "I always check the ingredient list for added sugar.", "我总会看配料表里有没有添加糖。"], ["sample size", "小样；试用装", "They tossed a sample size cleanser into my bag.", "他们往我袋子里塞了支洗面奶小样。"], ["best seller", "畅销款", "This backpack is their all-time best seller.", "这款双肩包是他们家的常青畅销款。"], ["limited edition", "限量版", "Collectors lined up for the limited edition sneakers.", "收藏者们排着队买限量版球鞋。"], ["second-hand shop", "二手店", "You can find great books at the second-hand shop.", "二手店里能淘到不少好书。"], ["price match", "价保；比价补差", "The store offers a seven-day price match.", "这家店支持七天价保。"], ["member price", "会员价", "Sign in to see the member price.", "登录就能看到会员价。"], ["delivery slot", "配送时间段", "Pick a morning delivery slot for fresh groceries.", "生鲜选上午的配送时段。"], ["order confirmation", "订单确认函", "I have not received the order confirmation email yet.", "我还没收到订单确认邮件。"]]}, {"id": "life_noun_food", "icon": "🍜", "name": "饮食、食材与餐厅", "enName": "Food & Dining", "desc": "快餐、外卖盒、酱油、套餐等 50 个饮食高频名词词块", "items": [["fast food", "快餐", "I try not to eat fast food on weekdays.", "工作日我尽量不吃快餐。"], ["takeout box", "外卖餐盒", "Could I get a takeout box for the rest?", "剩下的能帮我拿个打包盒吗？"], ["coffee shop", "咖啡馆", "Let us catch up at the corner coffee shop.", "咱们去街角那家咖啡馆聊吧。"], ["ice cream", "冰淇淋", "Want to grab some ice cream after dinner?", "晚饭后去吃个冰淇淋吗？"], ["olive oil", "橄榄油", "Drizzle a little olive oil over the salad.", "在沙拉上淋一点橄榄油。"], ["soy sauce", "酱油", "Pass me the soy sauce, please.", "麻烦把酱油递给我。"], ["fried rice", "炒饭", "Egg fried rice is my favorite comfort food.", "蛋炒饭是我最爱的治愈美食。"], ["green tea", "绿茶", "A hot cup of green tea helps me focus.", "来杯热绿茶能帮我集中精力。"], ["bottled water", "瓶装水", "Pack two bottles of bottled water for the hike.", "徒步带上两瓶瓶装水。"], ["set menu", "套餐", "The weekday lunch set menu is a great deal.", "工作日午市套餐很划算。"], ["side dish", "配菜；小菜", "The steak comes with one free side dish.", "牛排免费配一份配菜。"], ["main course", "主菜", "What are you ordering for your main course?", "你主菜打算点什么？"], ["tap water", "自来水", "Is the tap water safe to drink here?", "这里的自来水可以直接喝吗？"], ["sparkling water", "气泡水", "I would like sparkling water with lemon.", "我要一杯加柠檬的气泡水。"], ["black pepper", "黑胡椒", "Grind some fresh black pepper on top.", "在上面现磨一点黑胡椒。"], ["peanut butter", "花生酱", "Spread peanut butter on whole-wheat toast.", "在全麦吐司上抹点花生酱。"], ["orange juice", "橙汁", "Fresh orange juice goes great with breakfast.", "鲜榨橙汁配早餐太棒了。"], ["milk tea", "奶茶", "Can I get a milk tea with half sugar?", "我要一杯半糖奶茶。"], ["hot pot", "火锅", "Nothing beats hot pot on a rainy night.", "下雨天晚上吃火锅最爽了。"], ["street food", "街头小吃", "The night market is famous for its street food.", "这个夜市以街头小吃闻名。"], ["seafood platter", "海鲜拼盘", "We shared a huge seafood platter by the beach.", "我们在海边一起点了份大号海鲜拼盘。"], ["fruit salad", "水果沙拉", "She brought a bowl of fruit salad to the picnic.", "她带了一碗水果沙拉来野餐。"], ["french fries", "炸薯条", "Do you want french fries with your burger?", "汉堡要配炸薯条吗？"], ["mashed potatoes", "土豆泥", "The roast chicken came with creamy mashed potatoes.", "烤鸡配了绵密的土豆泥。"], ["fried egg", "煎蛋", "I like a fried egg on top of my noodles.", "我喜欢在面条上加个煎蛋。"], ["boiled egg", "水煮蛋", "A boiled egg is a quick morning snack.", "水煮蛋是省事的早餐加餐。"], ["brown rice", "糙米", "We switched from white rice to brown rice.", "我们从白米换成了糙米。"], ["whole milk", "全脂牛奶", "Use whole milk for a richer latte.", "用全脂牛奶做拿铁更香醇。"], ["skim milk", "脱脂牛奶", "Could you make this iced coffee with skim milk?", "这杯冰咖啡能换成脱脂牛奶吗？"], ["oat milk", "燕麦奶", "Oat milk has become super popular at cafes.", "燕麦奶在咖啡馆里超火。"], ["cooking oil", "食用油", "We are running low on cooking oil.", "家里的食用油快见底了。"], ["chili oil", "辣椒油", "Add a spoonful of chili oil to the dumplings.", "给饺子加一勺辣椒油。"], ["garlic bread", "蒜香面包", "The garlic bread arrived warm and crispy.", "蒜香面包端上来又热又脆。"], ["cheese cake", "芝士蛋糕", "Let us split a slice of cheese cake.", "咱们分一块芝士蛋糕吧。"], ["dark chocolate", "黑巧克力", "I keep a bar of dark chocolate in my desk.", "我桌子里常备一块黑巧克力。"], ["food court", "美食广场", "Let us grab a quick bite at the mall food court.", "我们在商场美食广场随便吃口吧。"], ["buffet dinner", "自助晚餐", "The hotel offers a seafood buffet dinner.", "酒店提供海鲜自助晚餐。"], ["wine list", "酒水单", "May we take a look at the wine list?", "能给我们看一下酒水单吗？"], ["kids menu", "儿童菜单", "Do you have a kids menu for our son?", "你们有给我儿子的儿童菜单吗？"], ["house special", "招牌菜；本店特色", "The waiter recommended the house special.", "服务员推荐了招牌菜。"], ["food allergy", "食物过敏", "Please let the chef know about any food allergy.", "有任何食物过敏请提前告知厨师。"], ["doggy bag", "打包袋", "Ask the server for a doggy bag.", "找服务员要个打包袋。"], ["table cloth", "桌布", "They laid a clean white table cloth.", "他们铺了一块干净的白桌布。"], ["paper cup", "纸杯", "Pour the coffee into a to-go paper cup.", "把咖啡倒进外带纸杯里。"], ["drinking straw", "吸管", "This cafe only uses paper drinking straws.", "这家店只用纸吸管。"], ["dinner roll", "餐前小面包", "The soup comes with a warm dinner roll.", "汤配了一个热乎乎的餐前小面包。"], ["ice water", "冰水", "Could I have a glass of ice water?", "能给我来杯冰水吗？"], ["snack bar", "小吃吧；能量棒", "Grab a snack bar before your workout.", "健身前吃根能量棒。"], ["baking soda", "小苏打", "Baking soda works for cooking and cleaning.", "小苏打做饭和清洁都能用。"], ["seasoning packet", "调料包", "Only use half of the seasoning packet.", "调料包只放一半就行。"]]}, {"id": "life_noun_work", "icon": "💼", "name": "职场、办公与合同", "enName": "Work & Office", "desc": "会议室、年假、名片、求职信等 50 个职场高频名词词块", "items": [["conference room", "会议室", "We booked the big conference room for 3 PM.", "我们订了下午三点的大会议室。"], ["business card", "名片", "Here is my business card—feel free to reach out.", "这是我的名片，随时联系。"], ["annual leave", "年假", "I still have five days of annual leave left.", "我今年还剩五天年假。"], ["sick leave", "病假", "She took two days of sick leave to recover.", "她请了两天病假休息。"], ["job offer", "录用通知；工作邀约", "Congratulations on getting the job offer!", "恭喜你拿到录用通知！"], ["cover letter", "求职信", "Tailor your cover letter to each company.", "每投一家公司都要微调求职信。"], ["office chair", "办公椅", "An ergonomic office chair saves your back.", "一把人体工学办公椅能护腰。"], ["name badge", "工牌；名牌", "Wear your name badge inside the building.", "进大楼记得戴好工牌。"], ["work permit", "工作许可", "The HR team helped process my work permit.", "人事团队帮我办了工作许可。"], ["pay stub", "工资条", "Download your monthly pay stub from the portal.", "去系统里下载每月的工资条。"], ["job title", "职位名称", "What is your official job title now?", "你现在的正式职位名称是什么？"], ["job description", "岗位职责描述", "Read the job description before the interview.", "面试前把岗位描述看透。"], ["team leader", "团队负责人；组长", "Check with the team leader before shipping.", "上线前先跟组长确认一下。"], ["project manager", "项目经理", "The project manager updated the timeline.", "项目经理更新了排期表。"], ["business trip", "出差", "He is away on a three-day business trip.", "他出差三天不在公司。"], ["expense report", "报销单", "Submit your expense report by Friday.", "周五前把报销单交上去。"], ["lunch break", "午休时间", "Let us grab noodles during our lunch break.", "午休时间咱们去吃碗面吧。"], ["coffee break", "茶歇；咖啡休息时间", "Take a ten-minute coffee break and stretch.", "歇十分钟喝杯咖啡活动一下。"], ["dress code", "着装要求", "Our office has a smart-casual dress code.", "我们公司着装要求是商务休闲。"], ["notice period", "离职通知期", "My contract requires a one-month notice period.", "我的合同要求提前一个月提离职。"], ["probation period", "试用期", "She passed her three-month probation period easily.", "她轻松通过了三个月试用期。"], ["performance review", "绩效考核", "My annual performance review is next Tuesday.", "我的年度绩效考核在下周二。"], ["salary raise", "涨薪；加薪", "He negotiated a ten-percent salary raise.", "他谈成了百分之十的加薪。"], ["year-end bonus", "年终奖", "The year-end bonus hits our accounts in January.", "年终奖一月份发到账上。"], ["working hours", "工作时间", "We enjoy flexible working hours here.", "我们这里实行弹性工作时间。"], ["overtime pay", "加班费", "Weekend shifts qualify for overtime pay.", "周末排班可以算加班费。"], ["meeting minutes", "会议纪要", "I will email the meeting minutes after lunch.", "午饭后我把会议纪要发邮件给大家。"], ["action item", "待办事项；行动项", "Every action item needs a clear owner.", "每条行动项都要明确负责人。"], ["slide deck", "演示文稿；PPT", "Polish the slide deck before the client demo.", "给客户演示前把 PPT 打磨一下。"], ["white board", "白板", "Sketch the workflow on the white board.", "在白板上把流程图画出来。"], ["sticky note", "便利贴", "Jot the reminder down on a sticky note.", "拿张便利贴把提醒记下来。"], ["file folder", "文件夹", "Put the signed invoices in the blue file folder.", "把签过字的发票放蓝色文件夹里。"], ["paper clip", "回形针", "Fasten the two pages with a paper clip.", "用回形针把这两页别在一起。"], ["desk calendar", "台历", "Mark the launch date on your desk calendar.", "在台历上把上线日期圈出来。"], ["copy machine", "复印机", "The copy machine is out of A4 paper.", "复印机没 A4 纸了。"], ["water cooler", "饮水机", "We chatted briefly by the water cooler.", "我们在饮水机旁边聊了两句。"], ["break room", "茶水间；休息室", "There are free snacks in the break room.", "茶水间里有免费零食。"], ["front desk", "前台", "Ask visitors to sign in at the front desk.", "请来访客人在前台登记。"], ["access card", "门禁卡", "Do not forget your access card when going out.", "出门别忘带门禁卡。"], ["company policy", "公司制度；公司规定", "Remote days are covered under company policy.", "公司制度允许远程办公。"], ["client meeting", "客户会议", "Prepare three options for the client meeting.", "给客户会议准备三个方案。"], ["sales target", "销售目标", "The team beat its quarterly sales target.", "团队超额完成了季度销售目标。"], ["career path", "职业发展路径", "Discuss your long-term career path with your mentor.", "和导师聊聊你的长期职业路径。"], ["side hustle", "副业", "Her weekend bakery grew from a side hustle.", "她的周末烘焙坊是从副业做起来的。"], ["remote work", "远程办公", "Remote work saves me two hours of commuting.", "远程办公每天帮我省下两小时通勤。"], ["co-working space", "共享办公空间", "I rented a hot desk at a co-working space.", "我在共享办公空间租了个工位。"], ["startup company", "初创公司", "Everyone wears multiple hats at a startup company.", "在初创公司大家都身兼数职。"], ["supply chain", "供应链", "The delay was caused by a supply chain bottleneck.", "延误是供应链瓶颈导致的。"], ["signing bonus", "签约奖金", "The offer included a generous signing bonus.", "这份录用通知包含一笔丰厚的签约奖。"], ["reference letter", "推荐信", "My former manager wrote me a strong reference letter.", "我前主管帮我写了封很有分量的推荐信。"]]}, {"id": "life_noun_tech", "icon": "📱", "name": "数码、网络与设备", "enName": "Tech & Digital", "desc": "充电宝、数据线、二维码、云存储等 50 个数码高频名词词块", "items": [["power bank", "充电宝", "Bring a power bank in case your phone dies.", "带个充电宝，免得手机没电。"], ["charging cable", "充电线；数据线", "Can I borrow your USB-C charging cable?", "能借我用下你的 Type-C 充电线吗？"], ["screen protector", "手机贴膜；屏幕保护膜", "I need a new screen protector—this one is cracked.", "我得换张贴膜，这张碎了。"], ["phone case", "手机壳", "A rugged phone case prevents drop damage.", "防摔手机壳能避免摔坏手机。"], ["qr code", "二维码", "Scan the qr code on the table to order.", "扫桌上的二维码点单。"], ["cloud storage", "云存储；网盘", "Back up your travel photos to cloud storage.", "把旅行照片备份到云盘里。"], ["voice message", "语音消息", "Send a text instead of a long voice message.", "发文字吧，别发太长的语音。"], ["video call", "视频通话", "Let us jump on a quick video call at four.", "咱们四点开个简短的视频通话。"], ["search engine", "搜索引擎", "Just type the error code into a search engine.", "把报错代码直接输进搜索引擎查。"], ["wi-fi password", "无线网密码", "What is the wi-fi password here?", "这里的 Wi-Fi 密码是多少？"], ["battery life", "电池续航", "This new tablet has incredible battery life.", "这款新平板的续航太强了。"], ["airplane mode", "飞行模式", "Switch your phone to airplane mode before takeoff.", "起飞前把手机切到飞行模式。"], ["silent mode", "静音模式", "Put your phone on silent mode during the movie.", "看电影时把手机调成静音。"], ["dark mode", "深色模式；夜间模式", "Dark mode is much easier on the eyes at night.", "晚上用深色模式护眼多了。"], ["touch screen", "触摸屏", "Tap the touch screen to select your language.", "点一下触摸屏选择语言。"], ["home screen", "主屏幕", "Put the map widget on your home screen.", "把地图小组件放到主屏幕上。"], ["lock screen", "锁屏界面", "Notifications pop up on the lock screen.", "消息通知会弹在锁屏界面上。"], ["pass code", "锁屏密码", "Change your pass code regularly.", "定期更换一下锁屏密码。"], ["face id", "面容识别", "Unlock the app with face id.", "用面容识别解锁这个应用。"], ["bluetooth speaker", "蓝牙音箱", "Connect your phone to the bluetooth speaker.", "把手机连上蓝牙音箱。"], ["wireless earbuds", "无线耳机", "I never commute without my wireless earbuds.", "通勤我离不开无线耳机。"], ["laptop stand", "笔记本支架", "A laptop stand helps keep your neck straight.", "笔记本支架能让脖子更舒服。"], ["mouse pad", "鼠标垫", "The sensor tracks smoother on a mouse pad.", "鼠标垫上滑动更顺手。"], ["flash drive", "U盘；闪存盘", "Copy the presentation onto a flash drive.", "把演示文件拷到 U 盘里。"], ["hard drive", "硬盘", "My external hard drive is nearly full.", "我的移动硬盘快存满了。"], ["memory card", "存储卡；内存卡", "Insert the memory card into the camera.", "把存储卡插进相机里。"], ["power adapter", "电源适配器；充电头", "Don't forget a travel power adapter.", "别忘带旅行转换充电头。"], ["extension cord", "延长线", "Run an extension cord to the patio.", "拉根延长线到院子里。"], ["smart watch", "智能手表", "My smart watch tracks my sleep and steps.", "我的智能手表会记录睡眠和步数。"], ["app store", "应用商店", "Download the latest version from the app store.", "去应用商店下载最新版。"], ["software update", "软件更新", "Restart your laptop to finish the software update.", "重启电脑完成软件更新。"], ["spam email", "垃圾邮件", "Check your spam email folder for the code.", "去垃圾邮件箱里找找验证码。"], ["group chat", "群聊", "Drop the restaurant address in the group chat.", "把餐厅地址发到群聊里。"], ["screen shot", "屏幕截图", "Take a screen shot of the confirmation page.", "把确认页面截个图。"], ["voice assistant", "语音助手", "Ask the voice assistant to set a timer.", "叫语音助手定个倒计时。"], ["data plan", "手机流量套餐", "I upgraded my monthly data plan.", "我升级了每月的手机流量套餐。"], ["hotspot signal", "热点信号", "Share your phone's hotspot signal with my tablet.", "开个手机热点给我的平板连一下。"], ["web browser", "网页浏览器", "Clear the cache in your web browser.", "清一下浏览器的缓存。"], ["search history", "搜索记录", "You can clear your search history in settings.", "在设置里可以清除搜索记录。"], ["privacy setting", "隐私设置", "Review your privacy setting on social apps.", "检查一下社交软件的隐私设置。"], ["two-step login", "双重验证登录", "Enable two-step login for better security.", "开启双重验证更安全。"], ["file attachment", "邮件附件", "Oops, I forgot to add the file attachment.", "糟糕，我忘了加邮件附件。"], ["pdf file", "PDF 文件", "Export the resume as a pdf file.", "把简历导出成 PDF 文件。"], ["zip folder", "压缩包", "Send all the photos in one zip folder.", "把照片打成一个压缩包发过来。"], ["link preview", "链接预览", "The link preview didn't load properly.", "链接预览没加载出来。"], ["live stream", "网络直播", "Thousands tuned in for the product live stream.", "几千人观看了新品发布会直播。"], ["podcast episode", "播客单集", "I listened to a great podcast episode on the train.", "我在火车上听了期超棒的播客。"], ["charging port", "充电口", "Dust in the charging port can stop fast charging.", "充电口积灰会影响快充。"], ["pixel density", "像素密度", "The display looks razor sharp thanks to high pixel density.", "屏幕像素密度高，看着特别清晰。"], ["smart home", "智能家居", "You can control the smart home lights by voice.", "你可以用语音控制智能家居灯光。"]]}, {"id": "life_noun_health", "icon": "🏥", "name": "健康、医疗与护理", "enName": "Health & Medical", "desc": "急救箱、血压、润喉糖、急诊室等 50 个健康高频名词词块", "items": [["first aid kit", "急救箱", "Keep a first aid kit in the car trunk.", "车后备箱里常备一个急救箱。"], ["blood pressure", "血压", "The nurse checked my blood pressure first.", "护士先帮我量了血压。"], ["heart rate", "心率", "My resting heart rate dropped after running regularly.", "坚持跑步后我的静息心率降下来了。"], ["sore throat", "喉咙痛", "Drink warm honey water for a sore throat.", "喉咙痛喝点温蜂蜜水。"], ["runny nose", "流鼻涕", "Spring pollen always gives me a runny nose.", "春天花粉总让我流鼻涕。"], ["eye drops", "眼药水", "Use lubricating eye drops when your eyes feel dry.", "眼睛干涩时滴点滋润眼药水。"], ["pain reliever", "止痛药", "Take a pain reliever after meals.", "饭后吃一片止痛药。"], ["dental floss", "牙线", "Dentists recommend using dental floss every night.", "牙医建议每晚都用牙线。"], ["medical record", "病历；就诊记录", "Bring your past medical record to the specialist.", "看专家号时带好既往病历。"], ["emergency room", "急诊室", "He sprained his ankle badly and went to the emergency room.", "他脚踝扭伤严重，去了急诊室。"], ["blood test", "验血；血常规", "You need to fast before a morning blood test.", "早上抽血化验前需要空腹。"], ["health checkup", "体检", "Our company provides a free annual health checkup.", "公司每年提供一次免费体检。"], ["face mask", "口罩", "Wear a face mask on crowded trains during flu season.", "流感季坐拥挤的地铁戴个口罩。"], ["cough syrup", "止咳糖浆", "Take one spoonful of cough syrup before bed.", "睡前喝一勺止咳糖浆。"], ["ice pack", "冰袋", "Put an ice pack on the swollen knee.", "拿冰袋敷一下肿起来的膝盖。"], ["band-aid", "创可贴", "Do you have a band-aid for this paper cut?", "你有创可贴吗？手被纸划破了。"], ["cotton swab", "棉签", "Clean the small scrape gently with a cotton swab.", "用棉签轻轻清理一下小擦伤。"], ["rubbing alcohol", "医用消毒酒精", "Disinfect the tweezers with rubbing alcohol.", "用消毒酒精给镊子消下毒。"], ["fever reducer", "退烧药", "The doctor prescribed a mild fever reducer.", "医生开了温和的退烧药。"], ["vitamin pill", "维生素片", "I take a vitamin pill with breakfast.", "我吃早饭时顺便吃片维生素。"], ["cold medicine", "感冒药", "This cold medicine might make you drowsy.", "这盒感冒药可能会让人犯困。"], ["waiting room", "候诊室", "Please have a seat in the waiting room.", "请先在候诊室稍坐。"], ["dental clinic", "牙科诊所", "I booked a cleaning at the dental clinic.", "我在牙科诊所约了洗牙。"], ["eye exam", "视力检查；验光", "It has been two years since my last eye exam.", "我距离上次验光已经两年了。"], ["prescription drug", "处方药", "You need a doctor's note for a prescription drug.", "买处方药需要医生处方。"], ["side effect", "副作用", "Read the label for any possible side effect.", "看下说明书了解可能的副作用。"], ["allergic reaction", "过敏反应", "Peanuts can trigger a severe allergic reaction.", "花生可能引发严重过敏反应。"], ["heat stroke", "中暑", "Stay hydrated in summer to prevent heat stroke.", "夏天多喝水预防中暑。"], ["motion sickness", "晕车；晕船", "Ginger candy helps with motion sickness.", "姜糖可以缓解晕车。"], ["jet lag", "时差反应", "Sunlight helps you recover from jet lag faster.", "晒太阳有助于更快倒过时差。"], ["sleep quality", "睡眠质量", "Cutting late caffeine improved my sleep quality.", "晚上不喝咖啡后我睡眠质量好多了。"], ["mental health", "心理健康", "Taking real breaks protects your mental health.", "真正放松休息有助于保护心理健康。"], ["body temperature", "体温", "Check his body temperature with the thermometer.", "用体温计给他量下体温。"], ["muscle soreness", "肌肉酸痛", "Light stretching eases muscle soreness.", "轻度拉伸能缓解肌肉酸痛。"], ["back pain", "背痛；腰痛", "Long hours of sitting can trigger lower back pain.", "久坐容易引发下背痛。"], ["tooth decay", "蛀牙；龋齿", "Brushing twice a day prevents tooth decay.", "每天刷两次牙预防蛀牙。"], ["wisdom tooth", "智齿", "My wisdom tooth started aching last night.", "我昨晚智齿开始疼了。"], ["sun burn", "晒伤", "Aloe gel soothes a mild sun burn.", "芦荟胶能舒缓轻微晒伤。"], ["bug bite", "蚊虫叮咬", "Put anti-itch cream on the bug bite.", "在蚊子包上涂点止痒膏。"], ["nose bleed", "流鼻血", "Lean slightly forward during a nose bleed.", "流鼻血时身体稍微往前倾。"], ["stomach ache", "胃痛；肚子痛", "Avoid iced drinks if you have a stomach ache.", "胃痛的时候别喝冰饮。"], ["food poisoning", "食物中毒", "Undercooked shellfish can cause food poisoning.", "没煮熟的贝类可能引起食物中毒。"], ["throat lozenge", "润喉糖", "Keep a throat lozenge handy for long talks.", "长时间讲话随身带颗润喉糖。"], ["hearing aid", "助听器", "My grandfather just got a comfortable hearing aid.", "我爷爷刚配了一副舒适的助听器。"], ["blood sugar", "血糖", "A short walk after meals steadies blood sugar.", "饭后散步一会儿能稳住血糖。"], ["immune system", "免疫系统", "Good sleep keeps your immune system strong.", "充足睡眠能让免疫系统更强壮。"], ["physical therapy", "物理治疗；理疗", "Physical therapy sped up his shoulder recovery.", "理疗加快了他肩膀的恢复。"], ["family doctor", "家庭医生", "Schedule a visit with your family doctor.", "约一下你的家庭医生看看。"], ["urgent care", "紧急门诊", "Go to urgent care if the fever stays high.", "如果高烧不退就去紧急门诊。"], ["medical bill", "医疗账单", "Save the itemized medical bill for reimbursement.", "留好医疗费用清单方便报销。"]]}, {"id": "life_noun_city", "icon": "🏙️", "name": "城市设施与公共场所", "enName": "City & Public Places", "desc": "安全出口、便利店、邮局、自动售货机等 50 个城市名词词块", "items": [["emergency exit", "安全出口", "Always note the nearest emergency exit.", "进场时留意最近的安全出口。"], ["post office", "邮局", "I need to mail a parcel at the post office.", "我得去邮局寄个包裹。"], ["police station", "警察局；派出所", "Report a lost passport at the local police station.", "护照丢了去当地派出所报案。"], ["fire alarm", "火警报警器", "Do not use the elevator if the fire alarm rings.", "火警响起时不要坐电梯。"], ["public restroom", "公共卫生间", "There is a clean public restroom near the gate.", "大门旁边有个干净的公共卫生间。"], ["convenience store", "便利店", "Grab a quick breakfast at the convenience store.", "在便利店顺手买份早饭。"], ["shopping mall", "购物中心；大商场", "The new shopping mall has a rooftop garden.", "这家新商场有个屋顶花园。"], ["movie theater", "电影院", "Let us catch a late show at the movie theater.", "咱们去电影院看场晚场吧。"], ["art gallery", "美术馆；画廊", "Admission to the art gallery is free on Sundays.", "这家美术馆周日免费开放。"], ["vending machine", "自动售货机", "I bought a cold tea from the vending machine.", "我在自动售货机买了瓶冰茶。"], ["fire hydrant", "消防栓", "Never park right in front of a fire hydrant.", "千万别把车停在消防栓正前方。"], ["street lamp", "路灯", "The street lamp flickered on at dusk.", "黄昏时路灯亮了起来。"], ["trash bin", "公共垃圾桶", "Sort plastic bottles into the blue trash bin.", "塑料瓶扔进蓝色的垃圾桶。"], ["recycling bin", "可回收垃圾桶", "Flatten the cardboard before putting it in the recycling bin.", "纸箱压扁再放进回收桶。"], ["public library", "公共图书馆", "The public library is a quiet place to work.", "公共图书馆是个安静办公的好地方。"], ["city hall", "市政厅", "The festival takes place outside city hall.", "节庆活动在市政厅外面举行。"], ["community center", "社区中心", "Yoga classes are held at the community center.", "瑜伽课在社区中心举办。"], ["swimming pool", "游泳池", "The indoor swimming pool opens at seven.", "室内游泳池七点开门。"], ["fitness center", "健身房；健身中心", "The hotel has a twenty-four-hour fitness center.", "酒店有二十四小时健身房。"], ["hair salon", "理发店；美发沙龙", "I booked a trim at my usual hair salon.", "我在常去的理发店约了修剪头发。"], ["dry cleaner", "干洗店", "Drop the wool coat off at the dry cleaner.", "把羊毛大衣拿去干洗店洗一下。"], ["pet shop", "宠物店", "Pick up cat food from the pet shop.", "去宠物店买袋猫粮。"], ["flower shop", "花店", "He bought sunflowers at the corner flower shop.", "他在街角花店买了束向日葵。"], ["book store", "书店", "I love browsing independent book stores.", "我超爱逛独立书店。"], ["gas meter", "燃气表", "Snap a photo of the gas meter every month.", "每个月拍一下燃气表读数。"], ["water meter", "水表", "The technician came to inspect the water meter.", "师傅来检查水表了。"], ["mail box", "信箱；邮筒", "Check the mail box downstairs on your way up.", "上楼时顺便看一眼楼下信箱。"], ["news stand", "报刊亭", "He picked up a magazine at the news stand.", "他在报刊亭买了本杂志。"], ["park bench", "公园长椅", "We sat on a park bench eating sandwiches.", "我们坐在公园长椅上吃三明治。"], ["drinking fountain", "直饮水机", "Refill your bottle at the drinking fountain.", "在直饮水机那儿接点水。"], ["information desk", "咨询台；服务台", "Ask for a museum map at the information desk.", "去服务台领一张博物馆导览图。"], ["lost and found", "失物招领处", "Check the lost and found for your umbrella.", "去失物招领处问问你的伞在不在。"], ["ticket office", "售票处", "The ticket office closes thirty minutes before closing.", "售票处闭馆前半小时停止售票。"], ["waiting area", "候车区；等候区", "There are charging seats in the waiting area.", "等候区有带充电口的座位。"], ["smoking area", "吸烟区", "Smoking is only allowed in the designated smoking area.", "只能在指定吸烟区抽烟。"], ["nursing room", "母婴室", "Every floor of the mall has a nursing room.", "商场每一层都有母婴室。"], ["elevator shaft", "电梯井", "Maintenance is inspecting the elevator shaft.", "维修人员正在检修电梯井。"], ["escalator handrail", "扶梯扶手", "Hold the escalator handrail firmly.", "请扶稳自动扶梯扶手。"], ["revolving door", "旋转门", "Step carefully through the revolving door.", "走旋转门时注意脚下。"], ["security guard", "保安人员", "Ask the security guard for directions.", "找保安问一下路吧。"], ["city square", "城市广场", "People gather at the city square on New Year's Eve.", "跨年夜大家会聚在城市广场。"], ["botanical garden", "植物园", "Spring is the best season to visit the botanical garden.", "春天最适合逛植物园。"], ["theme park", "主题公园", "Arrive early to beat the lines at the theme park.", "去主题公园早点到能少排队。"], ["sports stadium", "体育场", "The concert packed the entire sports stadium.", "演唱会坐满了整个体育场。"], ["bus terminal", "长途汽车总站", "Intercity coaches leave from the main bus terminal.", "城际大巴从汽车总站发车。"], ["ferry pier", "渡轮码头", "Catch the sunset from the ferry pier.", "去渡轮码头看日落很美。"], ["observation deck", "观景台", "You can see the whole skyline from the observation deck.", "从观景台能看到整片天际线。"], ["parking garage", "立体停车楼", "Remember which level you parked on in the parking garage.", "记住你车停在停车楼第几层。"], ["phone booth", "电话亭", "Red phone booths are iconic landmarks in London.", "红色电话亭是伦敦的标志性景观。"], ["street corner", "街角", "Meet me at the street corner by the bakery.", "在面包店旁边的街角见。"]]}, {"id": "life_noun_daily", "icon": "🎒", "name": "服饰、日用品与校园", "enName": "Clothing, Care & Study", "desc": "运动鞋、润唇膏、指甲剪、学生证等 50 个随身与学习名词词块", "items": [["running shoes", "跑步鞋", "Pack your running shoes for the morning jog.", "带上跑鞋方便晨跑。"], ["winter coat", "冬装外套；大衣", "Put on a thick winter coat—it is snowing.", "穿上厚大衣，外面下雪了。"], ["lip balm", "润唇膏", "Dry air makes lip balm a daily essential.", "空气干燥，润唇膏每天必带。"], ["hand sanitizer", "免洗洗手液", "Keep a travel hand sanitizer in your bag.", "包里放一小瓶免洗洗手液。"], ["contact lens", "隐形眼镜", "Never sleep with a contact lens in.", "千万别戴着隐形眼镜睡觉。"], ["nail clipper", "指甲剪", "Pack a small nail clipper in your toiletry pouch.", "洗漱包里放个小指甲剪。"], ["school bag", "书包", "Your school bag is way too heavy today.", "你今天书包太沉了。"], ["student id", "学生证", "Show your student id for half-price tickets.", "出示学生证可以买半价票。"], ["sun hat", "遮阳帽", "Wear a wide sun hat at the beach.", "去海边戴顶宽檐遮阳帽。"], ["rain jacket", "防雨冲锋衣", "A lightweight rain jacket beats an umbrella in wind.", "刮大风时防雨外套比雨伞管用。"], ["sun glasses", "太阳镜；墨镜", "Keep your sun glasses in the glove box.", "把墨镜放在车里手套箱。"], ["baseball cap", "棒球帽", "He pulled on a baseball cap and headed out.", "他扣上棒球帽就出门了。"], ["denim jacket", "牛仔外套", "A denim jacket goes with almost any outfit.", "牛仔外套几乎百搭。"], ["t-shirt", "T恤衫", "Grab a breathable cotton t-shirt for summer.", "夏天穿件透气的纯棉 T 恤。"], ["hoodie pocket", "卫衣口袋", "Warm your hands in your hoodie pocket.", "把手插在卫衣口袋里暖和一下。"], ["shoe lace", "鞋带", "Wait a second, my shoe lace came untied.", "等一下，我鞋带松了。"], ["leather belt", "皮带", "Match your leather belt with your shoes.", "皮带颜色尽量和鞋子搭。"], ["wool scarf", "羊毛围巾", "Wrap a wool scarf around your neck.", "脖子上围条羊毛围巾。"], ["swim suit", "泳衣", "Don't forget your swim suit and goggles.", "别忘了带泳衣和泳镜。"], ["hand cream", "护手霜", "Apply hand cream right after washing up.", "洗完手马上涂点护手霜。"], ["face wash", "洗面奶", "Gentle face wash won't dry out your skin.", "温和洗面奶不会让脸发干。"], ["body lotion", "身体乳", "Put on body lotion after a hot shower.", "洗完热水澡涂点身体乳。"], ["sun screen", "防晒霜", "Reapply sun screen every two hours outdoors.", "户外每两小时补涂一次防晒霜。"], ["tooth brush", "牙刷", "Swap out your tooth brush every three months.", "每三个月换一次牙刷。"], ["tooth paste", "牙膏", "Squeeze a pea-sized drop of tooth paste.", "挤一颗豌豆大小的牙膏就行。"], ["mouth wash", "漱口水", "Rinse with mouth wash after lunch.", "午饭后用漱口水漱一下口。"], ["hair dryer", "吹风机", "The hotel bathroom has a wall-mounted hair dryer.", "酒店浴室配了壁挂吹风机。"], ["hair comb", "梳子", "Toss a folding hair comb in your backpack.", "背包里放把折叠梳。"], ["wet wipes", "湿纸巾", "Wet wipes are super handy when traveling.", "出门旅行带包湿纸巾特别方便。"], ["tissue pack", "便携纸巾包", "Always carry a small tissue pack.", "随身带一小包纸巾。"], ["travel pillow", "旅行颈枕", "A memory-foam travel pillow saves long flights.", "记忆棉颈枕是长途飞行神器。"], ["eye mask", "遮光眼罩", "Use an eye mask to sleep on the plane.", "飞机上戴个眼罩好入睡。"], ["ear plugs", "隔音耳塞", "Foam ear plugs block out hallway noise.", "海绵耳塞能隔绝走廊噪音。"], ["water bottle", "随行水杯", "Bring a reusable water bottle to the gym.", "去健身房带个环保水杯。"], ["lunch box", "便当盒；饭盒", "Pack homemade pasta in your lunch box.", "把自制意面装进饭盒带走。"], ["tote bag", "托特包；帆布袋", "I carry my groceries in a canvas tote bag.", "我用帆布托特包装买来的菜。"], ["ballpoint pen", "圆珠笔", "Sign the receipt with a black ballpoint pen.", "用黑色圆珠笔在收据上签字。"], ["pencil case", "笔袋；文具盒", "Keep your highlighters in a pencil case.", "把荧光笔收在笔袋里。"], ["note book", "笔记本", "Jot down new expressions in a small note book.", "拿个小笔记本随手记新表达。"], ["study desk", "书桌", "Clear your study desk before starting homework.", "写作业前先把书桌收拾干净。"], ["library card", "借书证", "You can borrow ten books with a library card.", "凭借书证一次能借十本书。"], ["exam paper", "试卷", "Write your name clearly on the exam paper.", "在试卷上把名字写清楚。"], ["text book", "教科书；课本", "Highlight key formulas in the text book.", "在课本里把重点公式标出来。"], ["flash card", "记忆闪卡", "Review twenty flash cards on the subway.", "坐地铁时复习二十张闪卡。"], ["class schedule", "课程表", "Save a photo of your class schedule.", "把课程表拍张照存在手机里。"], ["study group", "学习小组", "Our study group meets every Thursday evening.", "我们学习小组每周四晚聚一次。"], ["dorm room", "学生宿舍", "She decorated her dorm room with string lights.", "她用串灯装饰了宿舍。"], ["report card", "成绩单", "Parents have to sign the semester report card.", "家长要在学期成绩单上签字。"], ["tuition fee", "学费", "The university tuition fee is due in September.", "大学学费九月份缴纳。"], ["graduation gown", "毕业礼服；学士服", "Everyone tossed their caps in their graduation gown.", "大家穿着学士服一起抛学士帽。"]]}];
+    SUBCATEGORY_TOPICS.starter_5_life_nouns = STARTER_LIFE_NOUNS_RAW.map(cat => ({
+      id: cat.id,
+      icon: cat.icon,
+      name: cat.name,
+      enName: cat.enName,
+      desc: cat.desc,
+      chunks: cat.items.map(it => ({
+        chunk: it[0],
+        type: '01 生活名词词块',
+        phonetic: '',
+        meaning: it[1],
+        note: '',
+        en: it[2],
+        cn: it[3]
+      }))
+    }));
 
     const KEY_ACCOUNTS_REGISTRY = 'lexislab_accounts_registry_v1';
     const KEY_ACTIVE_SESSION = 'lexislab_active_session_v1';
@@ -18073,8 +18099,32 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         </div>
       ` : '';
 
+      const lifeNounsBannerHtml = activeSubcatId === 'starter_5_life_nouns' ? (() => {
+        const nounTotal = allTopics.reduce((s, t) => s + (t.chunks ? t.chunks.length : 0), 0);
+        return `
+          <button
+            type="button"
+            id="starter-life-nouns-speedrun-btn"
+            onclick="startLifeNounsSeeFlow()"
+            class="primary-cta-btn w-full rounded-[24px] px-4 py-3.5 bg-gradient-to-r from-[#10B981] via-[#059669] to-[#0D9488] text-white shadow-lg shadow-emerald-500/20 flex items-center justify-between gap-3 text-left group mb-1"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center shrink-0 text-lg">⚡</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-extrabold tracking-tight">生活名词词块速刷</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/20 border border-white/25">${nounTotal} 块</span>
+                </div>
+                <p class="text-[11px] text-white/90 truncate mt-0.5">本地 500 生活名词 + 🌐 AI 专属名词云库补齐</p>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold group-hover:translate-x-0.5 transition shrink-0">开刷 →</span>
+          </button>
+        `;
+      })() : '';
+
       const listEl = document.getElementById('topic-scrollable-list');
-      listEl.innerHTML = tierBannerHtml + topics.map((t, idx) => {
+      listEl.innerHTML = tierBannerHtml + lifeNounsBannerHtml + topics.map((t, idx) => {
         const visibleChunks = filterChunksByWrittenTier(t.chunks);
         const topicTierMeta = (!isSpoken && t.tier && WRITTEN_TIER_META[t.tier]) ? WRITTEN_TIER_META[t.tier] : null;
         const topicTierBadge = topicTierMeta
@@ -18472,7 +18522,35 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }
 
       if (clearBtn) clearBtn.classList.remove('hidden');
-      const allItems = buildGlobalChunkSearchIndex();
+      const rawSearchItems = (Array.isArray(rawChunks) ? rawChunks : [])
+        .filter(r => r && r.chunk)
+        .map((r, rIdx) => {
+          const norm = typeof normalizeRawItem === 'function' ? normalizeRawItem(r) : r;
+          const firstEx = (norm.examples && norm.examples[0]) || { en: norm.en || '', cn: norm.cn || '' };
+          const subNum = typeof inferChunkCategory === 'function' ? inferChunkCategory(norm.chunk, norm.zone || '', '') : '01';
+          const zoneVal = norm.zone === 'written' ? 'written' : 'spoken';
+          return {
+            isRawSource: true,
+            zone: zoneVal,
+            subId: 'raw_book',
+            subNum,
+            subTitle: '生语块本',
+            topicId: 'raw_book',
+            topicIcon: '📒',
+            topicName: zoneVal === 'written' ? '书面语归档' : '口语归档',
+            tier: null,
+            chunkIdx: rIdx,
+            type: '生语块本',
+            chunk: norm.chunk,
+            phonetic: '',
+            meaning: norm.meaning || '生语块本自收表达',
+            en: firstEx.en || '',
+            cn: firstEx.cn || '',
+            searchBlob: `${norm.chunk} ${norm.meaning || ''} ${firstEx.en || ''} ${firstEx.cn || ''}`.toLowerCase()
+          };
+        });
+
+      const allItems = rawSearchItems.concat(buildGlobalChunkSearchIndex());
       // Rank exact/prefix chunk matches higher than body/meaning matches, and prioritize core standalone chunks (01/02) over long frames (04)
       const matched = allItems
         .filter(item => item.searchBlob.includes(q) || (qCore && item.searchBlob.includes(qCore)))
@@ -18482,6 +18560,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           const aExact = aChunk === q ? 0 : aChunk.startsWith(q) ? 1 : aChunk.includes(q) ? 2 : 3;
           const bExact = bChunk === q ? 0 : bChunk.startsWith(q) ? 1 : bChunk.includes(q) ? 2 : 3;
           if (aExact !== bExact) return aExact - bExact;
+          if (Boolean(a.isRawSource) !== Boolean(b.isRawSource)) return a.isRawSource ? -1 : 1;
           return Number(a.subNum) - Number(b.subNum);
         });
 
@@ -18536,22 +18615,27 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const displayList = matched.slice(0, 30);
       resBox.innerHTML = quickAddBannerHtml + displayList.map(item => {
         const isSpoken = item.zone !== 'written';
-        const zonePill = item.zone === 'starter'
-          ? `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-400/15 border border-emerald-400/35 text-obsidian-mint">🌱 零基础</span>`
-          : isSpoken
-            ? `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-400/15 border border-emerald-400/35 text-obsidian-mint">🎙️ 口语区</span>`
-            : `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-sky-400/15 border border-sky-400/35 text-sky-300">✍️ 书面语区</span>`;
+        const zonePill = item.isRawSource
+          ? `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-amber-400/15 border border-amber-400/35 text-amber-500">📒 生语块本</span>`
+          : item.zone === 'starter'
+            ? `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-400/15 border border-emerald-400/35 text-obsidian-mint">🌱 零基础</span>`
+            : isSpoken
+              ? `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-400/15 border border-emerald-400/35 text-obsidian-mint">🎙️ 口语区</span>`
+              : `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-sky-400/15 border border-sky-400/35 text-sky-300">✍️ 书面语区</span>`;
 
-        const tierMeta = (!isSpoken && item.tier && WRITTEN_TIER_META[item.tier]) ? WRITTEN_TIER_META[item.tier] : null;
+        const tierMeta = (!item.isRawSource && !isSpoken && item.tier && WRITTEN_TIER_META[item.tier]) ? WRITTEN_TIER_META[item.tier] : null;
         const tierPill = tierMeta
           ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${tierMeta.badgeClass}">${tierMeta.icon} ${tierMeta.shortLabel}</span>`
           : '';
 
         const speakAttr = item.chunk.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
+        const clickAction = item.isRawSource
+          ? `openRawChunkBook()`
+          : `navigateToSearchedChunk('${item.zone}', '${item.subId}', '${escapeHtmlStr(item.subTitle)}', '${item.topicId}', ${item.chunkIdx})`;
 
         return `
           <div
-            onclick="navigateToSearchedChunk('${item.zone}', '${item.subId}', '${escapeHtmlStr(item.subTitle)}', '${item.topicId}', ${item.chunkIdx})"
+            onclick="${clickAction}"
             class="bento-glass rounded-[20px] p-3.5 cursor-pointer hover:border-emerald-400/50 space-y-1.5 group"
           >
             <div class="flex items-center justify-between gap-2">
@@ -20552,6 +20636,13 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     function renderHomeSeeFlowScopeBar() {
       const bar = document.getElementById('sf-active-scope-bar');
       if (!bar) return;
+      if (sfState && sfState.active && sfState.mode === 'life_nouns') {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
       const active = new Set(sfState && sfState.active && sfState.mode === 'raw_book' ? ['raw_book'] : getSeeFlowScopes());
       bar.querySelectorAll('.sf-scope-pill').forEach(btn => {
         const key = btn.getAttribute('data-sf-scope');
@@ -21085,26 +21176,26 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             return {
               chunk: it.chunk,
               meaning: it.meaning || '高频口语表达',
-              note: '全网真实高频口语扩展库',
+              note: '离线高频口语补充库',
               phonetic: '',
               en: ex.en || '',
               cn: ex.cn || '',
               zone: 'spoken',
               subNum: inferChunkCategory(it.chunk, 'spoken', ''),
-              subTitle: '口语扩展',
-              topicId: 'ai_highfreq',
-              topicName: '🌐 高频口语扩展',
-              fsrsKey: getChunkFsrsKey('ai_highfreq', it.chunk),
+              subTitle: '口语补充',
+              topicId: 'offline_highfreq',
+              topicName: '离线高频补充',
+              fsrsKey: getChunkFsrsKey('offline_highfreq', it.chunk),
               isNew: true,
-              isAiExpanded: true,
-              sourceType: 'ai_external'
+              isAiExpanded: false,
+              sourceType: 'offline_fallback'
             };
           });
       }
 
       if (!sfState.active || !incoming.length) return;
       sfState.aiFromCloud = aiChunks.length > 0;
-      sfState.aiExpandedItems = incoming.slice();
+      sfState.aiExpandedItems = aiChunks.length > 0 ? incoming.slice() : [];
       const insertStart = Math.min(sfState.queue.length, sfState.cursor + 3);
       sfState.queue.splice(insertStart, 0, ...incoming);
       if (sfState.queue.length > SEEFLOW_CYCLE_SIZE + targetAiCount) {
@@ -21213,16 +21304,281 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       return merged.slice(0, Math.min(targetCount, merged.length));
     }
 
+    const KEY_AI_NOUN_CHUNKS = 'lexislab_ai_noun_chunks_v1';
+    const HIGH_FREQ_EXTERNAL_NOUN_CHUNKS = [
+      { chunk: 'parking meter', topicId: 'life_noun_transport', meaning: '路边停车计时收费表', en: 'Drop two coins into the parking meter.', cn: '往停车收费表里投两枚硬币。' },
+      { chunk: 'laundry detergent', topicId: 'life_noun_home', meaning: '洗衣液；洗衣粉', en: 'Pour one cap of laundry detergent into the tray.', cn: '往洗衣槽里倒一盖洗衣液。' },
+      { chunk: 'smoke detector', topicId: 'life_noun_home', meaning: '烟雾探测器', en: 'The smoke detector beeped because of low battery.', cn: '烟雾探测器因为电量低发出提示音。' },
+      { chunk: 'luggage rack', topicId: 'life_noun_transport', meaning: '行李架', en: 'Lift your backpack onto the overhead luggage rack.', cn: '把背包放到头顶行李架上。' },
+      { chunk: 'subway pass', topicId: 'life_noun_transport', meaning: '地铁通票；地铁卡', en: 'Reload your subway pass at the kiosk.', cn: '在自助机上给地铁卡充值。' },
+      { chunk: 'express lane', topicId: 'life_noun_shopping', meaning: '快速结账通道', en: 'Take the express lane if you have fewer than ten items.', cn: '不到十件商品可以走快速结账通道。' },
+      { chunk: 'receipt paper', topicId: 'life_noun_shopping', meaning: '小票热敏纸', en: 'The register ran out of receipt paper.', cn: '收银机的小票纸用完了。' },
+      { chunk: 'health code', topicId: 'life_noun_civic', meaning: '健康码；电子通行码', en: 'Show your digital pass at the gate.', cn: '在门口出示你的电子通行码。' },
+      { chunk: 'unemployment benefit', topicId: 'life_noun_civic', meaning: '失业救济金；失业保险金', en: 'Eligible workers can apply for unemployment benefit online.', cn: '符合条件的员工可以在线申领失业保险金。' },
+      { chunk: 'standing desk', topicId: 'life_noun_work', meaning: '升降办公桌', en: 'Switching to a standing desk helped my posture.', cn: '换成升降办公桌后我的体态好多了。' },
+      { chunk: 'noise-canceling headphones', topicId: 'life_noun_tech', meaning: '降噪耳机', en: 'Noise-canceling headphones are a lifesaver on flights.', cn: '坐飞机戴降噪耳机简直是救星。' },
+      { chunk: 'power outlet', topicId: 'life_noun_tech', meaning: '电源插座', en: 'Is there a power outlet under this cafe table?', cn: '这张咖啡桌下面有电源插座吗？' },
+      { chunk: 'allergy medicine', topicId: 'life_noun_health', meaning: '抗过敏药', en: 'Keep allergy medicine handy in spring.', cn: '春天随身备点抗过敏药。' },
+      { chunk: 'bike rack', topicId: 'life_noun_city', meaning: '自行车停放架', en: 'Lock your bicycle to the steel bike rack.', cn: '把自行车锁在金属停放架上。' },
+      { chunk: 'umbrella stand', topicId: 'life_noun_city', meaning: '雨伞架', en: 'Leave your wet umbrella in the umbrella stand.', cn: '把湿雨伞放进门边的雨伞架里。' }
+    ];
+
+    function isValidLifeNounChunk(chunkText) {
+      const s = String(chunkText || '').trim();
+      if (!s || s.length < 3 || s.length > 42) return false;
+      if (/[?!。！？…]|\.\.\.|\[|\]/.test(s)) return false;
+      const words = s.split(/\s+/).filter(Boolean);
+      if (words.length < 2 || words.length > 4) return false;
+      const low = s.toLowerCase();
+      // Reject verbs, clauses, greetings, discourse markers
+      if (/^(?:i|we|you|they|he|she|it|let|how|what|why|when|where|who|however|therefore|moreover|please|could|would|should|can|will|do|does|did|don't|make|take|get|put|have|has|had|go|going|run|keep|give|come|bring|turn|look|feel|stay|try|be|is|are|was|were|to|in|on|at|for|with|from|by|as|if|though|although|despite|because|since|while|sounds|fair|no|my|sorry|thank|thanks|excuse|pardon)\b/.test(low)) {
+        return false;
+      }
+      return true;
+    }
+
+    function resolveLifeNounTopic(item) {
+      const topics = SUBCATEGORY_TOPICS.starter_5_life_nouns || [];
+      if (!topics.length) return null;
+      const rawId = String(item && item.topicId || '').trim();
+      const rawName = String(item && item.topicName || '').replace(/^(?:🤖|🌐)\s*/, '').trim();
+      let matched = rawId ? topics.find(t => t.id === rawId) : null;
+      if (!matched && rawName) {
+        matched = topics.find(t => t.name === rawName || t.name.includes(rawName) || rawName.includes(t.name)) || null;
+      }
+      const ex = (item && item.examples && item.examples[0]) || { en: item && item.en || '', cn: item && item.cn || '' };
+      const combined = [item && item.chunk || '', item && item.meaning || '', ex.en || '', ex.cn || ''].join(' ');
+      let bestTopic = null;
+      let bestScore = 0;
+      for (const t of topics) {
+        const sc = scoreTopicSemanticMatch(t.name, combined);
+        if (sc > bestScore) { bestScore = sc; bestTopic = t; }
+      }
+      if (bestTopic && (!matched || scoreTopicSemanticMatch(matched.name, combined) === 0)) {
+        matched = bestTopic;
+      }
+      return matched || topics[0];
+    }
+
+    function ingestAiNounChunksToLocalLibrary(rawList, persist = true, isCloud = true) {
+      if (!Array.isArray(rawList) || !rawList.length) return [];
+      const topics = SUBCATEGORY_TOPICS.starter_5_life_nouns || [];
+      const existingKeys = new Set();
+      topics.forEach(t => (t.chunks || []).forEach(c => existingKeys.add(normalizeChunkLookupKey(c.chunk))));
+
+      let storedList = [];
+      if (persist) {
+        try {
+          const raw = localStorage.getItem(KEY_AI_NOUN_CHUNKS);
+          storedList = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(storedList)) storedList = [];
+        } catch (e) { storedList = []; }
+      }
+      const storedKeys = new Set(storedList.map(it => normalizeChunkLookupKey(it.chunk)));
+      const ingested = [];
+
+      rawList.forEach(item => {
+        const chunkText = String(item && item.chunk || '').trim();
+        if (!isValidLifeNounChunk(chunkText)) return;
+        const normKey = normalizeChunkLookupKey(chunkText);
+        if (!normKey || existingKeys.has(normKey)) return;
+
+        const topic = resolveLifeNounTopic(item);
+        if (!topic || !Array.isArray(topic.chunks)) return;
+
+        const ex = (item.examples && item.examples[0]) || { en: item.en || '', cn: item.cn || '' };
+        const meaning = String(item.meaning || '').trim() || '生活名词词块';
+        const chunkObj = {
+          chunk: chunkText,
+          type: isCloud ? '🌐 AI 名词扩库 · 01 固定语块' : '01 生活名词补充',
+          phonetic: String(item.phonetic || '').trim(),
+          meaning,
+          note: isCloud ? `AI 云端专属名词库自动归类至「零基础区 · ${topic.name}」` : '',
+          en: String(ex.en || '').trim(),
+          cn: String(ex.cn || '').trim(),
+          isAiExpanded: Boolean(isCloud)
+        };
+
+        topic.chunks.push(chunkObj);
+        existingKeys.add(normKey);
+
+        if (persist && !storedKeys.has(normKey)) {
+          storedList.push({
+            chunk: chunkText,
+            topicId: topic.id,
+            topicName: topic.name,
+            phonetic: chunkObj.phonetic,
+            meaning: chunkObj.meaning,
+            en: chunkObj.en,
+            cn: chunkObj.cn,
+            addedAt: Date.now()
+          });
+          storedKeys.add(normKey);
+        }
+
+        ingested.push({
+          chunk: chunkText,
+          meaning: chunkObj.meaning,
+          note: chunkObj.note,
+          phonetic: chunkObj.phonetic,
+          en: chunkObj.en,
+          cn: chunkObj.cn,
+          zone: 'starter',
+          subNum: '01',
+          subTitle: '生活名词词块',
+          topicId: topic.id,
+          topicName: isCloud ? `🌐 ${topic.name}` : topic.name,
+          fsrsKey: getChunkFsrsKey(topic.id, chunkText),
+          isNew: true,
+          isAiExpanded: Boolean(isCloud),
+          sourceType: isCloud ? 'ai_noun_external' : 'offline_noun_fallback'
+        });
+      });
+
+      if (ingested.length > 0) {
+        globalSearchIndexCache = null;
+        _chunkHighlightCorpusCache = null;
+        if (persist) {
+          try { localStorage.setItem(KEY_AI_NOUN_CHUNKS, JSON.stringify(storedList)); } catch (e) {}
+        }
+      }
+      return ingested;
+    }
+
+    function hydrateAiNounCorpus() {
+      try {
+        const raw = localStorage.getItem(KEY_AI_NOUN_CHUNKS);
+        if (!raw) return 0;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || !parsed.length) return 0;
+        return ingestAiNounChunksToLocalLibrary(parsed, false).length;
+      } catch (e) { return 0; }
+    }
+
+    function buildLifeNounsSeeFlowQueue(targetCount = SEEFLOW_CYCLE_SIZE) {
+      const topics = SUBCATEGORY_TOPICS.starter_5_life_nouns || [];
+      const recentMap = getRecentServedMap();
+      const shuffle = (arr) => {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const fullPool = [];
+      const seen = new Set();
+      topics.forEach(t => {
+        (t.chunks || []).forEach(c => {
+          const text = String(c && c.chunk || '').trim();
+          if (!text) return;
+          const low = text.toLowerCase();
+          if (seen.has(low)) return;
+          seen.add(low);
+          const key = getChunkFsrsKey(t.id, text);
+          const rec = fsrsRecords[key];
+          fullPool.push({
+            chunk: text,
+            meaning: c.meaning || '',
+            note: c.note || '',
+            phonetic: c.phonetic || '',
+            en: c.en || '',
+            cn: c.cn || '',
+            zone: 'starter',
+            subNum: '01',
+            subTitle: '生活名词词块',
+            topicId: t.id,
+            topicName: c.isAiExpanded ? `🌐 ${t.name}` : t.name,
+            fsrsKey: key,
+            isNew: !rec,
+            isAiExpanded: Boolean(c.isAiExpanded),
+            sourceType: 'life_nouns'
+          });
+        });
+      });
+
+      const fresh = fullPool.filter(e => !sfSessionServed.has(e.chunk.toLowerCase()) && !recentMap[e.chunk.toLowerCase()]);
+      _sfNextAiQuota = fresh.length < 40 ? Math.min(25, Math.max(10, targetCount - fresh.length + 10)) : 10;
+      let picked = shuffle(fresh).slice(0, targetCount);
+      if (picked.length < targetCount) {
+        const pickedSet = new Set(picked.map(x => x.chunk.toLowerCase()));
+        const remaining = fullPool.filter(x => !pickedSet.has(x.chunk.toLowerCase()));
+        picked = picked.concat(shuffle(remaining).slice(0, targetCount - picked.length));
+      }
+      return shuffle(picked).slice(0, targetCount);
+    }
+
+    async function prefetchAiNounChunksForSeeFlow() {
+      const targetAiCount = Math.max(8, Math.min(25, _sfNextAiQuota || 10));
+      const recentMap = getRecentServedMap();
+      const existingLower = new Set(sfState.queue.map(x => x.chunk.toLowerCase()));
+      const topics = SUBCATEGORY_TOPICS.starter_5_life_nouns || [];
+      const topicPromptList = topics.map(t => `${t.id}|${t.name}`).join(' ; ');
+
+      let aiChunks = [];
+      try {
+        const resp = await apiCloudRequest('/api/chat', {
+          messages: [{
+            role: 'user',
+            content: `请生成 ${targetAiCount} 个真实英语世界中最高频、日常生活必用的【纯名词词块 / 复合名词】（如 social insurance、seat belt、kitchen sink、traffic light、power bank、vending machine、property fee 这类具体事物、设施、制度、食品或日用品名称）。【铁律】：1. 只能是 2-3 个词的纯名词词块；2. 严禁生成任何动词短语、形容词、感叹句、整句、介词短语或逻辑连接词；3. 严格按语义归类到以下 10 个生活名词话题之一：[${topicPromptList}]。请只返回 JSON：{ "reply": "ok", "chunks": [ { "chunk": "...", "topicId": "...", "meaning": "纯中文释义(不含任何英文)", "examples": [{ "en": "...", "cn": "..." }] } ] }`
+          }]
+        });
+        if (resp && resp.ok && resp.data) {
+          const d = resp.data;
+          const cand = (d.reply && typeof d.reply === 'object') ? d.reply : (d.response && typeof d.response === 'object') ? d.response : d;
+          let list = Array.isArray(cand.chunks) ? cand.chunks : (Array.isArray(d.chunks) ? d.chunks : []);
+          if (!list.length && typeof (d.reply || d.response) === 'string') {
+            const m = String(d.reply || d.response).match(/(\{[\s\S]*"chunks"[\s\S]*\})/);
+            if (m) { try { list = JSON.parse(m[1]).chunks || []; } catch (e) {} }
+          }
+          aiChunks = list;
+        }
+      } catch (e) {}
+
+      let incoming = [];
+      if (aiChunks.length > 0) {
+        incoming = ingestAiNounChunksToLocalLibrary(aiChunks, true)
+          .filter(it => !existingLower.has(it.chunk.toLowerCase()) && !sfSessionServed.has(it.chunk.toLowerCase()) && !recentMap[it.chunk.toLowerCase()])
+          .slice(0, targetAiCount);
+      } else {
+        incoming = ingestAiNounChunksToLocalLibrary(HIGH_FREQ_EXTERNAL_NOUN_CHUNKS, false, false)
+          .filter(it => !existingLower.has(it.chunk.toLowerCase()) && !sfSessionServed.has(it.chunk.toLowerCase()) && !recentMap[it.chunk.toLowerCase()])
+          .slice(0, targetAiCount);
+      }
+
+      if (!sfState.active || sfState.mode !== 'life_nouns' || !incoming.length) return;
+      sfState.aiFromCloud = aiChunks.length > 0;
+      sfState.aiExpandedItems = aiChunks.length > 0 ? incoming.slice() : [];
+      const insertStart = Math.min(sfState.queue.length, sfState.cursor + 3);
+      sfState.queue.splice(insertStart, 0, ...incoming);
+      if (sfState.queue.length > SEEFLOW_CYCLE_SIZE + targetAiCount) {
+        sfState.queue = sfState.queue.slice(0, SEEFLOW_CYCLE_SIZE + targetAiCount);
+      }
+      if (sfState.phase === 'cards') {
+        const progLabel = document.getElementById('sf-progress-label');
+        if (progLabel) {
+          progLabel.textContent = `本轮 ${sfState.cursor + 1} / ${sfState.queue.length} 块（已吞吐 ${sfState.studiedItems.length}）`;
+        }
+      }
+    }
+
+    function startLifeNounsSeeFlow() {
+      startSeeFlowCycle('life_nouns');
+    }
+
     function startRawBookSeeFlow() {
       startSeeFlowCycle('raw_book');
     }
 
     function startSeeFlowCycle(mode = 'global') {
-      const runMode = mode === 'raw_book' ? 'raw_book' : 'global';
+      const runMode = mode === 'raw_book' ? 'raw_book' : (mode === 'life_nouns' ? 'life_nouns' : 'global');
       const activeScopes = runMode === 'raw_book' ? ['raw_book'] : getSeeFlowScopes();
       const queue = runMode === 'raw_book'
         ? buildRawBookSeeFlowQueue(SEEFLOW_CYCLE_SIZE)
-        : buildSeeFlowQueue(SEEFLOW_CYCLE_SIZE, activeScopes);
+        : (runMode === 'life_nouns'
+          ? buildLifeNounsSeeFlowQueue(SEEFLOW_CYCLE_SIZE)
+          : buildSeeFlowQueue(SEEFLOW_CYCLE_SIZE, activeScopes));
       if (!queue.length) {
         showToast(activeScopes.length === 1 && activeScopes[0] === 'raw_book'
           ? '📒 生语块本暂无待刷语块，先收录几个或勾选口语/书面语区再开刷！'
@@ -21235,7 +21591,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       sfState = {
         active: true,
         mode: runMode,
-        returnTo: runMode === 'raw_book' ? 'raw_book' : 'home',
+        returnTo: runMode === 'raw_book' ? 'raw_book' : (runMode === 'life_nouns' ? 'starter' : 'home'),
         queue,
         cursor: 0,
         revealed: false,
@@ -21262,6 +21618,13 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       };
 
       document.getElementById('view-zone-select').classList.add('hidden');
+      ['view-zone-subcategories', 'view-topic-select', 'view-subcat-study'].forEach(vid => {
+        const vEl = document.getElementById(vid);
+        if (vEl) {
+          vEl.classList.add('hidden');
+          vEl.classList.remove('flex');
+        }
+      });
       const rawBookView = document.getElementById('view-raw-book');
       if (rawBookView) {
         rawBookView.classList.add('hidden');
@@ -21280,7 +21643,11 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       renderHomeSeeFlowScopeBar();
       renderSeeFlowStage();
-      prefetchAiHighFreqChunksForSeeFlow(activeScopes);
+      if (runMode === 'life_nouns') {
+        prefetchAiNounChunksForSeeFlow();
+      } else {
+        prefetchAiHighFreqChunksForSeeFlow(activeScopes);
+      }
     }
 
     function exitSeeFlowCycle() {
@@ -21294,6 +21661,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       sfView.classList.remove('flex');
       if (returnTo === 'raw_book' && typeof openRawChunkBook === 'function') {
         openRawChunkBook();
+      } else if (returnTo === 'starter' && typeof selectSubcategory === 'function') {
+        activeZoneType = 'starter';
+        selectSubcategory('starter_5_life_nouns', '生活名词词块 500');
       } else {
         backToZoneSelect();
       }
@@ -21821,7 +22191,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const aiSummaryHtml = `
           <div class="text-left p-3.5 rounded-2xl bg-black/20 border border-white/10 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-obsidian-ink">🌐 本轮 AI 云端拓展语块（${aiList.length} 个）</span>
+              <span class="text-xs font-extrabold text-obsidian-ink">${sfState.mode === 'life_nouns' ? `🌐 本轮 AI 云端拓展名词词块（${aiList.length} 个）` : `🌐 本轮 AI 云端拓展语块（${aiList.length} 个）`}</span>
               <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${sfState.aiFromCloud ? 'bg-emerald-400/15 text-obsidian-mint border border-emerald-400/30' : 'bg-white/[0.06] text-obsidian-sage border border-white/10'}">
                 ${aiList.length > 0 ? (sfState.aiFromCloud ? '✓ 已自动归类入本地库' : '离线高频扩充') : '本次未触发云端扩库'}
               </span>
@@ -21904,11 +22274,13 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     }
 
     hydrateAiExpandedCorpus();
+    hydrateAiNounCorpus();
     refreshHomeSeeFlowSubtitle();
     Object.assign(window, {
       startSeeFlowCycle,
       toggleSeeFlowScope,
       startRawBookSeeFlow,
+      startLifeNounsSeeFlow,
       exitSeeFlowCycle,
       jumpToSeeFlowTopicDirectory,
       toggleSeeFlowAutoAudio,
