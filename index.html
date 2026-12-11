@@ -21143,17 +21143,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           }]
         });
         if (resp && resp.ok && resp.data) {
-          const d = resp.data;
-          const cand = (d.reply && typeof d.reply === 'object') ? d.reply : (d.response && typeof d.response === 'object') ? d.response : d;
-          let list = Array.isArray(cand.chunks) ? cand.chunks : (Array.isArray(d.chunks) ? d.chunks : []);
-          if (!list.length && typeof (d.reply || d.response) === 'string') {
-            const rawStr = String(d.reply || d.response);
-            const m = rawStr.match(/(\{[\s\S]*"chunks"[\s\S]*\})/);
-            if (m) {
-              try { list = JSON.parse(m[1]).chunks || []; } catch (e) {}
-            }
-          }
-          aiChunks = list;
+          aiChunks = parseAiChunksResponsePayload(resp);
         }
       } catch (e) {}
 
@@ -21512,30 +21502,66 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     function parseAiChunksResponsePayload(resp) {
       if (!resp || !resp.ok || !resp.data) return [];
       const d = resp.data;
-      const cand = (d.reply && typeof d.reply === 'object') ? d.reply : (d.response && typeof d.response === 'object') ? d.response : d;
-      let list = Array.isArray(cand.chunks) ? cand.chunks : (Array.isArray(d.chunks) ? d.chunks : (Array.isArray(cand) ? cand : []));
-      if (!list.length && typeof (d.reply || d.response) === 'string') {
-        const rawText = String(d.reply || d.response);
-        const objMatch = rawText.match(/(\{[\s\S]*"chunks"[\s\S]*\})/);
+      const cand = (d.reply && typeof d.reply === 'object') ? d.reply
+        : (d.response && typeof d.response === 'object') ? d.response
+        : (d.data && typeof d.data === 'object') ? d.data
+        : d;
+      let list = Array.isArray(cand.chunks) ? cand.chunks
+        : (Array.isArray(d.chunks) ? d.chunks
+        : (Array.isArray(cand.items) ? cand.items
+        : (Array.isArray(cand) ? cand : [])));
+      if (list.length) return list;
+
+      const textCandidates = [
+        typeof cand.reply === 'string' ? cand.reply : '',
+        typeof d.reply === 'string' ? d.reply : '',
+        typeof d.message === 'string' ? d.message : '',
+        typeof d.response === 'string' ? d.response : '',
+        typeof d.content === 'string' ? d.content : '',
+        typeof d.text === 'string' ? d.text : '',
+        typeof d.result === 'string' ? d.result : '',
+        (d.choices && d.choices[0] && d.choices[0].message && typeof d.choices[0].message.content === 'string')
+          ? d.choices[0].message.content : ''
+      ].filter(Boolean);
+
+      for (const rawText of textCandidates) {
+        const cleanJsonStr = rawText.replace(/```(?:json)?\s*/gi, '').replace(/```/g, '').trim();
+        // 1. Try direct or matched {"chunks": [...]}
+        const objMatch = cleanJsonStr.match(/(\{[\s\S]*"chunks"\s*:[\s\S]*\})/);
         if (objMatch) {
-          try { list = JSON.parse(objMatch[1]).chunks || []; } catch (e) {}
+          const fixed = objMatch[1].replace(/,\s*([}\]])/g, '$1');
+          try {
+            const parsed = JSON.parse(fixed);
+            if (parsed && Array.isArray(parsed.chunks) && parsed.chunks.length) return parsed.chunks;
+          } catch (e) {}
         }
-        if (!list.length) {
-          const arrMatch = rawText.match(/(\[[\s\S]*\])/);
-          if (arrMatch) {
-            try {
-              const arr = JSON.parse(arrMatch[1]);
-              if (Array.isArray(arr)) list = arr;
-            } catch (e) {}
-          }
+        // 2. Try top-level array [...]
+        const arrMatch = cleanJsonStr.match(/(\[[\s\S]*\])/);
+        if (arrMatch) {
+          const fixedArr = arrMatch[1].replace(/,\s*([}\]])/g, '$1');
+          try {
+            const arr = JSON.parse(fixedArr);
+            if (Array.isArray(arr) && arr.length && arr[0] && arr[0].chunk) return arr;
+          } catch (e) {}
         }
+        // 3. Salvage complete chunk objects even if LLM output was truncated mid-JSON
+        const salvaged = [];
+        const objRegex = /\{[^{}]*"chunk"\s*:\s*"[^"]+"[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g;
+        let m;
+        while ((m = objRegex.exec(cleanJsonStr)) !== null) {
+          try {
+            const o = JSON.parse(m[0].replace(/,\s*([}\]])/g, '$1'));
+            if (o && o.chunk) salvaged.push(o);
+          } catch (e) {}
+        }
+        if (salvaged.length) return salvaged;
       }
-      return Array.isArray(list) ? list : [];
+      return [];
     }
 
     async function prefetchAiNounChunksForSeeFlow() {
       const targetAiCount = Math.max(8, Math.min(25, _sfNextAiQuota || 10));
-      const askCount = Math.min(28, targetAiCount + 6);
+      const askCount = Math.min(18, targetAiCount + 4);
       const recentMap = getRecentServedMap();
       const existingLower = new Set(sfState.queue.map(x => x.chunk.toLowerCase()));
       const topics = SUBCATEGORY_TOPICS.starter_5_life_nouns || [];
