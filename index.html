@@ -1037,6 +1037,13 @@
             <div id="sf-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-300" style="width: 5%;"></div>
           </div>
         </div>
+
+        <div id="sf-active-scope-bar" class="pt-1 border-t border-black/[0.06] flex items-center justify-between gap-1.5">
+          <button type="button" data-sf-scope="spoken" onclick="toggleSeeFlowScope('spoken')" class="sf-scope-pill flex-1 py-1 px-1.5 rounded-xl border text-[10.5px] font-bold transition text-center whitespace-nowrap">🎙️ 口语区</button>
+          <button type="button" data-sf-scope="written" onclick="toggleSeeFlowScope('written')" class="sf-scope-pill flex-1 py-1 px-1.5 rounded-xl border text-[10.5px] font-bold transition text-center whitespace-nowrap">✍️ 书面语</button>
+          <button type="button" data-sf-scope="raw_book" onclick="toggleSeeFlowScope('raw_book')" class="sf-scope-pill flex-1 py-1 px-1.5 rounded-xl border text-[10.5px] font-bold transition text-center whitespace-nowrap">📒 语块本</button>
+          <button type="button" data-sf-scope="starter" onclick="toggleSeeFlowScope('starter')" class="sf-scope-pill flex-1 py-1 px-1.5 rounded-xl border text-[10.5px] font-bold transition text-center whitespace-nowrap">🌱 零基础</button>
+        </div>
       </div>
 
       <!-- Dynamic Stage (Card Recall / Boss Sentence Assembly / Cycle Complete) -->
@@ -20519,16 +20526,104 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       return next;
     }
 
+    const KEY_SEEFLOW_SCOPES = 'lexislab_seeflow_scopes_v1';
+    const ALL_SEEFLOW_SCOPES = ['spoken', 'written', 'raw_book', 'starter'];
+    const SEEFLOW_SCOPE_LABELS = {
+      spoken: '口语区',
+      written: '书面语区',
+      raw_book: '生语块本',
+      starter: '零基础区'
+    };
+
+    function getSeeFlowScopes() {
+      try {
+        const raw = localStorage.getItem(KEY_SEEFLOW_SCOPES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const valid = parsed.filter(s => ALL_SEEFLOW_SCOPES.includes(s));
+            if (valid.length > 0) return valid;
+          }
+        }
+      } catch (e) {}
+      return ALL_SEEFLOW_SCOPES.slice();
+    }
+
+    function renderHomeSeeFlowScopeBar() {
+      const bar = document.getElementById('sf-active-scope-bar');
+      if (!bar) return;
+      const active = new Set(sfState && sfState.active && sfState.mode === 'raw_book' ? ['raw_book'] : getSeeFlowScopes());
+      bar.querySelectorAll('.sf-scope-pill').forEach(btn => {
+        const key = btn.getAttribute('data-sf-scope');
+        const isOn = active.has(key);
+        btn.className = isOn
+          ? 'sf-scope-pill flex-1 py-1 px-1.5 rounded-xl border text-[10.5px] font-extrabold transition text-center whitespace-nowrap bg-emerald-500/15 border-emerald-500/45 text-obsidian-mint shadow-sm cursor-pointer'
+          : 'sf-scope-pill flex-1 py-1 px-1.5 rounded-xl border text-[10.5px] font-semibold transition text-center whitespace-nowrap bg-black/[0.03] border-black/[0.08] text-obsidian-sage opacity-60 hover:opacity-85 cursor-pointer';
+        btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+      });
+    }
+
+    function toggleSeeFlowScope(scopeKey) {
+      if (!ALL_SEEFLOW_SCOPES.includes(scopeKey)) return;
+      const cur = (sfState && sfState.active && sfState.mode === 'raw_book') ? ['raw_book'] : getSeeFlowScopes();
+      let next;
+      if (cur.includes(scopeKey)) {
+        if (cur.length <= 1) {
+          showToast('至少保留 1 个题库范围');
+          return;
+        }
+        next = cur.filter(s => s !== scopeKey);
+      } else {
+        next = ALL_SEEFLOW_SCOPES.filter(s => cur.includes(s) || s === scopeKey);
+      }
+
+      if (sfState && sfState.active) {
+        const newQueue = buildSeeFlowQueue(SEEFLOW_CYCLE_SIZE, next);
+        if (!newQueue.length) {
+          showToast('📒 生语块本暂无待刷语块，请先收录或保留其他区');
+          return;
+        }
+        try { localStorage.setItem(KEY_SEEFLOW_SCOPES, JSON.stringify(next)); } catch (e) {}
+        sfState.mode = 'global';
+        sfState.queue = newQueue;
+        sfState.cursor = 0;
+        sfState.revealed = false;
+        sfState.phase = 'cards';
+        stopSeeFlowCardPaceTimer();
+        stopAllAudio();
+        renderHomeSeeFlowScopeBar();
+        refreshHomeSeeFlowSubtitle();
+        renderSeeFlowStage();
+        prefetchAiHighFreqChunksForSeeFlow(next);
+        const desc = next.length === ALL_SEEFLOW_SCOPES.length ? '全库' : next.map(s => SEEFLOW_SCOPE_LABELS[s] || s).join('+');
+        showToast(`已切换范围：${desc} + 🌐 AI 补库`);
+        return;
+      }
+
+      try { localStorage.setItem(KEY_SEEFLOW_SCOPES, JSON.stringify(next)); } catch (e) {}
+      renderHomeSeeFlowScopeBar();
+      refreshHomeSeeFlowSubtitle();
+    }
+
     function refreshHomeSeeFlowSubtitle() {
+      renderHomeSeeFlowScopeBar();
       const subEl = document.getElementById('home-seeflow-subtitle');
       if (!subEl) return;
       const done = getTodaySeeFlowCycles();
+      const scopes = getSeeFlowScopes();
+      const scopeDesc = scopes.length === ALL_SEEFLOW_SCOPES.length
+        ? '全库'
+        : scopes.map(s => SEEFLOW_SCOPE_LABELS[s] || s).join('+');
       subEl.textContent = done > 0
-        ? `今日已完成 ${done} 轮 (${done * 15} 分钟) · 点此继续无重刷冲刺`
-        : '全语块库每日速刷打卡';
+        ? `今日 ${done} 轮 · ${scopeDesc} + 🌐 AI 补库`
+        : `${scopeDesc}随机速刷 · 🌐 AI 补库常开`;
     }
 
-    function buildSeeFlowQueue(targetCount = SEEFLOW_CYCLE_SIZE) {
+    function buildSeeFlowQueue(targetCount = SEEFLOW_CYCLE_SIZE, scopesOverride = null) {
+      const activeScopes = Array.isArray(scopesOverride) && scopesOverride.length
+        ? scopesOverride
+        : getSeeFlowScopes();
+      const scopeSet = new Set(activeScopes);
       const allIndex = typeof buildGlobalChunkSearchIndex === 'function' ? buildGlobalChunkSearchIndex() : [];
       const recentMap = getRecentServedMap();
 
@@ -20544,8 +20639,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const fullPool = [];
       const seenChunks = new Set();
 
-      // 1. Unmastered raw chunks
-      (Array.isArray(rawChunks) ? rawChunks : []).forEach(r => {
+      // 1. Unmastered raw chunks (only when raw_book is selected)
+      if (scopeSet.has('raw_book')) (Array.isArray(rawChunks) ? rawChunks : []).forEach(r => {
         if (!r || !r.chunk || r.mastered) return;
         const norm = normalizeRawItem(r);
         const lower = norm.chunk.toLowerCase();
@@ -20574,8 +20669,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         });
       });
 
-      // 2. Full corpus (spoken + written + starter) — completely uniform random across the entire library
+      // 2. Selected corpus zones (spoken / written / starter) — uniform random across selected zones
       allIndex.forEach(item => {
+        const itemZone = item.zone || 'spoken';
+        if (!scopeSet.has(itemZone)) return;
         const rawChunk = String(item.chunk || '').trim();
         if (!rawChunk) return;
         const lower = rawChunk.toLowerCase();
@@ -20927,11 +21024,18 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }
     }
 
-    async function prefetchAiHighFreqChunksForSeeFlow() {
+    async function prefetchAiHighFreqChunksForSeeFlow(scopesOverride = null) {
+      const activeScopes = Array.isArray(scopesOverride) && scopesOverride.length
+        ? scopesOverride
+        : getSeeFlowScopes();
+      const selectedAiZones = activeScopes.filter(z => z === 'spoken' || z === 'written' || z === 'starter');
+      const aiZones = selectedAiZones.length > 0 ? selectedAiZones : ['spoken', 'written'];
+      const aiZoneLabels = aiZones.map(z => z === 'spoken' ? '口语(spoken)' : (z === 'written' ? '书面语(written)' : '零基础高频(starter)')).join('、');
+
       const targetAiCount = Math.max(8, Math.min(25, _sfNextAiQuota || 10));
       const recentMap = getRecentServedMap();
       const existingLower = new Set(sfState.queue.map(x => x.chunk.toLowerCase()));
-      const catalog = getAiTargetTopicCatalog();
+      const catalog = getAiTargetTopicCatalog().filter(t => aiZones.includes(t.zone));
       const uniqueTopicsMap = new Map();
       catalog.forEach(t => {
         const key = `${t.zone}|${t.topicName}`;
@@ -20944,7 +21048,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const resp = await apiCloudRequest('/api/chat', {
           messages: [{
             role: 'user',
-            content: `请生成 ${targetAiCount} 个真实英语世界中最高频、母语者日常或职场真正会用到的地道语块（严禁生僻词），覆盖口语(spoken)、书面语(written)与零基础高频(starter)，并严格按语义归类到最匹配的话题名称之一：[${topicPromptList}]（注意：办公/开会/项目归职场类，交通/旅游归出行类，绝不可乱归类）。分类 cat 必须严格遵守：01=固定语块（无开放槽位）、02=半固定语块（含可替换槽位如.../one's/介词后接宾语）、03=情景套话、04=逻辑框架。请只返回 JSON：{ "reply": "ok", "chunks": [ { "chunk": "...", "zone": "spoken|written|starter", "cat": "01|02|03|04", "topicName": "上述列表中的精确话题名", "meaning": "纯中文释义(不含任何英文)", "examples": [{ "en": "...", "cn": "..." }] } ] }`
+            content: `请生成 ${targetAiCount} 个真实英语世界中最高频、母语者日常或职场真正会用到的地道语块（严禁生僻词），仅限以下范围：${aiZoneLabels}，并严格按语义归类到最匹配的话题名称之一：[${topicPromptList}]（注意：办公/开会/项目归职场类，交通/旅游归出行类，绝不可乱归类）。分类 cat 必须严格遵守：01=固定语块（无开放槽位）、02=半固定语块（含可替换槽位如.../one's/介词后接宾语）、03=情景套话、04=逻辑框架。请只返回 JSON：{ "reply": "ok", "chunks": [ { "chunk": "...", "zone": "${aiZones.join('|')}", "cat": "01|02|03|04", "topicName": "上述列表中的精确话题名", "meaning": "纯中文释义(不含任何英文)", "examples": [{ "en": "...", "cn": "..." }] } ] }`
           }]
         });
         if (resp && resp.ok && resp.data) {
@@ -20964,7 +21068,12 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       let incoming = [];
       if (aiChunks.length > 0) {
-        incoming = ingestAiExpandedChunksToLocalLibrary(aiChunks, true)
+        const scopedAiChunks = aiChunks.map(it => {
+          if (!it || typeof it !== 'object') return it;
+          const z = String(it.zone || '').toLowerCase().trim();
+          return aiZones.includes(z) ? it : { ...it, zone: aiZones[0] };
+        });
+        incoming = ingestAiExpandedChunksToLocalLibrary(scopedAiChunks, true)
           .filter(it => !existingLower.has(it.chunk.toLowerCase()) && !sfSessionServed.has(it.chunk.toLowerCase()) && !recentMap[it.chunk.toLowerCase()])
           .slice(0, targetAiCount);
       } else {
@@ -21110,11 +21219,14 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
     function startSeeFlowCycle(mode = 'global') {
       const runMode = mode === 'raw_book' ? 'raw_book' : 'global';
+      const activeScopes = runMode === 'raw_book' ? ['raw_book'] : getSeeFlowScopes();
       const queue = runMode === 'raw_book'
         ? buildRawBookSeeFlowQueue(SEEFLOW_CYCLE_SIZE)
-        : buildSeeFlowQueue(SEEFLOW_CYCLE_SIZE);
+        : buildSeeFlowQueue(SEEFLOW_CYCLE_SIZE, activeScopes);
       if (!queue.length) {
-        showToast(runMode === 'raw_book' ? '📒 生语块本还是空的，先收录几个语块再来速刷吧！' : '暂无可用语块');
+        showToast(activeScopes.length === 1 && activeScopes[0] === 'raw_book'
+          ? '📒 生语块本暂无待刷语块，先收录几个或勾选口语/书面语区再开刷！'
+          : '所选范围内暂无可用语块');
         return;
       }
 
@@ -21166,10 +21278,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         if (tEl) tEl.textContent = formatSeeFlowTimer(sfState.secondsLeft);
       }, 1000);
 
+      renderHomeSeeFlowScopeBar();
       renderSeeFlowStage();
-      if (runMode !== 'raw_book') {
-        prefetchAiHighFreqChunksForSeeFlow();
-      }
+      prefetchAiHighFreqChunksForSeeFlow(activeScopes);
     }
 
     function exitSeeFlowCycle() {
@@ -21186,6 +21297,101 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       } else {
         backToZoneSelect();
       }
+    }
+
+    function jumpToSeeFlowTopicDirectory(zone, subNum, topicId, topicName, isRawSource) {
+      clearInterval(sfState.timerId);
+      clearInterval(sfState.cardTimerId);
+      sfState.active = false;
+      stopAllAudio();
+
+      ['view-seeflow-speedrun', 'view-zone-select', 'view-zone-subcategories', 'view-topic-select', 'view-app-onboarding'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+
+      if (isRawSource) {
+        if (typeof openRawChunkBook === 'function') {
+          openRawChunkBook();
+          return;
+        }
+      }
+
+      const rawTopicId = String(topicId || '').trim();
+      const cleanTopicName = String(topicName || '').replace(/^(?:🤖|🌐)\s*/, '').trim();
+      const targetZone = (zone === 'written' || zone === 'starter' || zone === 'spoken') ? zone : 'spoken';
+
+      let resolvedZone = targetZone;
+      let resolvedSubId = '';
+      let resolvedSubTitle = '';
+      let resolvedTopic = null;
+
+      // 1. Exact topicId match across all zones/subcategories
+      if (rawTopicId) {
+        for (const z of [targetZone, 'spoken', 'written', 'starter']) {
+          const cfg = ZONE_SUBCATEGORIES[z];
+          if (!cfg || !Array.isArray(cfg.items)) continue;
+          for (const sub of cfg.items) {
+            const found = (SUBCATEGORY_TOPICS[sub.id] || []).find(t => t.id === rawTopicId);
+            if (found) {
+              resolvedZone = z;
+              resolvedSubId = sub.id;
+              resolvedSubTitle = sub.title;
+              resolvedTopic = found;
+              break;
+            }
+          }
+          if (resolvedTopic) break;
+        }
+        // Check starter_0_core300
+        if (!resolvedTopic && rawTopicId.startsWith('core300_')) {
+          const found = (SUBCATEGORY_TOPICS['starter_0_core300'] || []).find(t => t.id === rawTopicId);
+          if (found) {
+            resolvedZone = 'starter';
+            resolvedSubId = 'starter_0_core300';
+            resolvedSubTitle = '跨场景核心语块';
+            resolvedTopic = found;
+          }
+        }
+      }
+
+      // 2. Fallback by zone + subNum + topicName
+      if (!resolvedTopic && cleanTopicName) {
+        const cfg = ZONE_SUBCATEGORIES[targetZone];
+        const normSub = String(subNum || '').padStart(2, '0');
+        const subItems = (cfg && Array.isArray(cfg.items)) ? cfg.items : [];
+        const orderedSubs = [
+          ...subItems.filter(s => String(s.num || '').padStart(2, '0') === normSub),
+          ...subItems.filter(s => String(s.num || '').padStart(2, '0') !== normSub)
+        ];
+        for (const sub of orderedSubs) {
+          const found = (SUBCATEGORY_TOPICS[sub.id] || []).find(t => t.name === cleanTopicName || t.name.includes(cleanTopicName) || cleanTopicName.includes(t.name));
+          if (found) {
+            resolvedZone = targetZone;
+            resolvedSubId = sub.id;
+            resolvedSubTitle = sub.title;
+            resolvedTopic = found;
+            break;
+          }
+        }
+      }
+
+      if (resolvedTopic && resolvedSubId) {
+        activeZoneType = resolvedZone;
+        activeSubcatId = resolvedSubId;
+        activeSubcatTitle = resolvedSubTitle;
+        if (resolvedZone === 'written') {
+          activeWrittenTier = 'all';
+        }
+        enterTopicStudy(resolvedTopic.id);
+        return;
+      }
+
+      // 3. Fallback: open that zone's subcategories
+      openZoneSubcategories(targetZone);
     }
 
     function toggleSeeFlowAutoAudio() {
@@ -21415,6 +21621,11 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const topicPathText = item.isRawSource
           ? (item.zone === 'written' ? '书面语归档' : '口语归档')
           : (item.topicName || item.subTitle || '');
+        const escJsArg = v => String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const topicJumpCall = `event.stopPropagation(); jumpToSeeFlowTopicDirectory('${escJsArg(item.zone)}', '${escJsArg(item.subNum)}', '${escJsArg(item.topicId)}', '${escJsArg(topicPathText)}', ${item.isRawSource ? 'true' : 'false'})`;
+        const topicPathBtnHtml = topicPathText
+          ? `<button type="button" onclick="${topicJumpCall}" title="点击直达该目录" class="inline-flex items-center gap-0.5 text-[11px] font-semibold text-obsidian-sage hover:text-obsidian-ink hover:underline underline-offset-2 px-1.5 py-0.5 -mx-1 rounded-md hover:bg-black/5 transition cursor-pointer truncate max-w-[200px]"><span class="truncate">${escapeHtmlStr(topicPathText)}</span><span class="text-[10px] opacity-60 shrink-0">↗</span></button>`
+          : '';
         const speakChunkAttr = String(item.chunk || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
         const speakEnAttr = String(item.en || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
         const hidePhonetic = item.subNum === '03' || item.subNum === '04' || !item.phonetic;
@@ -21431,7 +21642,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                       ${catStyle.label}
                     </span>
                     ${zonePillHtml}
-                    ${topicPathText ? `<span class="text-[11px] font-semibold text-obsidian-sage truncate">${escapeHtmlStr(topicPathText)}</span>` : ''}
+                    ${topicPathBtnHtml}
                   </div>
                   <span id="sf-pace-wrap" class="text-[11px] font-mono font-extrabold shrink-0 text-obsidian-ink">
                     ${sfState.cursor + 1} / ${total} · ⏱ <span id="sf-pace-text">${sfState.cardSecondsLeft}s</span>
@@ -21463,7 +21674,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                     ${catStyle.label}
                   </span>
                   ${zonePillHtml}
-                  ${topicPathText ? `<span class="text-[11px] font-semibold text-obsidian-sage truncate">${escapeHtmlStr(topicPathText)}</span>` : ''}
+                  ${topicPathBtnHtml}
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button
@@ -21632,7 +21843,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                         <div class="flex flex-wrap items-center gap-1">
                           <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded" style="background:${st.bg};border-bottom:1px solid ${st.border};">${st.label.split(' ')[0]}</span>
                           ${zBadge}
-                          ${cleanTopic ? `<span class="text-[10px] text-obsidian-sage truncate max-w-[130px]">${escapeHtmlStr(cleanTopic)}</span>` : ''}
+                          ${cleanTopic ? `<button type="button" onclick="jumpToSeeFlowTopicDirectory('${String(ai.zone || '').replace(/'/g, "\\'")}', '${String(ai.subNum || '').replace(/'/g, "\\'")}', '${String(ai.topicId || '').replace(/'/g, "\\'")}', '${cleanTopic.replace(/'/g, "\\'")}', false)" title="点击直达该目录" class="inline-flex items-center gap-0.5 text-[10px] text-obsidian-sage hover:text-obsidian-ink hover:underline underline-offset-2 cursor-pointer truncate max-w-[140px]"><span class="truncate">${escapeHtmlStr(cleanTopic)}</span><span class="opacity-60 shrink-0">↗</span></button>` : ''}
                         </div>
                         <div class="text-xs font-extrabold text-obsidian-ink truncate">${escapeHtmlStr(ai.chunk)}</div>
                         <div class="text-[10.5px] text-obsidian-sage truncate">${escapeHtmlStr(ai.meaning || '')}</div>
@@ -21696,8 +21907,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     refreshHomeSeeFlowSubtitle();
     Object.assign(window, {
       startSeeFlowCycle,
+      toggleSeeFlowScope,
       startRawBookSeeFlow,
       exitSeeFlowCycle,
+      jumpToSeeFlowTopicDirectory,
       toggleSeeFlowAutoAudio,
       revealSeeFlowCard,
       gradeSeeFlowCard,
