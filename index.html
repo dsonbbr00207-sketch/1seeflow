@@ -1877,7 +1877,7 @@
           </div>
 
           <p id="ss-load-status" class="text-xs sm:text-sm text-obsidian-sage leading-relaxed">
-            正在连接在线口语语料库，准备并发生成 20 道地道口语题与核心语块…
+            正在连接 OpenSubtitles 影视口语库，准备并发生成 20 道地道口语题与核心语块…
           </p>
 
           <div id="ss-load-error" class="hidden pt-2 space-y-3 border-t border-white/10">
@@ -1915,7 +1915,7 @@
                 </span>
               </div>
               <span id="ss-source-badge" class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-obsidian-sage">
-                🌐 HF 口语库 + AI
+                🎬 OpenSubtitles 影视口语 + AI
               </span>
             </div>
 
@@ -25551,12 +25551,17 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       ssPrefetching = true;
       try {
         const [sliceA, sliceB] = await Promise.all([
-          fetchDailyDialogBatch(12),
-          fetchDailyDialogBatch(12)
+          fetchOpenSubtitlesBatch(30),
+          fetchOpenSubtitlesBatch(30)
         ]);
+        let combined = [...sliceA, ...sliceB];
+        if (combined.length < 12) {
+          const fallback = await fetchDailyDialogBatch(12);
+          combined = [...combined, ...fallback];
+        }
         const dedupSet = new Set();
         const hfPool = [];
-        [...sliceA, ...sliceB].forEach(s => {
+        combined.forEach(s => {
           const key = s.toLowerCase();
           if (!dedupSet.has(key)) {
             dedupSet.add(key);
@@ -25618,7 +25623,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       showSingleSentenceView('drill');
       renderSingleSentenceCard();
 
-      // Silently prefetch next 20 online HF DailyDialog + AI questions in background
+      // Silently prefetch next 20 online HF OpenSubtitles + AI questions in background
       prefetchNextSingleSentenceBatch();
     }
 
@@ -25635,6 +25640,52 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       ssState.current = ssState.queue[ssState.index];
       showSingleSentenceView('drill');
       renderSingleSentenceCard();
+    }
+
+    async function fetchOpenSubtitlesBatch(rowCount = 30) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4500);
+      try {
+        const offset = Math.floor(Math.random() * 19000000);
+        const url = `https://datasets-server.huggingface.co/rows?dataset=FradSer%2FOpenSubtitles-en-zh-cn-20m&config=default&split=train&offset=${offset}&length=${rowCount}`;
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) return [];
+        const json = await res.json();
+        const rows = Array.isArray(json.rows) ? json.rows : [];
+        const candidates = [];
+        const badWords = /\b(fuck|fucking|shit|bitch|asshole|bastard|damn|hell|crap|dick|cock|pussy|whore|slut|kill yourself|suicide)\b/i;
+        rows.forEach(r => {
+          const src = r && r.row ? r.row.source : '';
+          const tgt = r && r.row ? r.row.target : '';
+          if (!src || !/[\u4e00-\u9fff]/.test(String(tgt || ''))) return;
+          const clean = String(src)
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
+            .replace(/[♪♫]/g, ' ')
+            .replace(/^[-–—\s]+/, '')
+            .replace(/^\.{3,}\s*|\s*\.{3,}$/g, '')
+            .replace(/\s+([.,?!;:])/g, '$1')
+            .replace(/\s+/g, ' ')
+            .trim();
+          const wc = clean ? clean.split(' ').length : 0;
+          const looksConversational = /\b(I|I'm|I've|I'd|I'll|you|you're|you've|we|we're|my|your|our|let's|don't|can't|won't|would|could|should|please|sorry|thanks|maybe|actually|honestly|just|really|think|want|need|know)\b/i.test(clean);
+          if (
+            wc >= 7 &&
+            wc <= 20 &&
+            looksConversational &&
+            /^[A-Za-z"']/.test(clean) &&
+            !/[{}\[\]|@]|https?:\/\/|www\./i.test(clean) &&
+            !badWords.test(clean)
+          ) {
+            candidates.push(clean);
+          }
+        });
+        return candidates;
+      } catch (e) {
+        clearTimeout(timer);
+        return [];
+      }
     }
 
     async function fetchDailyDialogBatch(rowCount = 12) {
@@ -25658,7 +25709,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               .replace(/\s+/g, ' ')
               .trim();
             const wc = clean.split(' ').length;
-            if (wc >= 7 && wc <= 22 && /[a-zA-Z]/.test(clean) && !/[\[\]{}]/.test(clean)) {
+            const looksConversational = /\b(I|I'm|I've|I'd|I'll|you|you're|you've|we|we're|my|your|our|let's|don't|can't|won't|would|could|please|sorry|thanks)\b/i.test(clean);
+            if (wc >= 7 && wc <= 22 && looksConversational && /[a-zA-Z]/.test(clean) && !/[\[\]{}]/.test(clean)) {
               candidates.push(clean);
             }
           });
@@ -25716,6 +25768,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const en = String(asm.en || entry.en || '').trim();
         const chs = Array.isArray(entry.chunks) ? entry.chunks : [];
         if (!cn || !en || chs.length < 2) return;
+        const looksLikeAbstractTitle = /^(讨论|询问|表达|描述|谈论|说明|介绍|解释|分享|探讨|分析|抱怨|请求|建议|提出|讲述|评价)/.test(cn) && cn.length <= 16 && !/[？?！!，,。]/.test(cn);
+        if (looksLikeAbstractTitle) return;
         const rawTag = String(entry.tag || entry.topic || (typeof entry.reply === 'string' ? entry.reply : '') || '日常口语').trim();
         const tag = rawTag.length <= 12 ? (rawTag.startsWith('🗣️') ? rawTag : `🗣️ ${rawTag}`) : '🗣️ 日常口语';
         normalized.push({
@@ -25728,7 +25782,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             meaning: String(c.meaning || '').trim()
           })).filter(c => c.chunk),
           requiredKeywords: [],
-          sourceLabel: hasHf ? '🌐 HF 口语库 + AI' : '🌐 AI 口语出题'
+          sourceLabel: hasHf ? '🎬 OpenSubtitles 影视口语 + AI' : '🌐 AI 口语出题'
         });
       });
       return normalized.filter(it => it.chunks.length >= 2);
@@ -25740,8 +25794,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         ? hfSlice.map((s, idx) => `${idx + 1}. "${s}"`).join('\n')
         : '';
       const promptContent = hasHf
-        ? `请将下面 ${hfSlice.length} 句来自日常英语对话库的原句，逐一改写为自然、礼貌、有分寸的日常美式口语表达（不要书信腔，也不要网络俚语），并为每句拆出 3-4 个核心语块（务必把句中带空槽的高频半固定句型如 "would ... work to ..."、"any chance ..." 及关键地道词组都拆出来，不要只拆连续词组而漏掉核心句架）。分类标准：01=固定搭配/动词短语；02=半固定句型/带空槽结构；03=情景套话/礼貌开场；04=逻辑衔接/转折框架（04 必须是至少 2 个词的完整转折或铺垫短语，如 "but honestly"、"to be honest"、"on top of that"、"just to make sure"，严禁给单个词如单独的 "honestly"/"actually"/"but"）。\n原句列表：\n${linesBlock}\n\n严格只返回 JSON 对象（不要额外解释）：{ "items": [ { "tag": "4字内场景", "cn": "自然中文表达意图", "en": "地道英文单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${hfSlice.length} 条。`
-        : `请随机生成 ${count} 道彼此不同场景的日常美式口语单句造句题（自然、礼貌、有分寸，不要书信腔也不要网络俚语），每题给出中文表达意图、地道英文单句与 3-4 个核心语块（务必包含句中带空槽的高频半固定句型如 "would ... work to ..."、"any chance ..." 及关键地道词组，不要漏掉核心句架）。分类标准：01=固定搭配/动词短语；02=半固定句型/带空槽结构；03=情景套话/礼貌开场；04=逻辑衔接/转折框架（04 必须是至少 2 个词的完整转折或铺垫短语，如 "but honestly"、"to be honest"、"on top of that"、"just to make sure"，严禁给单个词如单独的 "honestly"/"actually"/"but"）。严格只返回 JSON 对象：{ "items": [ { "tag": "4字内场景", "cn": "自然中文表达意图", "en": "地道英文单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${count} 条。`;
+        ? `请将下面 ${hfSlice.length} 句来自 OpenSubtitles 影视口语库的原句，逐一改写为自然、礼貌、有分寸的日常美式口语表达（贴近面对面聊天，不要新闻腔、百科腔、书信腔或网络俚语），并为每句拆出 3-4 个核心语块（务必把句中带空槽的高频半固定句型如 "would ... work to ..."、"any chance ..." 及关键地道词组都拆出来，不要只拆连续词组而漏掉核心句架）。特别注意：cn 字段必须是对应 en 的【完整中文口语原话翻译】（例如："不好意思，我手头正忙着收尾，周一早上发你行吗？"），严禁写成"讨论……/询问……/表达……"这类话题标题或任务摘要！分类标准：01=固定搭配/动词短语；02=半固定句型/带空槽结构；03=情景套话/礼貌开场；04=逻辑衔接/转折框架（04 必须是至少 2 个词的完整转折或铺垫短语，如 "but honestly"、"to be honest"、"on top of that"、"just to make sure"，严禁给单个词如单独的 "honestly"/"actually"/"but"）。\n原句列表：\n${linesBlock}\n\n严格只返回 JSON 对象（不要额外解释）：{ "items": [ { "tag": "4字内场景", "cn": "完整的中文口语原话翻译（禁止写话题标题）", "en": "地道英文单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${hfSlice.length} 条。`
+        : `请随机生成 ${count} 道彼此不同场景的日常美式口语单句造句题（贴近面对面聊天，自然、礼貌、有分寸，不要新闻腔、百科腔、书信腔或网络俚语），每题给出完整的中文口语原话翻译、地道英文单句与 3-4 个核心语块（务必包含句中带空槽的高频半固定句型如 "would ... work to ..."、"any chance ..." 及关键地道词组，不要漏掉核心句架）。特别注意：cn 字段必须是【可以直接翻译成英文的完整中文原话】（带具体主语和细节），严禁写成"讨论……/询问……/表达……"这类话题标题或任务摘要！分类标准：01=固定搭配/动词短语；02=半固定句型/带空槽结构；03=情景套话/礼貌开场；04=逻辑衔接/转折框架（04 必须是至少 2 个词的完整转折或铺垫短语，如 "but honestly"、"to be honest"、"on top of that"、"just to make sure"，严禁给单个词如单独的 "honestly"/"actually"/"but"）。严格只返回 JSON 对象：{ "items": [ { "tag": "4字内场景", "cn": "完整的中文口语原话翻译（禁止写话题标题）", "en": "地道英文单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${count} 条。`;
 
       const resp = await apiCloudRequest('/api/chat', {
         messages: [{ role: 'user', content: promptContent }]
@@ -25780,18 +25834,25 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       updateSingleSentenceHeader();
       showSingleSentenceView('loading');
-      setSingleSentenceLoadProgress(5, `第 ${roundNum} 轮：正在从在线口语语料库抽取真实日常对话…`);
+      setSingleSentenceLoadProgress(5, `第 ${roundNum} 轮：正在从 OpenSubtitles 影视口语库抽取真实对话…`);
 
-      // Step 1: Concurrently fetch 2 random DailyDialog slices
+      // Step 1: Concurrently fetch 2 random OpenSubtitles slices (with DailyDialog fallback)
       const [sliceA, sliceB] = await Promise.all([
-        fetchDailyDialogBatch(12),
-        fetchDailyDialogBatch(12)
+        fetchOpenSubtitlesBatch(30),
+        fetchOpenSubtitlesBatch(30)
       ]);
       if (ssState.loadToken !== token) return;
 
+      let combinedPool = [...sliceA, ...sliceB];
+      if (combinedPool.length < 12) {
+        const fallback = await fetchDailyDialogBatch(12);
+        if (ssState.loadToken !== token) return;
+        combinedPool = [...combinedPool, ...fallback];
+      }
+
       const dedupSet = new Set();
       const hfPool = [];
-      [...sliceA, ...sliceB].forEach(s => {
+      combinedPool.forEach(s => {
         const key = s.toLowerCase();
         if (!dedupSet.has(key)) {
           dedupSet.add(key);
@@ -25972,7 +26033,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const toggleBtn = document.getElementById('ss-toggle-chunks-btn');
 
       if (badge) badge.textContent = item.tag || '日常沟通';
-      if (srcBadge) srcBadge.textContent = item.sourceLabel || '🌐 HF 口语库 + AI';
+      if (srcBadge) srcBadge.textContent = item.sourceLabel || '🎬 OpenSubtitles 影视口语 + AI';
       if (cnEl) cnEl.textContent = item.cn || '';
       if (toggleBtn) toggleBtn.textContent = ssState.chunksVisible ? '隐藏语块' : '显示语块';
 
