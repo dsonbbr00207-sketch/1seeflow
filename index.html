@@ -1844,7 +1844,10 @@
               <span>首页</span>
             </button>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap justify-end">
+            <span id="ss-cloud-status-pill" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-obsidian-ink">
+              ☁️ 云端库 0 题
+            </span>
             <span id="ss-round-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-400/35 text-obsidian-ink">
               第 1 轮
             </span>
@@ -15985,16 +15988,34 @@
       return merged;
     }
 
+    const KEY_SS_AI_POOL = 'lexislab_ss_ai_pool_v1';
+
+    function mergeSsAiItems(localArr, remoteArr) {
+      const merged = [];
+      const seen = new Set();
+      [...(Array.isArray(localArr) ? localArr : []), ...(Array.isArray(remoteArr) ? remoteArr : [])].forEach(it => {
+        if (!it || !it.en || !it.cn || !Array.isArray(it.chunks) || it.chunks.length < 2) return;
+        const k = String(it.en).trim().toLowerCase();
+        if (!k || seen.has(k)) return;
+        seen.add(k);
+        merged.push(it);
+      });
+      return merged.length > 240 ? merged.slice(merged.length - 240) : merged;
+    }
+
     function extractAndSyncRemoteAiData(remoteFsrs) {
       const cleanFsrs = {};
       let remoteCorpus = [];
       let remoteNouns = [];
+      let remoteSsPool = [];
       if (remoteFsrs && typeof remoteFsrs === 'object') {
         Object.keys(remoteFsrs).forEach(k => {
           if (k === '_lexislab_ai_corpus_v1') {
             if (Array.isArray(remoteFsrs[k])) remoteCorpus = remoteFsrs[k];
           } else if (k === '_lexislab_ai_nouns_v1') {
             if (Array.isArray(remoteFsrs[k])) remoteNouns = remoteFsrs[k];
+          } else if (k === '_lexislab_ss_ai_pool_v1') {
+            if (Array.isArray(remoteFsrs[k])) remoteSsPool = remoteFsrs[k];
           } else {
             cleanFsrs[k] = remoteFsrs[k];
           }
@@ -16003,21 +16024,27 @@
 
       const localCorpus = readLocalAiList(KEY_AI_CORPUS_CHUNKS);
       const localNouns = readLocalAiList(KEY_AI_NOUN_CHUNKS);
+      const localSsPool = readLocalAiList(KEY_SS_AI_POOL);
       const mergedCorpus = mergeAiSyncLists(localCorpus, remoteCorpus);
       const mergedNouns = mergeAiSyncLists(localNouns, remoteNouns);
+      const mergedSsPool = mergeSsAiItems(localSsPool, remoteSsPool);
 
       try {
         if (mergedCorpus.length) localStorage.setItem(KEY_AI_CORPUS_CHUNKS, JSON.stringify(mergedCorpus));
         if (mergedNouns.length) localStorage.setItem(KEY_AI_NOUN_CHUNKS, JSON.stringify(mergedNouns));
+        if (mergedSsPool.length) localStorage.setItem(KEY_SS_AI_POOL, JSON.stringify(mergedSsPool));
       } catch (e) {}
 
       if (typeof hydrateAiExpandedCorpus === 'function') hydrateAiExpandedCorpus();
       if (typeof hydrateAiNounCorpus === 'function') hydrateAiNounCorpus();
       if (typeof refreshHomeSeeFlowSubtitle === 'function') refreshHomeSeeFlowSubtitle();
+      if (typeof updateSingleSentenceHeader === 'function') updateSingleSentenceHeader();
 
       // If local device had extra AI chunks not yet on remote, push merged data back to cloud
-      const needsPushBack = (mergedCorpus.length > remoteCorpus.length) || (mergedNouns.length > remoteNouns.length);
-      return { cleanFsrs, needsPushBack, mergedCorpusCount: mergedCorpus.length, mergedNounsCount: mergedNouns.length };
+      const needsPushBack = (mergedCorpus.length > remoteCorpus.length)
+        || (mergedNouns.length > remoteNouns.length)
+        || (mergedSsPool.length > remoteSsPool.length);
+      return { cleanFsrs, needsPushBack, mergedCorpusCount: mergedCorpus.length, mergedNounsCount: mergedNouns.length, mergedSsPoolCount: mergedSsPool.length };
     }
 
     function scheduleCloudKvSync() {
@@ -16028,8 +16055,10 @@
         const syncFsrs = (fsrsRecords && typeof fsrsRecords === 'object') ? { ...fsrsRecords } : {};
         const aiCorpus = readLocalAiList(KEY_AI_CORPUS_CHUNKS);
         const aiNouns = readLocalAiList(KEY_AI_NOUN_CHUNKS);
+        const ssAiPool = readLocalAiList(KEY_SS_AI_POOL);
         if (aiCorpus.length) syncFsrs._lexislab_ai_corpus_v1 = aiCorpus;
         if (aiNouns.length) syncFsrs._lexislab_ai_nouns_v1 = aiNouns;
+        if (ssAiPool.length) syncFsrs._lexislab_ss_ai_pool_v1 = ssAiPool;
 
         const resp = await apiCloudRequest('/api/sync', {
           normKey,
@@ -25619,6 +25648,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       prevCnVisible: true,
       isLoading: false,
       loadToken: 0,
+      liveInjectedCount: 0,
       current: null
     };
 
@@ -25635,6 +25665,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const roundBadge = document.getElementById('ss-round-badge');
       const pill = document.getElementById('ss-progress-pill');
       const qBadge = document.getElementById('ss-q-index-badge');
+      const cloudPill = document.getElementById('ss-cloud-status-pill');
       const total = ssState.queue.length || SS_ROUND_SIZE;
       const currentNum = Math.min(total, ssState.index + 1);
       if (roundBadge) roundBadge.textContent = `第 ${ssState.round} 轮`;
@@ -25644,6 +25675,18 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           : `0 / ${SS_ROUND_SIZE}`;
       }
       if (qBadge) qBadge.textContent = `第 ${currentNum} / ${total} 题`;
+      if (cloudPill) {
+        const cloudCount = readSsCloudAiPool().length;
+        if (ssPrefetching) {
+          cloudPill.textContent = ssState.liveInjectedCount > 0
+            ? `✨ 已插入 ${ssState.liveInjectedCount} 题 · AI生成中…`
+            : `✨ AI 后台出题中 · 云端 ${cloudCount} 题`;
+        } else if (ssState.liveInjectedCount > 0) {
+          cloudPill.textContent = `✨ 已实时插入 ${ssState.liveInjectedCount} 题 · 云端 ${cloudCount} 题`;
+        } else {
+          cloudPill.textContent = `☁️ 云端库 ${cloudCount} 题`;
+        }
+      }
     }
 
     function setSingleSentenceLoadProgress(pct, statusText) {
@@ -25704,6 +25747,77 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       } catch (e) {}
     }
 
+    const SS_AI_SEEN_KEY = 'lexislab_ss_seen_ai_v1';
+
+    function readSsCloudAiPool() {
+      return readLocalAiList(KEY_SS_AI_POOL);
+    }
+
+    function saveAndMergeSsCloudAiPool(newItems, triggerSync = true) {
+      if (!Array.isArray(newItems) || !newItems.length) return readSsCloudAiPool();
+      const existing = readSsCloudAiPool();
+      const cleaned = newItems.map(it => ({
+        tag: it.tag || '🗣️ 日常口语',
+        prevEn: it.prevEn || '',
+        prevCn: it.prevCn || '',
+        cn: it.cn || '',
+        en: it.en || '',
+        rawTargetEn: it.rawTargetEn || it.en || '',
+        chunks: Array.isArray(it.chunks) ? it.chunks : [],
+        requiredKeywords: Array.isArray(it.requiredKeywords) ? it.requiredKeywords : [],
+        sourceLabel: '☁️ AI 云端库（已在线保存）',
+        isLocalFallback: false,
+        isAiCloud: true,
+        savedAt: it.savedAt || Date.now()
+      }));
+      const merged = mergeSsAiItems(existing, cleaned);
+      try {
+        localStorage.setItem(KEY_SS_AI_POOL, JSON.stringify(merged));
+      } catch (e) {}
+      if (triggerSync && typeof scheduleCloudKvSync === 'function') {
+        scheduleCloudKvSync();
+      }
+      if (typeof updateSingleSentenceHeader === 'function') {
+        updateSingleSentenceHeader();
+      }
+      return merged;
+    }
+
+    function drawUnseenSsAiItems(count, excludeEnSet = new Set()) {
+      const pool = readSsCloudAiPool();
+      if (!pool.length || count <= 0) return [];
+      let seenSet = new Set();
+      try {
+        const rawSeen = localStorage.getItem(SS_AI_SEEN_KEY);
+        if (rawSeen) seenSet = new Set(JSON.parse(rawSeen));
+      } catch (e) {}
+
+      const eligible = pool.filter(it => it && it.en && !excludeEnSet.has(it.en.trim().toLowerCase()));
+      if (!eligible.length) return [];
+
+      let unseen = eligible.filter(it => !seenSet.has(it.en.trim().toLowerCase()));
+      if (unseen.length < count) {
+        const rest = eligible.filter(it => seenSet.has(it.en.trim().toLowerCase())).sort(() => Math.random() - 0.5);
+        unseen = [...unseen.sort(() => Math.random() - 0.5), ...rest];
+        seenSet.clear();
+      } else {
+        unseen = unseen.sort(() => Math.random() - 0.5);
+      }
+
+      const picked = unseen.slice(0, count);
+      picked.forEach(it => seenSet.add(it.en.trim().toLowerCase()));
+      try {
+        localStorage.setItem(SS_AI_SEEN_KEY, JSON.stringify([...seenSet]));
+      } catch (e) {}
+
+      return picked.map(it => ({
+        ...it,
+        isLocalFallback: false,
+        isAiCloud: true,
+        sourceLabel: it.sourceLabel || '☁️ AI 云端库（已在线保存）'
+      }));
+    }
+
     function drawLocalDailyDialogRound(count = SS_ROUND_SIZE) {
       let seenSet = new Set();
       try {
@@ -25728,15 +25842,80 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       return picked.map(it => ({
         ...it,
+        isLocalFallback: true,
+        isAiCloud: false,
         sourceLabel: '📚 本地 DailyDialog 精选库（秒出）'
       }));
     }
 
+    function injectAiItemsIntoActiveQueue(newItems, activeToken) {
+      if (!Array.isArray(newItems) || !newItems.length) return 0;
+      if (ssState.loadToken !== activeToken || !Array.isArray(ssState.queue) || !ssState.queue.length) {
+        return 0;
+      }
+
+      const existingEn = new Set(ssState.queue.map(q => String(q && q.en || '').trim().toLowerCase()).filter(Boolean));
+      let injected = 0;
+      const overflow = [];
+
+      newItems.forEach(rawItem => {
+        if (!rawItem || !rawItem.en) return;
+        const key = rawItem.en.trim().toLowerCase();
+        if (!key || existingEn.has(key)) return;
+        existingEn.add(key);
+
+        const readyItem = {
+          ...rawItem,
+          isLocalFallback: false,
+          isAiCloud: true,
+          sourceLabel: '✨ AI 实时生成 · 已存云端'
+        };
+
+        let replaced = false;
+        for (let j = ssState.index + 1; j < ssState.queue.length; j++) {
+          if (ssState.queue[j] && ssState.queue[j].isLocalFallback) {
+            ssState.queue[j] = readyItem;
+            replaced = true;
+            injected += 1;
+            break;
+          }
+        }
+        if (!replaced) {
+          overflow.push(readyItem);
+        }
+      });
+
+      if (overflow.length) {
+        const pre = readPrefetchedQueue();
+        const preKeys = new Set(pre.map(p => String(p && p.en || '').trim().toLowerCase()));
+        const mergedPre = [...pre];
+        overflow.forEach(it => {
+          const k = it.en.trim().toLowerCase();
+          if (!preKeys.has(k) && mergedPre.length < SS_ROUND_SIZE) {
+            preKeys.add(k);
+            mergedPre.push(it);
+          }
+        });
+        writePrefetchedQueue(mergedPre);
+      }
+
+      if (injected > 0) {
+        ssState.liveInjectedCount += injected;
+        updateSingleSentenceHeader();
+      }
+      return injected;
+    }
+
     async function prefetchNextSingleSentenceBatch() {
       if (ssPrefetching) return;
-      const existing = readPrefetchedQueue();
-      if (existing.length >= SS_ROUND_SIZE) return;
+      const hasLocalSlotsRemaining = Array.isArray(ssState.queue)
+        && ssState.queue.slice(ssState.index + 1).some(it => it && it.isLocalFallback);
+      const existingPre = readPrefetchedQueue();
+      if (!hasLocalSlotsRemaining && existingPre.length >= SS_ROUND_SIZE) return;
+
+      const activeToken = ssState.loadToken;
       ssPrefetching = true;
+      updateSingleSentenceHeader();
       try {
         const [sliceA, sliceB] = await Promise.all([
           fetchDailyDialogBatch(18),
@@ -25758,26 +25937,17 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           [hfPool[i], hfPool[j]] = [hfPool[j], hfPool[i]];
         }
         const batchSlices = [0, 1, 2, 3].map(b => hfPool.slice(b * 5, b * 5 + 5));
-        const collected = [];
-        const seenEn = new Set();
         await Promise.all(batchSlices.map(async (slice) => {
           const res = await requestSingleSentenceBatch(slice, 5);
-          if (res && Array.isArray(res.items)) {
-            res.items.forEach(it => {
-              const k = it.en.toLowerCase();
-              if (!seenEn.has(k) && collected.length < SS_ROUND_SIZE) {
-                seenEn.add(k);
-                collected.push(it);
-              }
-            });
+          if (res && Array.isArray(res.items) && res.items.length) {
+            markHfTargetsSeen(res.items);
+            saveAndMergeSsCloudAiPool(res.items, true);
+            injectAiItemsIntoActiveQueue(res.items, activeToken);
           }
         }));
-        if (collected.length >= 10) {
-          writePrefetchedQueue(collected.slice(0, SS_ROUND_SIZE));
-          markHfTargetsSeen(collected);
-        }
       } catch (e) {} finally {
         ssPrefetching = false;
+        updateSingleSentenceHeader();
       }
     }
 
@@ -25787,6 +25957,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       ssState.round = roundNum;
       ssState.index = 0;
       ssState.passedInRound = 0;
+      ssState.liveInjectedCount = 0;
       ssState.isLoading = false;
       ssState.chunksVisible = true;
 
@@ -25796,20 +25967,56 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       if (ta) ta.value = '';
       onSingleSentenceInput();
 
+      const queue = [];
+      const seenEn = new Set();
+
       const cached = readPrefetchedQueue();
-      if (cached.length >= 5) {
-        ssState.queue = cached.slice(0, SS_ROUND_SIZE);
+      if (cached.length) {
+        cached.forEach(it => {
+          if (!it || !it.en || queue.length >= SS_ROUND_SIZE) return;
+          const k = it.en.trim().toLowerCase();
+          if (!seenEn.has(k)) {
+            seenEn.add(k);
+            queue.push({
+              ...it,
+              isLocalFallback: false,
+              isAiCloud: true,
+              sourceLabel: it.sourceLabel || '☁️ AI 云端库（已在线保存）'
+            });
+          }
+        });
         writePrefetchedQueue([]);
-      } else {
-        ssState.queue = drawLocalDailyDialogRound(SS_ROUND_SIZE);
       }
 
+      if (queue.length < SS_ROUND_SIZE) {
+        const cloudItems = drawUnseenSsAiItems(SS_ROUND_SIZE - queue.length, seenEn);
+        cloudItems.forEach(it => {
+          const k = it.en.trim().toLowerCase();
+          if (!seenEn.has(k) && queue.length < SS_ROUND_SIZE) {
+            seenEn.add(k);
+            queue.push(it);
+          }
+        });
+      }
+
+      if (queue.length < SS_ROUND_SIZE) {
+        const localPad = drawLocalDailyDialogRound(SS_ROUND_SIZE - queue.length);
+        localPad.forEach(it => {
+          const k = it.en.trim().toLowerCase();
+          if (!seenEn.has(k) && queue.length < SS_ROUND_SIZE) {
+            seenEn.add(k);
+            queue.push(it);
+          }
+        });
+      }
+
+      ssState.queue = queue;
       ssState.current = ssState.queue[0];
       updateSingleSentenceHeader();
       showSingleSentenceView('drill');
       renderSingleSentenceCard();
 
-      // Silently prefetch next 20 online HF DailyDialog + AI questions in background
+      // Stream fresh HF DailyDialog + AI questions in background, save online & inject into upcoming slots
       prefetchNextSingleSentenceBatch();
     }
 
@@ -26116,8 +26323,14 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         return;
       }
 
-      ssState.queue = collected.slice(0, SS_ROUND_SIZE);
+      ssState.queue = collected.slice(0, SS_ROUND_SIZE).map(it => ({
+        ...it,
+        isLocalFallback: false,
+        isAiCloud: true,
+        sourceLabel: '✨ AI 实时生成 · 已存云端'
+      }));
       markHfTargetsSeen(ssState.queue);
+      saveAndMergeSsCloudAiPool(ssState.queue, true);
       ssState.index = 0;
       ssState.current = ssState.queue[0];
 
