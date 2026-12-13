@@ -1885,7 +1885,7 @@
             <div class="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
-                onclick="loadSingleSentenceRound(ssState.round)"
+                onclick="loadSingleSentenceRound()"
                 class="primary-cta-btn px-4 py-2 rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-xs font-extrabold shadow-sm transition"
               >
                 🔄 重新生成第 <span id="ss-retry-round">1</span> 轮
@@ -1921,7 +1921,7 @@
                 <button
                   id="ss-fetch-online-btn"
                   type="button"
-                  onclick="loadSingleSentenceRound(ssState.round)"
+                  onclick="loadSingleSentenceRound()"
                   class="text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-obsidian-mint transition"
                   title="立即从 DailyDialog 在线语料库拉取并生成一轮新题"
                 >
@@ -25609,7 +25609,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           }
     ];
 
-    const ssState = {
+    const ssState = window.ssState = {
       round: 1,
       queue: [],
       index: 0,
@@ -25969,7 +25969,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       return { unavailable: false, items: parseBatchSingleSentenceResponse(resp.data, hasHf) };
     }
 
-    async function loadSingleSentenceRound(roundNum) {
+    async function loadSingleSentenceRound(roundNum = ssState.round) {
       stopSingleSentenceVoice();
       const token = ++ssState.loadToken;
       ssState.round = roundNum;
