@@ -23917,6 +23917,113 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     // =========================================================================
     const SS_ROUND_SIZE = 20;
 
+    const SS_FALLBACK_POOL = [
+      {
+        tag: '🗣️ 职场协作',
+        cn: '我很乐意帮忙处理这个，不过我手头正忙着收尾两个紧急修复，周一早上发你初稿行吗？',
+        en: "I'd be happy to help with that, though I'm tied up wrapping up two urgent fixes—would Monday morning work for a first draft?",
+        chunks: [
+          { chunk: "I'd be happy to help with that", cat: '03', meaning: '我很乐意帮忙处理这个' },
+          { chunk: "I'm tied up", cat: '01', meaning: '我手头正抽不开身' },
+          { chunk: 'wrapping up', cat: '01', meaning: '正在收尾' },
+          { chunk: 'would Monday morning work', cat: '02', meaning: '周一早上方便吗' }
+        ],
+        requiredKeywords: ['happy', 'tied up', 'monday'],
+        sourceLabel: '⚡ 内置口语库'
+      },
+      {
+        tag: '🗣️ 租房沟通',
+        cn: '不好意思打扰一下，厨房水槽已经漏水两天了，请问今天能安排师傅过来看一下吗？',
+        en: "Sorry to bother you, the kitchen sink has been leaking for two days—could you send someone over to take a look today?",
+        chunks: [
+          { chunk: 'Sorry to bother you', cat: '03', meaning: '不好意思打扰一下' },
+          { chunk: 'has been leaking', cat: '02', meaning: '一直在漏水' },
+          { chunk: 'send someone over', cat: '01', meaning: '派人过来' },
+          { chunk: 'take a look', cat: '01', meaning: '看一眼 / 检查一下' }
+        ],
+        requiredKeywords: ['sink', 'leak', 'today'],
+        sourceLabel: '⚡ 内置口语库'
+      },
+      {
+        tag: '🗣️ 社交婉拒',
+        cn: '太谢谢你叫我了，不过这周我已经排得太满了，下次有空我一定约你。',
+        en: "Thanks so much for thinking of me, though my week is pretty packed—let's definitely catch up next time.",
+        chunks: [
+          { chunk: 'Thanks so much for thinking of me', cat: '03', meaning: '谢谢你还想着我' },
+          { chunk: 'pretty packed', cat: '01', meaning: '安排得挺满的' },
+          { chunk: 'catch up', cat: '01', meaning: '叙旧 / 约着聚聚' },
+          { chunk: 'next time', cat: '04', meaning: '下次' }
+        ],
+        requiredKeywords: ['thanks', 'packed', 'next time'],
+        sourceLabel: '⚡ 内置口语库'
+      },
+      {
+        tag: '🗣️ 餐厅点餐',
+        cn: '不好意思，我点的是冰美式，但这杯好像做成热的了，能麻烦帮我换一下吗？',
+        en: "Excuse me, I actually ordered an iced Americano, and it looks like this one came out hot—could you swap it out for me?",
+        chunks: [
+          { chunk: 'Excuse me', cat: '03', meaning: '不好意思 / 打扰一下' },
+          { chunk: 'it looks like', cat: '02', meaning: '看起来好像' },
+          { chunk: 'came out hot', cat: '01', meaning: '端出来是热的' },
+          { chunk: 'swap it out', cat: '01', meaning: '帮忙换掉' }
+        ],
+        requiredKeywords: ['ordered', 'iced', 'hot'],
+        sourceLabel: '⚡ 内置口语库'
+      },
+      {
+        tag: '🗣️ 会议插话',
+        cn: '我想顺着刚才的观点补充一句，我觉得我们在上线前最好先做一轮小范围测试。',
+        en: "Just to build on that for a second, I think it'd make sense to run a quick pilot before we roll it out.",
+        chunks: [
+          { chunk: 'Just to build on that', cat: '04', meaning: '顺着刚才的话补充一句' },
+          { chunk: 'it would make sense to', cat: '02', meaning: '……会比较合理' },
+          { chunk: 'run a quick pilot', cat: '01', meaning: '做一轮小范围测试' },
+          { chunk: 'roll it out', cat: '01', meaning: '正式推开 / 上线' }
+        ],
+        requiredKeywords: ['sense', 'test', 'pilot'],
+        sourceLabel: '⚡ 内置口语库'
+      },
+      {
+        tag: '🗣️ 退换客服',
+        cn: '我前几天在你们店里买的外套尺码有点偏小，小票还在，能帮我换大一码的吗？',
+        en: "I picked up a jacket here the other day and it runs a little small—I still have the receipt, could I exchange it for a size up?",
+        chunks: [
+          { chunk: 'the other day', cat: '01', meaning: '前几天' },
+          { chunk: 'runs a little small', cat: '01', meaning: '尺码有点偏小' },
+          { chunk: 'exchange it for', cat: '02', meaning: '把它换成……' },
+          { chunk: 'a size up', cat: '01', meaning: '大一码' }
+        ],
+        requiredKeywords: ['jacket', 'small', 'size'],
+        sourceLabel: '⚡ 内置口语库'
+      },
+      {
+        tag: '🗣️ 迟到致歉',
+        cn: '实在抱歉路上堵车耽误了，我大概还有十分钟到，你们可以先点单不用等我。',
+        en: "So sorry I got stuck in traffic—I'm about ten minutes out, so feel free to go ahead and order without me.",
+        chunks: [
+          { chunk: 'got stuck in traffic', cat: '01', meaning: '路上堵车了' },
+          { chunk: 'ten minutes out', cat: '01', meaning: '还有十分钟到' },
+          { chunk: 'feel free to', cat: '02', meaning: '请随意 / 别客气' },
+          { chunk: 'go ahead and order', cat: '03', meaning: '先点单吧' }
+        ],
+        requiredKeywords: ['traffic', 'ten', 'order'],
+        sourceLabel: '⚡ 内置口语库'
+      },
+      {
+        tag: '🗣️ 委婉催促',
+        cn: '我就想跟进一下上周发你的那份报价，看看你这边有没有机会过一遍？',
+        en: "Just wanted to follow up on the quote I sent over last week—have you had a chance to look it over yet?",
+        chunks: [
+          { chunk: 'Just wanted to follow up on', cat: '03', meaning: '我就想跟进一下……' },
+          { chunk: 'sent over', cat: '01', meaning: '发过去的' },
+          { chunk: 'had a chance to', cat: '02', meaning: '有没有抽空……' },
+          { chunk: 'look it over', cat: '01', meaning: '过一遍 / 浏览一下' }
+        ],
+        requiredKeywords: ['follow up', 'quote', 'chance'],
+        sourceLabel: '⚡ 内置口语库'
+      }
+    ];
+
     const ssState = {
       round: 1,
       queue: [],
@@ -24022,7 +24129,13 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const tryParseJson = (str) => {
         if (typeof str !== 'string') return null;
         const cleaned = str.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-        try { return JSON.parse(cleaned); } catch (e) { return null; }
+        try { return JSON.parse(cleaned); } catch (e) {
+          const objMatch = cleaned.match(/\{[\s\S]*\}/);
+          if (objMatch) { try { return JSON.parse(objMatch[0]); } catch (e2) {} }
+          const arrMatch = cleaned.match(/\[[\s\S]*\]/);
+          if (arrMatch) { try { return JSON.parse(arrMatch[0]); } catch (e3) {} }
+          return null;
+        }
       };
 
       if (Array.isArray(respData)) {
@@ -24197,13 +24310,20 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       ssState.isLoading = false;
 
       if (!collected.length) {
-        setSingleSentenceLoadProgress(0, '第 ' + roundNum + ' 轮题目生成未成功。');
-        if (errBox && errMsg) {
-          errMsg.textContent = anyUnavailable
-            ? '当前离线或未连接到 AI 出题服务（/api/chat），无法批量生成 20 题。请部署到线上 HTTPS 环境或检查网络后重试。'
-            : '在线口语服务暂时繁忙，未能生成本轮题目，请点击下方重新生成。';
-          errBox.classList.remove('hidden');
-        }
+        // Auto-fallback to built-in spoken pool so Canvas preview or offline use works seamlessly
+        const shuffled = [...SS_FALLBACK_POOL].sort(() => Math.random() - 0.5);
+        ssState.queue = shuffled.map(it => ({
+          ...it,
+          sourceLabel: anyUnavailable ? '⚡ 内置口语库（离线/预览兜底）' : '⚡ 内置口语库（服务繁忙兜底）'
+        }));
+        ssState.index = 0;
+        ssState.current = ssState.queue[0];
+        setSingleSentenceLoadProgress(100, `已切换至内置口语库（${ssState.queue.length} 题），正在进入练习…`);
+        await new Promise(r => setTimeout(r, 180));
+        if (ssState.loadToken !== token) return;
+        updateSingleSentenceHeader();
+        showSingleSentenceView('drill');
+        renderSingleSentenceCard();
         return;
       }
 
