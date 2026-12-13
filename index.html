@@ -1877,7 +1877,7 @@
           </div>
 
           <p id="ss-load-status" class="text-xs sm:text-sm text-obsidian-sage leading-relaxed">
-            正在连接 OpenSubtitles 影视口语库，准备并发生成 20 道地道口语题与核心语块…
+            正在连接 DailyDialog 日常口语库，准备并发生成 20 道地道口语题与核心语块…
           </p>
 
           <div id="ss-load-error" class="hidden pt-2 space-y-3 border-t border-white/10">
@@ -1914,13 +1914,51 @@
                   第 1 / 20 题
                 </span>
               </div>
-              <span id="ss-source-badge" class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-obsidian-sage">
-                🎬 OpenSubtitles 影视口语 + AI
-              </span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="ss-source-badge" class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-obsidian-sage">
+                  🗣️ DailyDialog 日常口语 + AI
+                </span>
+                <button
+                  id="ss-fetch-online-btn"
+                  type="button"
+                  onclick="loadSingleSentenceRound(ssState.round)"
+                  class="text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-obsidian-mint transition"
+                  title="立即从 DailyDialog 在线语料库拉取并生成一轮新题"
+                >
+                  🔄 在线抽新题
+                </button>
+              </div>
+            </div>
+
+            <!-- Conversational Trigger Context (DailyDialog prevEn / prevCn) -->
+            <div id="ss-context-box" class="hidden rounded-2xl p-3.5 bg-white/[0.04] border border-white/10 space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-extrabold text-obsidian-mint">💬 对方刚刚说</span>
+                <div class="flex items-center gap-2">
+                  <button
+                    id="ss-toggle-prev-cn-btn"
+                    type="button"
+                    onclick="toggleSingleSentencePrevCn()"
+                    class="text-[11px] font-bold text-obsidian-sage hover:text-obsidian-ink transition"
+                  >
+                    隐藏中文
+                  </button>
+                  <button
+                    id="ss-speak-prev-btn"
+                    type="button"
+                    onclick="speakSingleSentencePrev()"
+                    class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-obsidian-mint hover:bg-emerald-500/25 transition"
+                  >
+                    🔊 听原话
+                  </button>
+                </div>
+              </div>
+              <p id="ss-prev-en" class="text-xs sm:text-sm font-semibold text-obsidian-ink leading-relaxed"></p>
+              <p id="ss-prev-cn" class="text-[11.5px] text-obsidian-sage leading-relaxed"></p>
             </div>
 
             <div class="space-y-1">
-              <div class="text-[11px] font-bold text-obsidian-sage">请用英文说出这句话：</div>
+              <div class="text-[11px] font-bold text-obsidian-sage">请用英文这样回应：</div>
               <h2 id="ss-cn-prompt" class="text-lg sm:text-xl font-extrabold text-obsidian-ink leading-snug">
                 加载中...
               </h2>
@@ -2012,6 +2050,7 @@
             <p id="ss-done-stats" class="text-xs sm:text-sm text-obsidian-sage leading-relaxed">
               本轮共练习 20 题，其中一次达标 0 题。你可以继续开启下一轮全新 20 题，或退出练习。
             </p>
+            <p id="ss-prefetch-status" class="text-[11.5px] font-bold text-obsidian-mint"></p>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
@@ -23918,1537 +23957,1657 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     const SS_ROUND_SIZE = 20;
 
     const SS_FALLBACK_POOL = [
-      {
-            "tag": "🗣️ 社交邀约",
-            "cn": "对了，今晚要不要一起去喝杯咖啡聊聊天？",
-            "en": "So, how about getting some coffee together tonight?",
-            "chunks": [
-                  {
-                        "chunk": "how about",
-                        "cat": "03",
-                        "meaning": "……怎么样 / 要不……"
-                  },
-                  {
-                        "chunk": "getting some coffee",
-                        "cat": "01",
-                        "meaning": "去喝杯咖啡"
-                  },
-                  {
-                        "chunk": "together tonight",
-                        "cat": "01",
-                        "meaning": "今晚一起"
-                  }
-            ],
-            "requiredKeywords": [
-                  "how about",
-                  "coffee",
-                  "tonight"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🗣️ 顺路捎带",
-            "cn": "你要去今年的周年派对吗？需要的话我可以顺路载你一程。",
-            "en": "Are you going to the annual party? I can give you a ride if you need one.",
-            "chunks": [
-                  {
-                        "chunk": "give you a ride",
-                        "cat": "01",
-                        "meaning": "载你一程"
-                  },
-                  {
-                        "chunk": "if you need one",
-                        "cat": "02",
-                        "meaning": "如果你需要的话"
-                  },
-                  {
-                        "chunk": "annual party",
-                        "cat": "01",
-                        "meaning": "周年派对"
-                  }
-            ],
-            "requiredKeywords": [
-                  "party",
-                  "ride",
-                  "need"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🗣️ 感谢顺风",
-            "cn": "太感谢了，我本来正想找你帮这个忙呢。",
-            "en": "Thanks a lot—that's actually the favor I was going to ask you for.",
-            "chunks": [
-                  {
-                        "chunk": "Thanks a lot",
-                        "cat": "03",
-                        "meaning": "多谢了"
-                  },
-                  {
-                        "chunk": "was going to",
-                        "cat": "02",
-                        "meaning": "本来打算要……"
-                  },
-                  {
-                        "chunk": "ask you for a favor",
-                        "cat": "01",
-                        "meaning": "请你帮个忙"
-                  }
-            ],
-            "requiredKeywords": [
-                  "thanks",
-                  "favor",
-                  "ask"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🗣️ 礼貌拒礼",
-            "cn": "挺好闻的，但说实话我平时不太用香水，不过还是谢谢你的心意。",
-            "en": "It smells lovely, though to tell you the truth I don't really wear perfume—thank you all the same.",
-            "chunks": [
-                  {
-                        "chunk": "to tell you the truth",
-                        "cat": "04",
-                        "meaning": "说实话 / 老实讲"
-                  },
-                  {
-                        "chunk": "don't really wear",
-                        "cat": "02",
-                        "meaning": "平时不太用/穿戴"
-                  },
-                  {
-                        "chunk": "thank you all the same",
-                        "cat": "03",
-                        "meaning": "不管怎样还是很感谢"
-                  }
-            ],
-            "requiredKeywords": [
-                  "truth",
-                  "perfume",
-                  "thank"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🗣️ 夸赞近况",
-            "cn": "你看起来气色真好，刚从夏令营回来吗？",
-            "en": "You look so healthy and refreshed—did you just get back from summer camp?",
-            "chunks": [
-                  {
-                        "chunk": "look so healthy",
-                        "cat": "01",
-                        "meaning": "看起来气色真好"
-                  },
-                  {
-                        "chunk": "just get back from",
-                        "cat": "02",
-                        "meaning": "刚从……回来"
-                  },
-                  {
-                        "chunk": "summer camp",
-                        "cat": "01",
-                        "meaning": "夏令营"
-                  }
-            ],
-            "requiredKeywords": [
-                  "look",
-                  "back",
-                  "camp"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🗣️ 羡慕体验",
-            "cn": "听起来太棒了！我一直想试试帆船和骑马，真羡慕你。",
-            "en": "That sounds amazing! I've always wanted to try sailing and horseback riding—I'm so jealous.",
-            "chunks": [
-                  {
-                        "chunk": "That sounds amazing",
-                        "cat": "03",
-                        "meaning": "听起来太棒了"
-                  },
-                  {
-                        "chunk": "I've always wanted to",
-                        "cat": "02",
-                        "meaning": "我一直都想……"
-                  },
-                  {
-                        "chunk": "I'm so jealous",
-                        "cat": "03",
-                        "meaning": "真羡慕你"
-                  }
-            ],
-            "requiredKeywords": [
-                  "sounds",
-                  "try",
-                  "jealous"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🗣️ 宽慰朋友",
-            "cn": "别太往心里去了，大家只是开个玩笑，冲个澡放松一下就会好很多。",
-            "en": "Don't let it get to you—you'll feel a lot better after we hit the showers.",
-            "chunks": [
-                  {
-                        "chunk": "Don't let it get to you",
-                        "cat": "03",
-                        "meaning": "别太往心里去"
-                  },
-                  {
-                        "chunk": "feel a lot better",
-                        "cat": "01",
-                        "meaning": "感觉好很多"
-                  },
-                  {
-                        "chunk": "hit the showers",
-                        "cat": "01",
-                        "meaning": "去冲个澡"
-                  }
-            ],
-            "requiredKeywords": [
-                  "feel",
-                  "better",
-                  "shower"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🗣️ 委婉婉拒",
-            "cn": "老实说我不太喝那种浓咖啡，不过我可以陪你坐一会儿。",
-            "en": "Honestly, I'm not really into strong coffee, though I'd be happy to keep you company for a bit.",
-            "chunks": [
-                  {
-                        "chunk": "not really into",
-                        "cat": "02",
-                        "meaning": "不太喜欢 / 不太感冒"
-                  },
-                  {
-                        "chunk": "keep you company",
-                        "cat": "01",
-                        "meaning": "陪陪你"
-                  },
-                  {
-                        "chunk": "for a bit",
-                        "cat": "01",
-                        "meaning": "待一会儿"
-                  }
-            ],
-            "requiredKeywords": [
-                  "coffee",
-                  "company",
-                  "bit"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🗣️ 询问近况",
-            "cn": "你家里借住的那位客人最近怎么样，相处得还顺利吗？",
-            "en": "How are things going with your houseguest lately—is everything working out okay?",
-            "chunks": [
-                  {
-                        "chunk": "How are things going with",
-                        "cat": "03",
-                        "meaning": "……最近进展如何"
-                  },
-                  {
-                        "chunk": "working out okay",
-                        "cat": "01",
-                        "meaning": "进展顺利吗"
-                  }
-            ],
-            "requiredKeywords": [
-                  "how",
-                  "houseguest",
-                  "working"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🗣️ 承诺抓紧",
-            "cn": "我现在还不太确定，不过我会尽快把桌子收拾出来。",
-            "en": "I'm not sure yet, but I'll get a table ready as fast as I can.",
-            "chunks": [
-                  {
-                        "chunk": "I'm not sure yet",
-                        "cat": "03",
-                        "meaning": "我还不确定"
-                  },
-                  {
-                        "chunk": "get ... ready",
-                        "cat": "02",
-                        "meaning": "把……准备好"
-                  },
-                  {
-                        "chunk": "as fast as I can",
-                        "cat": "01",
-                        "meaning": "尽快 / 用最快速度"
-                  }
-            ],
-            "requiredKeywords": [
-                  "sure",
-                  "table",
-                  "fast"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🍽️ 餐厅订位",
-            "cn": "晚上好，请问您有提前预订吗？我们今晚大桌基本都满了。",
-            "en": "Good evening, do you have a reservation? I'm afraid all the big tables are taken tonight.",
-            "chunks": [
-                  {
-                        "chunk": "have a reservation",
-                        "cat": "01",
-                        "meaning": "有提前订位"
-                  },
-                  {
-                        "chunk": "I'm afraid",
-                        "cat": "03",
-                        "meaning": "恐怕 / 抱歉地说"
-                  },
-                  {
-                        "chunk": "tables are taken",
-                        "cat": "01",
-                        "meaning": "桌子已被占满"
-                  }
-            ],
-            "requiredKeywords": [
-                  "reservation",
-                  "afraid",
-                  "tables"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🍽️ 餐厅点单",
-            "cn": "您现在可以点餐了吗，还是想再看看菜单？",
-            "en": "Can I take your order now, or do you still need a few minutes to look over the menu?",
-            "chunks": [
-                  {
-                        "chunk": "take your order",
-                        "cat": "01",
-                        "meaning": "为您点餐"
-                  },
-                  {
-                        "chunk": "need a few minutes",
-                        "cat": "02",
-                        "meaning": "还需要几分钟"
-                  },
-                  {
-                        "chunk": "look over the menu",
-                        "cat": "01",
-                        "meaning": "翻看一下菜单"
-                  }
-            ],
-            "requiredKeywords": [
-                  "order",
-                  "menu",
-                  "look"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🍽️ 餐前饮品",
-            "cn": "在正式点菜前，您需要先来点喝的吗？",
-            "en": "Would you care for something to drink before you order?",
-            "chunks": [
-                  {
-                        "chunk": "Would you care for",
-                        "cat": "03",
-                        "meaning": "您想要来点……吗"
-                  },
-                  {
-                        "chunk": "something to drink",
-                        "cat": "01",
-                        "meaning": "喝的东西"
-                  },
-                  {
-                        "chunk": "before you order",
-                        "cat": "02",
-                        "meaning": "点餐之前"
-                  }
-            ],
-            "requiredKeywords": [
-                  "drink",
-                  "before",
-                  "order"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🍽️ 核对账单",
-            "cn": "不好意思，麻烦把账单拿给我看一下好吗？我觉得好像算重了一项。",
-            "en": "Excuse me, could I have my bill, please? I think there might have been a mistake.",
-            "chunks": [
-                  {
-                        "chunk": "could I have my bill",
-                        "cat": "03",
-                        "meaning": "能把账单给我吗"
-                  },
-                  {
-                        "chunk": "there might have been",
-                        "cat": "02",
-                        "meaning": "可能出了……"
-                  },
-                  {
-                        "chunk": "a mistake",
-                        "cat": "01",
-                        "meaning": "一个差错"
-                  }
-            ],
-            "requiredKeywords": [
-                  "bill",
-                  "mistake"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🍽️ 指出多收",
-            "cn": "我看这笔 6.5 美元的项目在账单上出现了两次，麻烦帮我核对一下。",
-            "en": "It looks like I was charged twice for the same item—could you double-check that for me?",
-            "chunks": [
-                  {
-                        "chunk": "It looks like",
-                        "cat": "02",
-                        "meaning": "看起来好像……"
-                  },
-                  {
-                        "chunk": "charged twice",
-                        "cat": "01",
-                        "meaning": "被重复扣费"
-                  },
-                  {
-                        "chunk": "double-check that",
-                        "cat": "01",
-                        "meaning": "再核对一下"
-                  }
-            ],
-            "requiredKeywords": [
-                  "charged",
-                  "twice",
-                  "check"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🍽️ 菜品反馈",
-            "cn": "这道牛排是服务员推荐的，不过吃起来感觉不太新鲜。",
-            "en": "The steak was recommended, but honestly it doesn't taste very fresh.",
-            "chunks": [
-                  {
-                        "chunk": "was recommended",
-                        "cat": "01",
-                        "meaning": "是推荐菜"
-                  },
-                  {
-                        "chunk": "but honestly",
-                        "cat": "04",
-                        "meaning": "不过说实话"
-                  },
-                  {
-                        "chunk": "taste very fresh",
-                        "cat": "01",
-                        "meaning": "尝起来很新鲜"
-                  }
-            ],
-            "requiredKeywords": [
-                  "steak",
-                  "recommended",
-                  "fresh"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🍽️ 餐厅致歉",
-            "cn": "实在抱歉让您体验不好，您想换一道别的菜吗？这顿算我们请客。",
-            "en": "I'm so sorry about that—would you like to try something else? That'll be on the house, of course.",
-            "chunks": [
-                  {
-                        "chunk": "I'm so sorry about that",
-                        "cat": "03",
-                        "meaning": "对此非常抱歉"
-                  },
-                  {
-                        "chunk": "try something else",
-                        "cat": "01",
-                        "meaning": "换一道别的试试"
-                  },
-                  {
-                        "chunk": "on the house",
-                        "cat": "01",
-                        "meaning": "店家免费赠送 / 免单"
-                  }
-            ],
-            "requiredKeywords": [
-                  "sorry",
-                  "something else",
-                  "house"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🍽️ 询问忌口",
-            "cn": "麻烦问一下，这道菜里花生多吗？我对坚果有点过敏。",
-            "en": "Quick question—does this dish have peanuts in it? I'm slightly allergic to nuts.",
-            "chunks": [
-                  {
-                        "chunk": "Quick question",
-                        "cat": "03",
-                        "meaning": "快速问一下"
-                  },
-                  {
-                        "chunk": "does this dish have",
-                        "cat": "02",
-                        "meaning": "这道菜里有……吗"
-                  },
-                  {
-                        "chunk": "allergic to",
-                        "cat": "01",
-                        "meaning": "对……过敏"
-                  }
-            ],
-            "requiredKeywords": [
-                  "dish",
-                  "peanuts",
-                  "allergic"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🍽️ 打包剩菜",
-            "cn": "这份分量太足了，剩下的可以帮我拿个打包盒装起来吗？",
-            "en": "The portions are huge—could I get a to-go box for the rest of this?",
-            "chunks": [
-                  {
-                        "chunk": "portions are huge",
-                        "cat": "01",
-                        "meaning": "分量特别足"
-                  },
-                  {
-                        "chunk": "a to-go box",
-                        "cat": "01",
-                        "meaning": "打包盒"
-                  },
-                  {
-                        "chunk": "the rest of",
-                        "cat": "02",
-                        "meaning": "剩下的……"
-                  }
-            ],
-            "requiredKeywords": [
-                  "box",
-                  "rest"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🍽️ 分开买单",
-            "cn": "请问我们可以分开结账吗？大概分两张小票就行。",
-            "en": "Would it be possible to split the check onto two separate bills?",
-            "chunks": [
-                  {
-                        "chunk": "Would it be possible to",
-                        "cat": "03",
-                        "meaning": "方便……吗 / 可以……吗"
-                  },
-                  {
-                        "chunk": "split the check",
-                        "cat": "01",
-                        "meaning": "分开结账"
-                  },
-                  {
-                        "chunk": "separate bills",
-                        "cat": "01",
-                        "meaning": "分开的账单"
-                  }
-            ],
-            "requiredKeywords": [
-                  "split",
-                  "check",
-                  "separate"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🍽️ 催菜询问",
-            "cn": "不好意思打扰一下，我们点的意面大概还要多久能好呀？",
-            "en": "Excuse me, could you check how much longer our pasta will be?",
-            "chunks": [
-                  {
-                        "chunk": "could you check",
-                        "cat": "03",
-                        "meaning": "能帮我查一下吗"
-                  },
-                  {
-                        "chunk": "how much longer",
-                        "cat": "02",
-                        "meaning": "还要多久"
-                  }
-            ],
-            "requiredKeywords": [
-                  "check",
-                  "longer",
-                  "pasta"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🍽️ 评价味道",
-            "cn": "汤底特别鲜，加了一点提味之后整个层次都不一样了。",
-            "en": "The broth is super flavorful—it really brings out the taste of the ingredients.",
-            "chunks": [
-                  {
-                        "chunk": "super flavorful",
-                        "cat": "01",
-                        "meaning": "味道特别鲜美"
-                  },
-                  {
-                        "chunk": "brings out the taste",
-                        "cat": "01",
-                        "meaning": "把味道提出来"
-                  }
-            ],
-            "requiredKeywords": [
-                  "taste",
-                  "flavorful"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🛍️ 挑礼物",
-            "cn": "我想买个白色的手提包送人，能看看你们店里现货有哪些款式吗？",
-            "en": "I'm looking for a white purse as a gift—could you show me what you have in stock?",
-            "chunks": [
-                  {
-                        "chunk": "looking for ... as a gift",
-                        "cat": "02",
-                        "meaning": "想挑个……当礼物"
-                  },
-                  {
-                        "chunk": "what you have in stock",
-                        "cat": "02",
-                        "meaning": "店里现货有哪些"
-                  }
-            ],
-            "requiredKeywords": [
-                  "white",
-                  "gift",
-                  "stock"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🛍️ 导购回应",
-            "cn": "您真赶巧，我们刚到了一批不同款式的白色包包。",
-            "en": "You're in luck—we just got a new shipment of white purses in several styles.",
-            "chunks": [
-                  {
-                        "chunk": "You're in luck",
-                        "cat": "03",
-                        "meaning": "您真走运 / 赶巧了"
-                  },
-                  {
-                        "chunk": "got a new shipment",
-                        "cat": "01",
-                        "meaning": "刚到了一批新货"
-                  },
-                  {
-                        "chunk": "in several styles",
-                        "cat": "01",
-                        "meaning": "有好几种款式"
-                  }
-            ],
-            "requiredKeywords": [
-                  "luck",
-                  "shipment",
-                  "styles"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🛍️ 询问鞋码",
-            "cn": "这双鞋真好看，请问你们有 6 码的吗？",
-            "en": "Those shoes are gorgeous—do you happen to have them in a size six?",
-            "chunks": [
-                  {
-                        "chunk": "do you happen to have",
-                        "cat": "03",
-                        "meaning": "请问碰巧有……吗"
-                  },
-                  {
-                        "chunk": "in a size six",
-                        "cat": "01",
-                        "meaning": "6 码的"
-                  }
-            ],
-            "requiredKeywords": [
-                  "have",
-                  "size",
-                  "six"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🛍️ 挑鞋跟",
-            "cn": "鞋跟不要太高，大概一英寸到一英寸半左右穿起来最舒服。",
-            "en": "Nothing too high—maybe an inch or an inch and a half would work best for me.",
-            "chunks": [
-                  {
-                        "chunk": "Nothing too high",
-                        "cat": "03",
-                        "meaning": "不要太高的"
-                  },
-                  {
-                        "chunk": "an inch and a half",
-                        "cat": "01",
-                        "meaning": "一英寸半"
-                  },
-                  {
-                        "chunk": "work best for me",
-                        "cat": "02",
-                        "meaning": "对我来说最合适"
-                  }
-            ],
-            "requiredKeywords": [
-                  "high",
-                  "inch",
-                  "best"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🛍️ 只要黑色",
-            "cn": "谢谢，我还是只想找一双黑色的，其他颜色先不考虑了。",
-            "en": "No thank you, I'm just looking for a black pair right now.",
-            "chunks": [
-                  {
-                        "chunk": "No thank you",
-                        "cat": "03",
-                        "meaning": "不用了谢谢"
-                  },
-                  {
-                        "chunk": "just looking for",
-                        "cat": "02",
-                        "meaning": "只是想找……"
-                  },
-                  {
-                        "chunk": "a black pair",
-                        "cat": "01",
-                        "meaning": "一双黑色的"
-                  }
-            ],
-            "requiredKeywords": [
-                  "looking",
-                  "black",
-                  "pair"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🛍️ 去仓库拿",
-            "cn": "我去后面库房帮您拿出来，马上回来。",
-            "en": "Let me go to the back and grab them for you—I'll be right back.",
-            "chunks": [
-                  {
-                        "chunk": "go to the back",
-                        "cat": "01",
-                        "meaning": "去后面库房"
-                  },
-                  {
-                        "chunk": "grab them for you",
-                        "cat": "01",
-                        "meaning": "帮您拿过来"
-                  },
-                  {
-                        "chunk": "I'll be right back",
-                        "cat": "03",
-                        "meaning": "我马上回来"
-                  }
-            ],
-            "requiredKeywords": [
-                  "back",
-                  "right back"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🛍️ 问门店位置",
-            "cn": "请问你们门店具体在哪个位置？我第一次来这边。",
-            "en": "Could you tell me where your store is located? It's my first time in this area.",
-            "chunks": [
-                  {
-                        "chunk": "where ... is located",
-                        "cat": "02",
-                        "meaning": "……具体在哪里"
-                  },
-                  {
-                        "chunk": "my first time in",
-                        "cat": "02",
-                        "meaning": "第一次来这里"
-                  }
-            ],
-            "requiredKeywords": [
-                  "located",
-                  "first time"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🛍️ 指路坐标",
-            "cn": "我们就在银行旁边的街角，紧挨着那家电影院。",
-            "en": "We're right off the corner near the bank, right next to the movie theater.",
-            "chunks": [
-                  {
-                        "chunk": "right off the corner",
-                        "cat": "01",
-                        "meaning": "就在街角拐弯处"
-                  },
-                  {
-                        "chunk": "right next to",
-                        "cat": "01",
-                        "meaning": "紧挨着"
-                  }
-            ],
-            "requiredKeywords": [
-                  "bank",
-                  "next to",
-                  "theater"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🛍️ 询问折扣",
-            "cn": "不好意思，这件清仓区的毛衣还能再享受会员折扣吗？",
-            "en": "Excuse me, does the member discount still apply to this clearance sweater?",
-            "chunks": [
-                  {
-                        "chunk": "still apply to",
-                        "cat": "02",
-                        "meaning": "依然适用于……吗"
-                  },
-                  {
-                        "chunk": "clearance",
-                        "cat": "01",
-                        "meaning": "清仓特价"
-                  }
-            ],
-            "requiredKeywords": [
-                  "discount",
-                  "apply",
-                  "sweater"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🛍️ 礼貌退货",
-            "cn": "这件衣服我买回家发现和家里裙子不太搭，想问下能办理退货吗？",
-            "en": "I realized this doesn't really match my skirt at home—would I be able to return it?",
-            "chunks": [
-                  {
-                        "chunk": "doesn't really match",
-                        "cat": "01",
-                        "meaning": "不太搭"
-                  },
-                  {
-                        "chunk": "would I be able to",
-                        "cat": "02",
-                        "meaning": "我能……吗"
-                  }
-            ],
-            "requiredKeywords": [
-                  "match",
-                  "return"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🛍️ 夸赞眼光",
-            "cn": "您眼光真好，我把店里最受欢迎的几款拿给您挑一下。",
-            "en": "You have great taste—let me show you a few of our most popular pieces.",
-            "chunks": [
-                  {
-                        "chunk": "You have great taste",
-                        "cat": "03",
-                        "meaning": "您很有眼光"
-                  },
-                  {
-                        "chunk": "let me show you",
-                        "cat": "03",
-                        "meaning": "我给您展示一下"
-                  },
-                  {
-                        "chunk": "most popular pieces",
-                        "cat": "01",
-                        "meaning": "最受欢迎的几款"
-                  }
-            ],
-            "requiredKeywords": [
-                  "taste",
-                  "show",
-                  "popular"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🛍️ 查快递单",
-            "cn": "系统显示包裹昨天已经签收了，但我在门口没找到，能帮我查一下吗？",
-            "en": "Tracking says it was delivered yesterday, though I couldn't find it at my door—could you look into it?",
-            "chunks": [
-                  {
-                        "chunk": "Tracking says",
-                        "cat": "02",
-                        "meaning": "物流显示……"
-                  },
-                  {
-                        "chunk": "look into it",
-                        "cat": "01",
-                        "meaning": "帮忙调查核实一下"
-                  }
-            ],
-            "requiredKeywords": [
-                  "delivered",
-                  "find",
-                  "look into"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "💼 会议改期",
-            "cn": "我下午三点临时有个客户电话，咱们把同步会挪到四点半可以吗？",
-            "en": "I just got pulled into a client call at three—could we push our sync back to four-thirty?",
-            "chunks": [
-                  {
-                        "chunk": "pulled into a call",
-                        "cat": "01",
-                        "meaning": "被拉进一个电话会"
-                  },
-                  {
-                        "chunk": "push ... back to",
-                        "cat": "02",
-                        "meaning": "把……往后推迟到"
-                  }
-            ],
-            "requiredKeywords": [
-                  "call",
-                  "push",
-                  "four"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "💼 请人审稿",
-            "cn": "你今天下午有空的话，能帮我过一遍这份方案里的关键数字吗？",
-            "en": "If you have a spare minute this afternoon, could you double-check the numbers in this proposal?",
-            "chunks": [
-                  {
-                        "chunk": "have a spare minute",
-                        "cat": "02",
-                        "meaning": "有空抽出一分钟"
-                  },
-                  {
-                        "chunk": "double-check the numbers",
-                        "cat": "01",
-                        "meaning": "核对一下数字"
-                  }
-            ],
-            "requiredKeywords": [
-                  "minute",
-                  "check",
-                  "numbers"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "💼 拒绝加活",
-            "cn": "我这周排期已经全满了，为了保证质量，这个需求下周二再启动行不行？",
-            "en": "My plate is pretty full this week—to make sure we do it right, can we kick this off next Tuesday?",
-            "chunks": [
-                  {
-                        "chunk": "My plate is pretty full",
-                        "cat": "03",
-                        "meaning": "我这周手头已经排满了"
-                  },
-                  {
-                        "chunk": "kick this off",
-                        "cat": "01",
-                        "meaning": "启动这个项目"
-                  }
-            ],
-            "requiredKeywords": [
-                  "full",
-                  "tuesday"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "💼 同步进展",
-            "cn": "跟大家快速同步一下，接口联调已经跑通了，就差最后两项测试。",
-            "en": "Just a quick update—the integration is working now, and we only have two final tests left.",
-            "chunks": [
-                  {
-                        "chunk": "Just a quick update",
-                        "cat": "04",
-                        "meaning": "快速同步一下进展"
-                  },
-                  {
-                        "chunk": "only have ... left",
-                        "cat": "02",
-                        "meaning": "只剩下……了"
-                  }
-            ],
-            "requiredKeywords": [
-                  "update",
-                  "working",
-                  "left"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "💼 请教同事",
-            "cn": "不好意思打断一下，这个表格里的公式我总报错，能请教你两分钟吗？",
-            "en": "Sorry to interrupt—I keep getting an error on this spreadsheet formula, do you have two minutes?",
-            "chunks": [
-                  {
-                        "chunk": "Sorry to interrupt",
-                        "cat": "03",
-                        "meaning": "不好意思打断一下"
-                  },
-                  {
-                        "chunk": "keep getting an error",
-                        "cat": "01",
-                        "meaning": "老是报错"
-                  }
-            ],
-            "requiredKeywords": [
-                  "interrupt",
-                  "error",
-                  "minutes"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "💼 交接工作",
-            "cn": "我下周休假三天，有紧急事情的话直接找 Alex，我已经把背景都交接给他了。",
-            "en": "I'm off for three days next week—if anything urgent comes up, reach out to Alex since I've briefed him.",
-            "chunks": [
-                  {
-                        "chunk": "if anything urgent comes up",
-                        "cat": "02",
-                        "meaning": "万一有什么急事"
-                  },
-                  {
-                        "chunk": "reach out to",
-                        "cat": "01",
-                        "meaning": "直接联系……"
-                  }
-            ],
-            "requiredKeywords": [
-                  "off",
-                  "urgent",
-                  "reach out"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🏦 银行开户",
-            "cn": "我想开一个日常用的支票账户，需要带哪些证件呀？",
-            "en": "I'd like to open a basic checking account—what kind of ID do I need to bring?",
-            "chunks": [
-                  {
-                        "chunk": "open a checking account",
-                        "cat": "01",
-                        "meaning": "开一个支票账户"
-                  },
-                  {
-                        "chunk": "what kind of ID",
-                        "cat": "02",
-                        "meaning": "需要哪种证件"
-                  }
-            ],
-            "requiredKeywords": [
-                  "open",
-                  "account",
-                  "bring"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🏦 核对扣款",
-            "cn": "我账单上有一笔莫名其妙的月费，能帮我看看是什么原因扣的吗？",
-            "en": "There's a random monthly fee on my statement—could you tell me what that's for?",
-            "chunks": [
-                  {
-                        "chunk": "on my statement",
-                        "cat": "01",
-                        "meaning": "在我的对账单上"
-                  },
-                  {
-                        "chunk": "what that's for",
-                        "cat": "02",
-                        "meaning": "那是用来干嘛的"
-                  }
-            ],
-            "requiredKeywords": [
-                  "fee",
-                  "statement"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "✈️ 酒店入住",
-            "cn": "你好，我订了今晚的房间，不过我提前到了，不知道现在能不能先办入住？",
-            "en": "Hi, I have a reservation for tonight—I got here a bit early, is there any chance I could check in now?",
-            "chunks": [
-                  {
-                        "chunk": "got here a bit early",
-                        "cat": "01",
-                        "meaning": "提前到了一点"
-                  },
-                  {
-                        "chunk": "is there any chance",
-                        "cat": "03",
-                        "meaning": "有没有可能……"
-                  },
-                  {
-                        "chunk": "check in",
-                        "cat": "01",
-                        "meaning": "办理入住"
-                  }
-            ],
-            "requiredKeywords": [
-                  "reservation",
-                  "early",
-                  "check in"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "✈️ 换安静房",
-            "cn": "我这间刚好对着马路有点吵，如果还有空房的话能帮我换到高一点的楼层吗？",
-            "en": "My room faces the street and it's a little noisy—could I switch to a higher floor if you have availability?",
-            "chunks": [
-                  {
-                        "chunk": "faces the street",
-                        "cat": "01",
-                        "meaning": "朝向马路"
-                  },
-                  {
-                        "chunk": "switch to a higher floor",
-                        "cat": "01",
-                        "meaning": "换到高一点的楼层"
-                  },
-                  {
-                        "chunk": "have availability",
-                        "cat": "02",
-                        "meaning": "还有空房"
-                  }
-            ],
-            "requiredKeywords": [
-                  "noisy",
-                  "switch",
-                  "floor"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "✈️ 延迟退房",
-            "cn": "我下午两点的航班，不知道方不方便申请延迟到中午十二点半退房？",
-            "en": "My flight isn't until two—would it be possible to get a late checkout around twelve-thirty?",
-            "chunks": [
-                  {
-                        "chunk": "My flight isn't until",
-                        "cat": "02",
-                        "meaning": "我的航班到……才起飞"
-                  },
-                  {
-                        "chunk": "get a late checkout",
-                        "cat": "01",
-                        "meaning": "申请延迟退房"
-                  }
-            ],
-            "requiredKeywords": [
-                  "flight",
-                  "late",
-                  "checkout"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "✈️ 机场问路",
-            "cn": "不好意思，请问去 B 航站楼的接驳车是在这个出口坐吗？",
-            "en": "Excuse me, is this the right exit to catch the shuttle to Terminal B?",
-            "chunks": [
-                  {
-                        "chunk": "the right exit",
-                        "cat": "01",
-                        "meaning": "正确的出口"
-                  },
-                  {
-                        "chunk": "catch the shuttle",
-                        "cat": "01",
-                        "meaning": "坐接驳车"
-                  }
-            ],
-            "requiredKeywords": [
-                  "exit",
-                  "shuttle",
-                  "terminal"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🏠 约看房子",
-            "cn": "我对这套一居室挺感兴趣的，这周六上午方便过去看一眼吗？",
-            "en": "I'm really interested in this one-bedroom—would Saturday morning work to swing by and take a look?",
-            "chunks": [
-                  {
-                        "chunk": "interested in",
-                        "cat": "02",
-                        "meaning": "对……感兴趣"
-                  },
-                  {
-                        "chunk": "one-bedroom",
-                        "cat": "01",
-                        "meaning": "一居室（不必直译 one room apartment）"
-                  },
-                  {
-                        "chunk": "would ... work to ...",
-                        "cat": "02",
-                        "meaning": "……时间方便用来做……吗"
-                  },
-                  {
-                        "chunk": "swing by and take a look",
-                        "cat": "01",
-                        "meaning": "顺便过去看一眼"
-                  }
-            ],
-            "requiredKeywords": [
-                  "interested",
-                  "saturday",
-                  "look"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🏠 邻里沟通",
-            "cn": "真不好意思，我们周末要搬点家具，可能会有点动静，提前跟您打个招呼。",
-            "en": "Just wanted to give you a heads-up—we're moving some furniture this weekend so it might be a bit noisy.",
-            "chunks": [
-                  {
-                        "chunk": "give you a heads-up",
-                        "cat": "01",
-                        "meaning": "提前给你打个招呼"
-                  },
-                  {
-                        "chunk": "a bit noisy",
-                        "cat": "01",
-                        "meaning": "有点吵"
-                  }
-            ],
-            "requiredKeywords": [
-                  "heads-up",
-                  "weekend",
-                  "noisy"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🏠 物业报修",
-            "cn": "客厅空调今天突然不制冷了，麻烦这周找师傅过来检修一下好吗？",
-            "en": "The AC in the living room stopped cooling today—could you send someone over to take a look this week?",
-            "chunks": [
-                  {
-                        "chunk": "stopped cooling",
-                        "cat": "01",
-                        "meaning": "不制冷了"
-                  },
-                  {
-                        "chunk": "send someone over",
-                        "cat": "01",
-                        "meaning": "派人过来"
-                  },
-                  {
-                        "chunk": "take a look",
-                        "cat": "01",
-                        "meaning": "检查一下"
-                  }
-            ],
-            "requiredKeywords": [
-                  "cooling",
-                  "send",
-                  "look"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🩺 预约挂号",
-            "cn": "我这几天喉咙一直有点不舒服，想约李医生这周最早的一个号。",
-            "en": "My throat has been bothering me for a few days—I'd like to book Dr. Lee's earliest opening this week.",
-            "chunks": [
-                  {
-                        "chunk": "has been bothering me",
-                        "cat": "02",
-                        "meaning": "一直让我觉得不舒服"
-                  },
-                  {
-                        "chunk": "earliest opening",
-                        "cat": "01",
-                        "meaning": "最早的空档/号源"
-                  }
-            ],
-            "requiredKeywords": [
-                  "throat",
-                  "earliest"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🩺 药店买药",
-            "cn": "请问有没有不用处方就能买的缓解鼻塞的药？不要太容易犯困的那种。",
-            "en": "Do you have anything over-the-counter for a stuffy nose that won't make me too drowsy?",
-            "chunks": [
-                  {
-                        "chunk": "over-the-counter",
-                        "cat": "01",
-                        "meaning": "非处方的（药）"
-                  },
-                  {
-                        "chunk": "a stuffy nose",
-                        "cat": "01",
-                        "meaning": "鼻塞"
-                  },
-                  {
-                        "chunk": "make me drowsy",
-                        "cat": "02",
-                        "meaning": "让我犯困"
-                  }
-            ],
-            "requiredKeywords": [
-                  "stuffy",
-                  "nose",
-                  "drowsy"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🎉 聚会AA",
-            "cn": "今晚大家玩得太开心了，待会儿我把账单发群里，大家平摊就行。",
-            "en": "Tonight was so much fun—I'll drop the receipt in the group chat later so we can split it evenly.",
-            "chunks": [
-                  {
-                        "chunk": "drop ... in the group chat",
-                        "cat": "02",
-                        "meaning": "把……发到群里"
-                  },
-                  {
-                        "chunk": "split it evenly",
-                        "cat": "01",
-                        "meaning": "大家平摊"
-                  }
-            ],
-            "requiredKeywords": [
-                  "tonight",
-                  "split",
-                  "evenly"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🎉 拒绝喝酒",
-            "cn": "我今天开车来的，就不喝酒精饮料了，给我来杯气泡水就好。",
-            "en": "I'm driving tonight so I'll pass on the alcohol—sparkling water is totally fine for me.",
-            "chunks": [
-                  {
-                        "chunk": "pass on",
-                        "cat": "01",
-                        "meaning": "婉拒 / 这次先不……"
-                  },
-                  {
-                        "chunk": "totally fine for me",
-                        "cat": "03",
-                        "meaning": "对我来说完全可以"
-                  }
-            ],
-            "requiredKeywords": [
-                  "driving",
-                  "pass",
-                  "water"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "📱 信号太差",
-            "cn": "你那边声音有点断断续续的，我挂了重新打给你好吗？",
-            "en": "You're breaking up a little bit on my end—let me hang up and call you right back.",
-            "chunks": [
-                  {
-                        "chunk": "breaking up",
-                        "cat": "01",
-                        "meaning": "通话声音断断续续"
-                  },
-                  {
-                        "chunk": "on my end",
-                        "cat": "01",
-                        "meaning": "在我这边"
-                  },
-                  {
-                        "chunk": "call you right back",
-                        "cat": "03",
-                        "meaning": "马上回拨给你"
-                  }
-            ],
-            "requiredKeywords": [
-                  "breaking up",
-                  "call",
-                  "back"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "📱 确认地址",
-            "cn": "我把定位发你微信了，按那个走应该很好找。",
-            "en": "I just sent you the pin—if you follow that, it should be super easy to find.",
-            "chunks": [
-                  {
-                        "chunk": "sent you the pin",
-                        "cat": "01",
-                        "meaning": "把定位发给你了"
-                  },
-                  {
-                        "chunk": "easy to find",
-                        "cat": "01",
-                        "meaning": "很好找"
-                  }
-            ],
-            "requiredKeywords": [
-                  "pin",
-                  "easy",
-                  "find"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "☕ 日常寒暄",
-            "cn": "好久不见！最近工作是不是特别忙？有空咱们一起吃个午饭。",
-            "en": "Long time no see! Have things been crazy at work lately? We should grab lunch sometime soon.",
-            "chunks": [
-                  {
-                        "chunk": "Long time no see",
-                        "cat": "03",
-                        "meaning": "好久不见"
-                  },
-                  {
-                        "chunk": "grab lunch sometime",
-                        "cat": "01",
-                        "meaning": "找时间一起吃个午饭"
-                  }
-            ],
-            "requiredKeywords": [
-                  "long time",
-                  "work",
-                  "lunch"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "☕ 聊天气",
-            "cn": "今天风大得离谱，我早上出门差点没抓稳雨伞。",
-            "en": "It's ridiculously windy out today—I could barely hang onto my umbrella this morning.",
-            "chunks": [
-                  {
-                        "chunk": "ridiculously windy",
-                        "cat": "01",
-                        "meaning": "风大得离谱"
-                  },
-                  {
-                        "chunk": "barely hang onto",
-                        "cat": "01",
-                        "meaning": "差点没抓稳"
-                  }
-            ],
-            "requiredKeywords": [
-                  "windy",
-                  "umbrella"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "🚗 拼车沟通",
-            "cn": "我大概五分钟后到楼下接你，你看到白色 SUV 就是我。",
-            "en": "I'll be downstairs to pick you up in about five minutes—just look out for a white SUV.",
-            "chunks": [
-                  {
-                        "chunk": "pick you up",
-                        "cat": "01",
-                        "meaning": "开车接你"
-                  },
-                  {
-                        "chunk": "look out for",
-                        "cat": "01",
-                        "meaning": "留意看……"
-                  }
-            ],
-            "requiredKeywords": [
-                  "pick",
-                  "five",
-                  "white"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "📚 借东西还",
-            "cn": "上次借你的充电宝我放包里带来了，差点忘了还给你！",
-            "en": "I brought your power bank in my bag—I almost forgot to give it back to you!",
-            "chunks": [
-                  {
-                        "chunk": "almost forgot to",
-                        "cat": "02",
-                        "meaning": "差点忘了……"
-                  },
-                  {
-                        "chunk": "give it back to you",
-                        "cat": "01",
-                        "meaning": "还给你"
-                  }
-            ],
-            "requiredKeywords": [
-                  "power bank",
-                  "forgot",
-                  "back"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      },
-      {
-            "tag": "📚 礼貌收尾",
-            "cn": "今天跟你聊得特别开心，我得先赶回去处理点事，咱们回头再联系！",
-            "en": "It was so great catching up today! I've got to run and take care of a few things, let's stay in touch.",
-            "chunks": [
-                  {
-                        "chunk": "great catching up",
-                        "cat": "03",
-                        "meaning": "聊得特别开心"
-                  },
-                  {
-                        "chunk": "I've got to run",
-                        "cat": "03",
-                        "meaning": "我得先走了"
-                  },
-                  {
-                        "chunk": "stay in touch",
-                        "cat": "01",
-                        "meaning": "保持联系"
-                  }
-            ],
-            "requiredKeywords": [
-                  "catching up",
-                  "run",
-                  "touch"
-            ],
-            "sourceLabel": "📚 本地 HF DailyDialog 精选库"
-      }
-];
+          {
+                "tag": "🗣️ 社交邀约",
+                "cn": "对了，今晚要不要一起去喝杯咖啡聊聊天？",
+                "en": "So, how about getting some coffee together tonight?",
+                "chunks": [
+                      {
+                            "chunk": "how about",
+                            "cat": "03",
+                            "meaning": "……怎么样 / 要不……"
+                      },
+                      {
+                            "chunk": "getting some coffee",
+                            "cat": "01",
+                            "meaning": "去喝杯咖啡"
+                      },
+                      {
+                            "chunk": "together tonight",
+                            "cat": "01",
+                            "meaning": "今晚一起"
+                      }
+                ],
+                "requiredKeywords": [
+                      "how about",
+                      "coffee",
+                      "tonight"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Hey, it's been a long week—are you free after work?",
+                "prevCn": "嘿，这周可真够忙的——你下班后有空吗？"
+          },
+          {
+                "tag": "🗣️ 顺路捎带",
+                "cn": "你要去今年的周年派对吗？需要的话我可以顺路载你一程。",
+                "en": "Are you going to the annual party? I can give you a ride if you need one.",
+                "chunks": [
+                      {
+                            "chunk": "give you a ride",
+                            "cat": "01",
+                            "meaning": "载你一程"
+                      },
+                      {
+                            "chunk": "if you need one",
+                            "cat": "02",
+                            "meaning": "如果你需要的话"
+                      },
+                      {
+                            "chunk": "annual party",
+                            "cat": "01",
+                            "meaning": "周年派对"
+                      }
+                ],
+                "requiredKeywords": [
+                      "party",
+                      "ride",
+                      "need"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "I still haven't figured out how I'm getting to the venue.",
+                "prevCn": "我还没想好怎么去活动现场呢。"
+          },
+          {
+                "tag": "🗣️ 感谢顺风",
+                "cn": "太感谢了，我本来正想找你帮这个忙呢。",
+                "en": "Thanks a lot—that's actually the favor I was going to ask you for.",
+                "chunks": [
+                      {
+                            "chunk": "Thanks a lot",
+                            "cat": "03",
+                            "meaning": "多谢了"
+                      },
+                      {
+                            "chunk": "was going to",
+                            "cat": "02",
+                            "meaning": "本来打算要……"
+                      },
+                      {
+                            "chunk": "ask you for a favor",
+                            "cat": "01",
+                            "meaning": "请你帮个忙"
+                      }
+                ],
+                "requiredKeywords": [
+                      "thanks",
+                      "favor",
+                      "ask"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Need a lift to the station after the meeting?",
+                "prevCn": "开完会要我顺路送你去车站吗？"
+          },
+          {
+                "tag": "🗣️ 礼貌拒礼",
+                "cn": "挺好闻的，但说实话我平时不太用香水，不过还是谢谢你的心意。",
+                "en": "It smells lovely, though to tell you the truth I don't really wear perfume—thank you all the same.",
+                "chunks": [
+                      {
+                            "chunk": "to tell you the truth",
+                            "cat": "04",
+                            "meaning": "说实话 / 老实讲"
+                      },
+                      {
+                            "chunk": "don't really wear",
+                            "cat": "02",
+                            "meaning": "平时不太用/穿戴"
+                      },
+                      {
+                            "chunk": "thank you all the same",
+                            "cat": "03",
+                            "meaning": "不管怎样还是很感谢"
+                      }
+                ],
+                "requiredKeywords": [
+                      "truth",
+                      "perfume",
+                      "thank"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "I picked up this little bottle of perfume for you—hope you like it!",
+                "prevCn": "我给你带了这瓶小香水，希望你喜欢！"
+          },
+          {
+                "tag": "🗣️ 夸赞近况",
+                "cn": "你看起来气色真好，刚从夏令营回来吗？",
+                "en": "You look so healthy and refreshed—did you just get back from summer camp?",
+                "chunks": [
+                      {
+                            "chunk": "look so healthy",
+                            "cat": "01",
+                            "meaning": "看起来气色真好"
+                      },
+                      {
+                            "chunk": "just get back from",
+                            "cat": "02",
+                            "meaning": "刚从……回来"
+                      },
+                      {
+                            "chunk": "summer camp",
+                            "cat": "01",
+                            "meaning": "夏令营"
+                      }
+                ],
+                "requiredKeywords": [
+                      "look",
+                      "back",
+                      "camp"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "I just got back yesterday, still unpacking everything.",
+                "prevCn": "我昨天刚回来，东西都还没收拾完呢。"
+          },
+          {
+                "tag": "🗣️ 羡慕体验",
+                "cn": "听起来太棒了！我一直想试试帆船和骑马，真羡慕你。",
+                "en": "That sounds amazing! I've always wanted to try sailing and horseback riding—I'm so jealous.",
+                "chunks": [
+                      {
+                            "chunk": "That sounds amazing",
+                            "cat": "03",
+                            "meaning": "听起来太棒了"
+                      },
+                      {
+                            "chunk": "I've always wanted to",
+                            "cat": "02",
+                            "meaning": "我一直都想……"
+                      },
+                      {
+                            "chunk": "I'm so jealous",
+                            "cat": "03",
+                            "meaning": "真羡慕你"
+                      }
+                ],
+                "requiredKeywords": [
+                      "sounds",
+                      "try",
+                      "jealous"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "We spent every morning out on the lake and the afternoons on the trails.",
+                "prevCn": "我们每天早上都在湖上划船，下午去骑马走山路。"
+          },
+          {
+                "tag": "🗣️ 宽慰朋友",
+                "cn": "别太往心里去了，大家只是开个玩笑，冲个澡放松一下就会好很多。",
+                "en": "Don't let it get to you—you'll feel a lot better after we hit the showers.",
+                "chunks": [
+                      {
+                            "chunk": "Don't let it get to you",
+                            "cat": "03",
+                            "meaning": "别太往心里去"
+                      },
+                      {
+                            "chunk": "feel a lot better",
+                            "cat": "01",
+                            "meaning": "感觉好很多"
+                      },
+                      {
+                            "chunk": "hit the showers",
+                            "cat": "01",
+                            "meaning": "去冲个澡"
+                      }
+                ],
+                "requiredKeywords": [
+                      "feel",
+                      "better",
+                      "shower"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Ugh, I played terribly today—missed almost every shot.",
+                "prevCn": "唉，我今天打得太烂了，几乎每个球都失误。"
+          },
+          {
+                "tag": "🗣️ 委婉婉拒",
+                "cn": "老实说我不太喝那种浓咖啡，不过我可以陪你坐一会儿。",
+                "en": "Honestly, I'm not really into strong coffee, though I'd be happy to keep you company for a bit.",
+                "chunks": [
+                      {
+                            "chunk": "not really into",
+                            "cat": "02",
+                            "meaning": "不太喜欢 / 不太感冒"
+                      },
+                      {
+                            "chunk": "keep you company",
+                            "cat": "01",
+                            "meaning": "陪陪你"
+                      },
+                      {
+                            "chunk": "for a bit",
+                            "cat": "01",
+                            "meaning": "待一会儿"
+                      }
+                ],
+                "requiredKeywords": [
+                      "coffee",
+                      "company",
+                      "bit"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "They make a super strong espresso here—want me to order you one?",
+                "prevCn": "这家的浓缩咖啡特别浓，要不要帮你点一杯？"
+          },
+          {
+                "tag": "🗣️ 询问近况",
+                "cn": "你家里借住的那位客人最近怎么样，相处得还顺利吗？",
+                "en": "How are things going with your houseguest lately—is everything working out okay?",
+                "chunks": [
+                      {
+                            "chunk": "How are things going with",
+                            "cat": "03",
+                            "meaning": "……最近进展如何"
+                      },
+                      {
+                            "chunk": "working out okay",
+                            "cat": "01",
+                            "meaning": "进展顺利吗"
+                      }
+                ],
+                "requiredKeywords": [
+                      "how",
+                      "houseguest",
+                      "working"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "My cousin has been staying in our guest room since Monday.",
+                "prevCn": "我表弟从周一就一直住在我家客房里。"
+          },
+          {
+                "tag": "🗣️ 承诺抓紧",
+                "cn": "我现在还不太确定，不过我会尽快把桌子收拾出来。",
+                "en": "I'm not sure yet, but I'll get a table ready as fast as I can.",
+                "chunks": [
+                      {
+                            "chunk": "I'm not sure yet",
+                            "cat": "03",
+                            "meaning": "我还不确定"
+                      },
+                      {
+                            "chunk": "get ... ready",
+                            "cat": "02",
+                            "meaning": "把……准备好"
+                      },
+                      {
+                            "chunk": "as fast as I can",
+                            "cat": "01",
+                            "meaning": "尽快 / 用最快速度"
+                      }
+                ],
+                "requiredKeywords": [
+                      "sure",
+                      "table",
+                      "fast"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "We're a party of six—how long do you think the wait will be?",
+                "prevCn": "我们一共六个人，大概还要等多久？"
+          },
+          {
+                "tag": "🍽️ 餐厅订位",
+                "cn": "晚上好，请问您有提前预订吗？我们今晚大桌基本都满了。",
+                "en": "Good evening, do you have a reservation? I'm afraid all the big tables are taken tonight.",
+                "chunks": [
+                      {
+                            "chunk": "have a reservation",
+                            "cat": "01",
+                            "meaning": "有提前订位"
+                      },
+                      {
+                            "chunk": "I'm afraid",
+                            "cat": "03",
+                            "meaning": "恐怕 / 抱歉地说"
+                      },
+                      {
+                            "chunk": "tables are taken",
+                            "cat": "01",
+                            "meaning": "桌子已被占满"
+                      }
+                ],
+                "requiredKeywords": [
+                      "reservation",
+                      "afraid",
+                      "tables"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Hi, do you happen to have a table for eight right now?",
+                "prevCn": "你好，请问现在还有八个人的大桌吗？"
+          },
+          {
+                "tag": "🍽️ 餐厅点单",
+                "cn": "您现在可以点餐了吗，还是想再看看菜单？",
+                "en": "Can I take your order now, or do you still need a few minutes to look over the menu?",
+                "chunks": [
+                      {
+                            "chunk": "take your order",
+                            "cat": "01",
+                            "meaning": "为您点餐"
+                      },
+                      {
+                            "chunk": "need a few minutes",
+                            "cat": "02",
+                            "meaning": "还需要几分钟"
+                      },
+                      {
+                            "chunk": "look over the menu",
+                            "cat": "01",
+                            "meaning": "翻看一下菜单"
+                      }
+                ],
+                "requiredKeywords": [
+                      "order",
+                      "menu",
+                      "look"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "We're still deciding on the appetizers, give us a sec.",
+                "prevCn": "我们还在纠结前菜点什么，稍微等一下。"
+          },
+          {
+                "tag": "🍽️ 餐前饮品",
+                "cn": "在正式点菜前，您需要先来点喝的吗？",
+                "en": "Would you care for something to drink before you order?",
+                "chunks": [
+                      {
+                            "chunk": "Would you care for",
+                            "cat": "03",
+                            "meaning": "您想要来点……吗"
+                      },
+                      {
+                            "chunk": "something to drink",
+                            "cat": "01",
+                            "meaning": "喝的东西"
+                      },
+                      {
+                            "chunk": "before you order",
+                            "cat": "02",
+                            "meaning": "点餐之前"
+                      }
+                ],
+                "requiredKeywords": [
+                      "drink",
+                      "before",
+                      "order"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Hi there, welcome in! We'll get some menus right over to you.",
+                "prevCn": "你好，欢迎光临！马上为您拿菜单。"
+          },
+          {
+                "tag": "🍽️ 核对账单",
+                "cn": "不好意思，麻烦把账单拿给我看一下好吗？我觉得好像算重了一项。",
+                "en": "Excuse me, could I have my bill, please? I think there might have been a mistake.",
+                "chunks": [
+                      {
+                            "chunk": "could I have my bill",
+                            "cat": "03",
+                            "meaning": "能把账单给我吗"
+                      },
+                      {
+                            "chunk": "there might have been",
+                            "cat": "02",
+                            "meaning": "可能出了……"
+                      },
+                      {
+                            "chunk": "a mistake",
+                            "cat": "01",
+                            "meaning": "一个差错"
+                      }
+                ],
+                "requiredKeywords": [
+                      "bill",
+                      "mistake"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Are you folks ready for dessert, or all set for tonight?",
+                "prevCn": "两位需要看甜点菜单，还是今天就先到这儿？"
+          },
+          {
+                "tag": "🍽️ 指出多收",
+                "cn": "我看这笔 6.5 美元的项目在账单上出现了两次，麻烦帮我核对一下。",
+                "en": "It looks like I was charged twice for the same item—could you double-check that for me?",
+                "chunks": [
+                      {
+                            "chunk": "It looks like",
+                            "cat": "02",
+                            "meaning": "看起来好像……"
+                      },
+                      {
+                            "chunk": "charged twice",
+                            "cat": "01",
+                            "meaning": "被重复扣费"
+                      },
+                      {
+                            "chunk": "double-check that",
+                            "cat": "01",
+                            "meaning": "再核对一下"
+                      }
+                ],
+                "requiredKeywords": [
+                      "charged",
+                      "twice",
+                      "check"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Here's your receipt—let me know if anything looks off.",
+                "prevCn": "这是您的账单，如果有哪里不对随时告诉我。"
+          },
+          {
+                "tag": "🍽️ 菜品反馈",
+                "cn": "这道牛排是服务员推荐的，不过吃起来感觉不太新鲜。",
+                "en": "The steak was recommended, but honestly it doesn't taste very fresh.",
+                "chunks": [
+                      {
+                            "chunk": "was recommended",
+                            "cat": "01",
+                            "meaning": "是推荐菜"
+                      },
+                      {
+                            "chunk": "but honestly",
+                            "cat": "04",
+                            "meaning": "不过说实话"
+                      },
+                      {
+                            "chunk": "taste very fresh",
+                            "cat": "01",
+                            "meaning": "尝起来很新鲜"
+                      }
+                ],
+                "requiredKeywords": [
+                      "steak",
+                      "recommended",
+                      "fresh"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "How is everything tasting over here so far?",
+                "prevCn": "这边目前的菜品口味还合胃口吗？"
+          },
+          {
+                "tag": "🍽️ 餐厅致歉",
+                "cn": "实在抱歉让您体验不好，您想换一道别的菜吗？这顿算我们请客。",
+                "en": "I'm so sorry about that—would you like to try something else? That'll be on the house, of course.",
+                "chunks": [
+                      {
+                            "chunk": "I'm so sorry about that",
+                            "cat": "03",
+                            "meaning": "对此非常抱歉"
+                      },
+                      {
+                            "chunk": "try something else",
+                            "cat": "01",
+                            "meaning": "换一道别的试试"
+                      },
+                      {
+                            "chunk": "on the house",
+                            "cat": "01",
+                            "meaning": "店家免费赠送 / 免单"
+                      }
+                ],
+                "requiredKeywords": [
+                      "sorry",
+                      "something else",
+                      "house"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "I'm really sorry about the steak—it definitely shouldn't have come out like that.",
+                "prevCn": "真不好意思，那份牛排确实不该做成这样。"
+          },
+          {
+                "tag": "🍽️ 询问忌口",
+                "cn": "麻烦问一下，这道菜里花生多吗？我对坚果有点过敏。",
+                "en": "Quick question—does this dish have peanuts in it? I'm slightly allergic to nuts.",
+                "chunks": [
+                      {
+                            "chunk": "Quick question",
+                            "cat": "03",
+                            "meaning": "快速问一下"
+                      },
+                      {
+                            "chunk": "does this dish have",
+                            "cat": "02",
+                            "meaning": "这道菜里有……吗"
+                      },
+                      {
+                            "chunk": "allergic to",
+                            "cat": "01",
+                            "meaning": "对……过敏"
+                      }
+                ],
+                "requiredKeywords": [
+                      "dish",
+                      "peanuts",
+                      "allergic"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "This noodle bowl comes with our house sesame-peanut sauce.",
+                "prevCn": "这碗面配的是我们店里的招牌芝麻花生酱。"
+          },
+          {
+                "tag": "🍽️ 打包剩菜",
+                "cn": "这份分量太足了，剩下的可以帮我拿个打包盒装起来吗？",
+                "en": "The portions are huge—could I get a to-go box for the rest of this?",
+                "chunks": [
+                      {
+                            "chunk": "portions are huge",
+                            "cat": "01",
+                            "meaning": "分量特别足"
+                      },
+                      {
+                            "chunk": "a to-go box",
+                            "cat": "01",
+                            "meaning": "打包盒"
+                      },
+                      {
+                            "chunk": "the rest of",
+                            "cat": "02",
+                            "meaning": "剩下的……"
+                      }
+                ],
+                "requiredKeywords": [
+                      "box",
+                      "rest"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "You barely touched the second half of that pasta!",
+                "prevCn": "你那盘意面还有一大半没动呢！"
+          },
+          {
+                "tag": "🍽️ 分开买单",
+                "cn": "请问我们可以分开结账吗？大概分两张小票就行。",
+                "en": "Would it be possible to split the check onto two separate bills?",
+                "chunks": [
+                      {
+                            "chunk": "Would it be possible to",
+                            "cat": "03",
+                            "meaning": "方便……吗 / 可以……吗"
+                      },
+                      {
+                            "chunk": "split the check",
+                            "cat": "01",
+                            "meaning": "分开结账"
+                      },
+                      {
+                            "chunk": "separate bills",
+                            "cat": "01",
+                            "meaning": "分开的账单"
+                      }
+                ],
+                "requiredKeywords": [
+                      "split",
+                      "check",
+                      "separate"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "All right, your total comes to sixty-four dollars—cash or card?",
+                "prevCn": "好的，一共是六十四美元，您刷卡还是付现？"
+          },
+          {
+                "tag": "🍽️ 催菜询问",
+                "cn": "不好意思打扰一下，我们点的意面大概还要多久能好呀？",
+                "en": "Excuse me, could you check how much longer our pasta will be?",
+                "chunks": [
+                      {
+                            "chunk": "could you check",
+                            "cat": "03",
+                            "meaning": "能帮我查一下吗"
+                      },
+                      {
+                            "chunk": "how much longer",
+                            "cat": "02",
+                            "meaning": "还要多久"
+                      }
+                ],
+                "requiredKeywords": [
+                      "check",
+                      "longer",
+                      "pasta"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "We put our order in about twenty-five minutes ago.",
+                "prevCn": "我们大概二十五分钟前下的单。"
+          },
+          {
+                "tag": "🍽️ 评价味道",
+                "cn": "汤底特别鲜，加了一点提味之后整个层次都不一样了。",
+                "en": "The broth is super flavorful—it really brings out the taste of the ingredients.",
+                "chunks": [
+                      {
+                            "chunk": "super flavorful",
+                            "cat": "01",
+                            "meaning": "味道特别鲜美"
+                      },
+                      {
+                            "chunk": "brings out the taste",
+                            "cat": "01",
+                            "meaning": "把味道提出来"
+                      }
+                ],
+                "requiredKeywords": [
+                      "taste",
+                      "flavorful"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "How's the soup? I was thinking about ordering that next time.",
+                "prevCn": "这汤好喝吗？我下次也想点这个试试。"
+          },
+          {
+                "tag": "🛍️ 挑礼物",
+                "cn": "我想买个白色的手提包送人，能看看你们店里现货有哪些款式吗？",
+                "en": "I'm looking for a white purse as a gift—could you show me what you have in stock?",
+                "chunks": [
+                      {
+                            "chunk": "looking for ... as a gift",
+                            "cat": "02",
+                            "meaning": "想挑个……当礼物"
+                      },
+                      {
+                            "chunk": "what you have in stock",
+                            "cat": "02",
+                            "meaning": "店里现货有哪些"
+                      }
+                ],
+                "requiredKeywords": [
+                      "white",
+                      "gift",
+                      "stock"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Welcome in! Are you shopping for anything in particular today?",
+                "prevCn": "欢迎光临！今天想看点什么特别的款式吗？"
+          },
+          {
+                "tag": "🛍️ 导购回应",
+                "cn": "您真赶巧，我们刚到了一批不同款式的白色包包。",
+                "en": "You're in luck—we just got a new shipment of white purses in several styles.",
+                "chunks": [
+                      {
+                            "chunk": "You're in luck",
+                            "cat": "03",
+                            "meaning": "您真走运 / 赶巧了"
+                      },
+                      {
+                            "chunk": "got a new shipment",
+                            "cat": "01",
+                            "meaning": "刚到了一批新货"
+                      },
+                      {
+                            "chunk": "in several styles",
+                            "cat": "01",
+                            "meaning": "有好几种款式"
+                      }
+                ],
+                "requiredKeywords": [
+                      "luck",
+                      "shipment",
+                      "styles"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "I've been hunting everywhere for a simple white leather bag.",
+                "prevCn": "我找这种简约款白色皮包找了好久了。"
+          },
+          {
+                "tag": "🛍️ 询问鞋码",
+                "cn": "这双鞋真好看，请问你们有 6 码的吗？",
+                "en": "Those shoes are gorgeous—do you happen to have them in a size six?",
+                "chunks": [
+                      {
+                            "chunk": "do you happen to have",
+                            "cat": "03",
+                            "meaning": "请问碰巧有……吗"
+                      },
+                      {
+                            "chunk": "in a size six",
+                            "cat": "01",
+                            "meaning": "6 码的"
+                      }
+                ],
+                "requiredKeywords": [
+                      "have",
+                      "size",
+                      "six"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Feel free to browse around—let me know if you need another size.",
+                "prevCn": "您可以先随便看看，需要其他尺码随时叫我。"
+          },
+          {
+                "tag": "🛍️ 挑鞋跟",
+                "cn": "鞋跟不要太高，大概一英寸到一英寸半左右穿起来最舒服。",
+                "en": "Nothing too high—maybe an inch or an inch and a half would work best for me.",
+                "chunks": [
+                      {
+                            "chunk": "Nothing too high",
+                            "cat": "03",
+                            "meaning": "不要太高的"
+                      },
+                      {
+                            "chunk": "an inch and a half",
+                            "cat": "01",
+                            "meaning": "一英寸半"
+                      },
+                      {
+                            "chunk": "work best for me",
+                            "cat": "02",
+                            "meaning": "对我来说最合适"
+                      }
+                ],
+                "requiredKeywords": [
+                      "high",
+                      "inch",
+                      "best"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "What kind of heel height are you comfortable walking in?",
+                "prevCn": "您平时穿多高的鞋跟比较舒服？"
+          },
+          {
+                "tag": "🛍️ 只要黑色",
+                "cn": "谢谢，我还是只想找一双黑色的，其他颜色先不考虑了。",
+                "en": "No thank you, I'm just looking for a black pair right now.",
+                "chunks": [
+                      {
+                            "chunk": "No thank you",
+                            "cat": "03",
+                            "meaning": "不用了谢谢"
+                      },
+                      {
+                            "chunk": "just looking for",
+                            "cat": "02",
+                            "meaning": "只是想找……"
+                      },
+                      {
+                            "chunk": "a black pair",
+                            "cat": "01",
+                            "meaning": "一双黑色的"
+                      }
+                ],
+                "requiredKeywords": [
+                      "looking",
+                      "black",
+                      "pair"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "We also have this same style in beige and navy if you'd like to see.",
+                "prevCn": "这款我们还有米色和藏青色的，要不要拿给您看看？"
+          },
+          {
+                "tag": "🛍️ 去仓库拿",
+                "cn": "我去后面库房帮您拿出来，马上回来。",
+                "en": "Let me go to the back and grab them for you—I'll be right back.",
+                "chunks": [
+                      {
+                            "chunk": "go to the back",
+                            "cat": "01",
+                            "meaning": "去后面库房"
+                      },
+                      {
+                            "chunk": "grab them for you",
+                            "cat": "01",
+                            "meaning": "帮您拿过来"
+                      },
+                      {
+                            "chunk": "I'll be right back",
+                            "cat": "03",
+                            "meaning": "我马上回来"
+                      }
+                ],
+                "requiredKeywords": [
+                      "back",
+                      "right back"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Those sneakers look great on you—want to try the seven just in case?",
+                "prevCn": "这双运动鞋挺衬你的，要不要顺便试一下 7 码对比看看？"
+          },
+          {
+                "tag": "🛍️ 问门店位置",
+                "cn": "请问你们门店具体在哪个位置？我第一次来这边。",
+                "en": "Could you tell me where your store is located? It's my first time in this area.",
+                "chunks": [
+                      {
+                            "chunk": "where ... is located",
+                            "cat": "02",
+                            "meaning": "……具体在哪里"
+                      },
+                      {
+                            "chunk": "my first time in",
+                            "cat": "02",
+                            "meaning": "第一次来这里"
+                      }
+                ],
+                "requiredKeywords": [
+                      "located",
+                      "first time"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "I'm heading over to pick up an online order—are you guys downtown?",
+                "prevCn": "我正准备去店里自提网购的单子——你们店在市中心吗？"
+          },
+          {
+                "tag": "🛍️ 指路坐标",
+                "cn": "我们就在银行旁边的街角，紧挨着那家电影院。",
+                "en": "We're right off the corner near the bank, right next to the movie theater.",
+                "chunks": [
+                      {
+                            "chunk": "right off the corner",
+                            "cat": "01",
+                            "meaning": "就在街角拐弯处"
+                      },
+                      {
+                            "chunk": "right next to",
+                            "cat": "01",
+                            "meaning": "紧挨着"
+                      }
+                ],
+                "requiredKeywords": [
+                      "bank",
+                      "next to",
+                      "theater"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "I'm standing right outside the subway exit—which way do I walk?",
+                "prevCn": "我现在就在地铁口外面，往哪边走呀？"
+          },
+          {
+                "tag": "🛍️ 询问折扣",
+                "cn": "不好意思，这件清仓区的毛衣还能再享受会员折扣吗？",
+                "en": "Excuse me, does the member discount still apply to this clearance sweater?",
+                "chunks": [
+                      {
+                            "chunk": "still apply to",
+                            "cat": "02",
+                            "meaning": "依然适用于……吗"
+                      },
+                      {
+                            "chunk": "clearance",
+                            "cat": "01",
+                            "meaning": "清仓特价"
+                      }
+                ],
+                "requiredKeywords": [
+                      "discount",
+                      "apply",
+                      "sweater"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "This rack is already thirty percent off the original tag price.",
+                "prevCn": "这一排的衣服本身已经在原价基础上打七折了。"
+          },
+          {
+                "tag": "🛍️ 礼貌退货",
+                "cn": "这件衣服我买回家发现和家里裙子不太搭，想问下能办理退货吗？",
+                "en": "I realized this doesn't really match my skirt at home—would I be able to return it?",
+                "chunks": [
+                      {
+                            "chunk": "doesn't really match",
+                            "cat": "01",
+                            "meaning": "不太搭"
+                      },
+                      {
+                            "chunk": "would I be able to",
+                            "cat": "02",
+                            "meaning": "我能……吗"
+                      }
+                ],
+                "requiredKeywords": [
+                      "match",
+                      "return"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Do you still have the receipt and tags attached?",
+                "prevCn": "请问小票和吊牌都还在吗？"
+          },
+          {
+                "tag": "🛍️ 夸赞眼光",
+                "cn": "您眼光真好，我把店里最受欢迎的几款拿给您挑一下。",
+                "en": "You have great taste—let me show you a few of our most popular pieces.",
+                "chunks": [
+                      {
+                            "chunk": "You have great taste",
+                            "cat": "03",
+                            "meaning": "您很有眼光"
+                      },
+                      {
+                            "chunk": "let me show you",
+                            "cat": "03",
+                            "meaning": "我给您展示一下"
+                      },
+                      {
+                            "chunk": "most popular pieces",
+                            "cat": "01",
+                            "meaning": "最受欢迎的几款"
+                      }
+                ],
+                "requiredKeywords": [
+                      "taste",
+                      "show",
+                      "popular"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "I love the cut of this jacket, though I'm not sure about the color.",
+                "prevCn": "这件夹克的版型我很喜欢，就是不太确定这个颜色。"
+          },
+          {
+                "tag": "🛍️ 查快递单",
+                "cn": "系统显示包裹昨天已经签收了，但我在门口没找到，能帮我查一下吗？",
+                "en": "Tracking says it was delivered yesterday, though I couldn't find it at my door—could you look into it?",
+                "chunks": [
+                      {
+                            "chunk": "Tracking says",
+                            "cat": "02",
+                            "meaning": "物流显示……"
+                      },
+                      {
+                            "chunk": "look into it",
+                            "cat": "01",
+                            "meaning": "帮忙调查核实一下"
+                      }
+                ],
+                "requiredKeywords": [
+                      "delivered",
+                      "find",
+                      "look into"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Hi, thanks for calling customer support—how can I help with your order?",
+                "prevCn": "您好，感谢致电客服，请问您的订单遇到什么问题？"
+          },
+          {
+                "tag": "💼 会议改期",
+                "cn": "我下午三点临时有个客户电话，咱们把同步会挪到四点半可以吗？",
+                "en": "I just got pulled into a client call at three—could we push our sync back to four-thirty?",
+                "chunks": [
+                      {
+                            "chunk": "pulled into a call",
+                            "cat": "01",
+                            "meaning": "被拉进一个电话会"
+                      },
+                      {
+                            "chunk": "push ... back to",
+                            "cat": "02",
+                            "meaning": "把……往后推迟到"
+                      }
+                ],
+                "requiredKeywords": [
+                      "call",
+                      "push",
+                      "four"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Are we still on for our three o'clock project sync?",
+                "prevCn": "我们下午三点的项目对齐会还照常开吗？"
+          },
+          {
+                "tag": "💼 请人审稿",
+                "cn": "你今天下午有空的话，能帮我过一遍这份方案里的关键数字吗？",
+                "en": "If you have a spare minute this afternoon, could you double-check the numbers in this proposal?",
+                "chunks": [
+                      {
+                            "chunk": "have a spare minute",
+                            "cat": "02",
+                            "meaning": "有空抽出一分钟"
+                      },
+                      {
+                            "chunk": "double-check the numbers",
+                            "cat": "01",
+                            "meaning": "核对一下数字"
+                      }
+                ],
+                "requiredKeywords": [
+                      "minute",
+                      "check",
+                      "numbers"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Hey, I'm wrapping up my other tasks—need a hand with anything?",
+                "prevCn": "嘿，我手头的事快收尾了，有什么需要我帮忙的吗？"
+          },
+          {
+                "tag": "💼 拒绝加活",
+                "cn": "我这周排期已经全满了，为了保证质量，这个需求下周二再启动行不行？",
+                "en": "My plate is pretty full this week—to make sure we do it right, can we kick this off next Tuesday?",
+                "chunks": [
+                      {
+                            "chunk": "My plate is pretty full",
+                            "cat": "03",
+                            "meaning": "我这周手头已经排满了"
+                      },
+                      {
+                            "chunk": "kick this off",
+                            "cat": "01",
+                            "meaning": "启动这个项目"
+                      }
+                ],
+                "requiredKeywords": [
+                      "full",
+                      "tuesday"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Could your team squeeze in this extra landing page by Friday?",
+                "prevCn": "你们组这周五前能再赶出一个落地页吗？"
+          },
+          {
+                "tag": "💼 同步进展",
+                "cn": "跟大家快速同步一下，接口联调已经跑通了，就差最后两项测试。",
+                "en": "Just a quick update—the integration is working now, and we only have two final tests left.",
+                "chunks": [
+                      {
+                            "chunk": "Just a quick update",
+                            "cat": "04",
+                            "meaning": "快速同步一下进展"
+                      },
+                      {
+                            "chunk": "only have ... left",
+                            "cat": "02",
+                            "meaning": "只剩下……了"
+                      }
+                ],
+                "requiredKeywords": [
+                      "update",
+                      "working",
+                      "left"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "How's the API integration looking before tomorrow's demo?",
+                "prevCn": "明天演示前的接口联调现在进展怎么样？"
+          },
+          {
+                "tag": "💼 请教同事",
+                "cn": "不好意思打断一下，这个表格里的公式我总报错，能请教你两分钟吗？",
+                "en": "Sorry to interrupt—I keep getting an error on this spreadsheet formula, do you have two minutes?",
+                "chunks": [
+                      {
+                            "chunk": "Sorry to interrupt",
+                            "cat": "03",
+                            "meaning": "不好意思打断一下"
+                      },
+                      {
+                            "chunk": "keep getting an error",
+                            "cat": "01",
+                            "meaning": "老是报错"
+                      }
+                ],
+                "requiredKeywords": [
+                      "interrupt",
+                      "error",
+                      "minutes"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Sure, what's up? I just finished my coffee.",
+                "prevCn": "行啊，怎么了？我刚冲好咖啡。"
+          },
+          {
+                "tag": "💼 交接工作",
+                "cn": "我下周休假三天，有紧急事情的话直接找 Alex，我已经把背景都交接给他了。",
+                "en": "I'm off for three days next week—if anything urgent comes up, reach out to Alex since I've briefed him.",
+                "chunks": [
+                      {
+                            "chunk": "if anything urgent comes up",
+                            "cat": "02",
+                            "meaning": "万一有什么急事"
+                      },
+                      {
+                            "chunk": "reach out to",
+                            "cat": "01",
+                            "meaning": "直接联系……"
+                      }
+                ],
+                "requiredKeywords": [
+                      "off",
+                      "urgent",
+                      "reach out"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Who should we ping if the client sends feedback while you're away?",
+                "prevCn": "你休假期间要是客户发来修改意见，我们找谁对接？"
+          },
+          {
+                "tag": "🏦 银行开户",
+                "cn": "我想开一个日常用的支票账户，需要带哪些证件呀？",
+                "en": "I'd like to open a basic checking account—what kind of ID do I need to bring?",
+                "chunks": [
+                      {
+                            "chunk": "open a checking account",
+                            "cat": "01",
+                            "meaning": "开一个支票账户"
+                      },
+                      {
+                            "chunk": "what kind of ID",
+                            "cat": "02",
+                            "meaning": "需要哪种证件"
+                      }
+                ],
+                "requiredKeywords": [
+                      "open",
+                      "account",
+                      "bring"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Hi, welcome to the branch—what can I help you set up today?",
+                "prevCn": "您好，欢迎来到网点，今天想办理什么业务？"
+          },
+          {
+                "tag": "🏦 核对扣款",
+                "cn": "我账单上有一笔莫名其妙的月费，能帮我看看是什么原因扣的吗？",
+                "en": "There's a random monthly fee on my statement—could you tell me what that's for?",
+                "chunks": [
+                      {
+                            "chunk": "on my statement",
+                            "cat": "01",
+                            "meaning": "在我的对账单上"
+                      },
+                      {
+                            "chunk": "what that's for",
+                            "cat": "02",
+                            "meaning": "那是用来干嘛的"
+                      }
+                ],
+                "requiredKeywords": [
+                      "fee",
+                      "statement"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Is there anything else on your account you'd like me to review?",
+                "prevCn": "您的账户里还有其他需要我帮您核对的项目吗？"
+          },
+          {
+                "tag": "✈️ 酒店入住",
+                "cn": "你好，我订了今晚的房间，不过我提前到了，不知道现在能不能先办入住？",
+                "en": "Hi, I have a reservation for tonight—I got here a bit early, is there any chance I could check in now?",
+                "chunks": [
+                      {
+                            "chunk": "got here a bit early",
+                            "cat": "01",
+                            "meaning": "提前到了一点"
+                      },
+                      {
+                            "chunk": "is there any chance",
+                            "cat": "03",
+                            "meaning": "有没有可能……"
+                      },
+                      {
+                            "chunk": "check in",
+                            "cat": "01",
+                            "meaning": "办理入住"
+                      }
+                ],
+                "requiredKeywords": [
+                      "reservation",
+                      "early",
+                      "check in"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Good afternoon! Checking in under your last name?",
+                "prevCn": "下午好！请问是用您的姓氏办理入住吗？"
+          },
+          {
+                "tag": "✈️ 换安静房",
+                "cn": "我这间刚好对着马路有点吵，如果还有空房的话能帮我换到高一点的楼层吗？",
+                "en": "My room faces the street and it's a little noisy—could I switch to a higher floor if you have availability?",
+                "chunks": [
+                      {
+                            "chunk": "faces the street",
+                            "cat": "01",
+                            "meaning": "朝向马路"
+                      },
+                      {
+                            "chunk": "switch to a higher floor",
+                            "cat": "01",
+                            "meaning": "换到高一点的楼层"
+                      },
+                      {
+                            "chunk": "have availability",
+                            "cat": "02",
+                            "meaning": "还有空房"
+                      }
+                ],
+                "requiredKeywords": [
+                      "noisy",
+                      "switch",
+                      "floor"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Everything settled in okay up in room 304?",
+                "prevCn": "304 房间住得还习惯吗？"
+          },
+          {
+                "tag": "✈️ 延迟退房",
+                "cn": "我下午两点的航班，不知道方不方便申请延迟到中午十二点半退房？",
+                "en": "My flight isn't until two—would it be possible to get a late checkout around twelve-thirty?",
+                "chunks": [
+                      {
+                            "chunk": "My flight isn't until",
+                            "cat": "02",
+                            "meaning": "我的航班到……才起飞"
+                      },
+                      {
+                            "chunk": "get a late checkout",
+                            "cat": "01",
+                            "meaning": "申请延迟退房"
+                      }
+                ],
+                "requiredKeywords": [
+                      "flight",
+                      "late",
+                      "checkout"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Standard checkout is at eleven tomorrow morning.",
+                "prevCn": "明天的标准退房时间是上午十一点。"
+          },
+          {
+                "tag": "✈️ 机场问路",
+                "cn": "不好意思，请问去 B 航站楼的接驳车是在这个出口坐吗？",
+                "en": "Excuse me, is this the right exit to catch the shuttle to Terminal B?",
+                "chunks": [
+                      {
+                            "chunk": "the right exit",
+                            "cat": "01",
+                            "meaning": "正确的出口"
+                      },
+                      {
+                            "chunk": "catch the shuttle",
+                            "cat": "01",
+                            "meaning": "坐接驳车"
+                      }
+                ],
+                "requiredKeywords": [
+                      "exit",
+                      "shuttle",
+                      "terminal"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Wait, are we supposed to go downstairs for the inter-terminal bus?",
+                "prevCn": "等一下，去航站楼摆渡车是要下楼坐吗？"
+          },
+          {
+                "tag": "🏠 约看房子",
+                "cn": "我对这套一居室挺感兴趣的，这周六上午方便过去看一眼吗？",
+                "en": "I'm really interested in this one-bedroom—would Saturday morning work to swing by and take a look?",
+                "chunks": [
+                      {
+                            "chunk": "interested in",
+                            "cat": "02",
+                            "meaning": "对……感兴趣"
+                      },
+                      {
+                            "chunk": "one-bedroom",
+                            "cat": "01",
+                            "meaning": "一居室（不必直译 one room apartment）"
+                      },
+                      {
+                            "chunk": "would ... work to ...",
+                            "cat": "02",
+                            "meaning": "……时间方便用来做……吗"
+                      },
+                      {
+                            "chunk": "swing by and take a look",
+                            "cat": "01",
+                            "meaning": "顺便过去看一眼"
+                      }
+                ],
+                "requiredKeywords": [
+                      "interested",
+                      "saturday",
+                      "look"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "The apartment is vacant now, so we're scheduling tours all weekend.",
+                "prevCn": "这套房子现在空着，整个周末都可以安排看房。"
+          },
+          {
+                "tag": "🏠 邻里沟通",
+                "cn": "真不好意思，我们周末要搬点家具，可能会有点动静，提前跟您打个招呼。",
+                "en": "Just wanted to give you a heads-up—we're moving some furniture this weekend so it might be a bit noisy.",
+                "chunks": [
+                      {
+                            "chunk": "give you a heads-up",
+                            "cat": "01",
+                            "meaning": "提前给你打个招呼"
+                      },
+                      {
+                            "chunk": "a bit noisy",
+                            "cat": "01",
+                            "meaning": "有点吵"
+                      }
+                ],
+                "requiredKeywords": [
+                      "heads-up",
+                      "weekend",
+                      "noisy"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Hey neighbor! Any big plans for the weekend?",
+                "prevCn": "嗨邻居！这周末有什么安排吗？"
+          },
+          {
+                "tag": "🏠 物业报修",
+                "cn": "客厅空调今天突然不制冷了，麻烦这周找师傅过来检修一下好吗？",
+                "en": "The AC in the living room stopped cooling today—could you send someone over to take a look this week?",
+                "chunks": [
+                      {
+                            "chunk": "stopped cooling",
+                            "cat": "01",
+                            "meaning": "不制冷了"
+                      },
+                      {
+                            "chunk": "send someone over",
+                            "cat": "01",
+                            "meaning": "派人过来"
+                      },
+                      {
+                            "chunk": "take a look",
+                            "cat": "01",
+                            "meaning": "检查一下"
+                      }
+                ],
+                "requiredKeywords": [
+                      "cooling",
+                      "send",
+                      "look"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Hi, this is building maintenance—just checking on your unit's request.",
+                "prevCn": "您好，这里是物业维修部，跟进一下您单元的报修。"
+          },
+          {
+                "tag": "🩺 预约挂号",
+                "cn": "我这几天喉咙一直有点不舒服，想约李医生这周最早的一个号。",
+                "en": "My throat has been bothering me for a few days—I'd like to book Dr. Lee's earliest opening this week.",
+                "chunks": [
+                      {
+                            "chunk": "has been bothering me",
+                            "cat": "02",
+                            "meaning": "一直让我觉得不舒服"
+                      },
+                      {
+                            "chunk": "earliest opening",
+                            "cat": "01",
+                            "meaning": "最早的空档/号源"
+                      }
+                ],
+                "requiredKeywords": [
+                      "throat",
+                      "earliest"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Thank you for calling Westside Clinic, how may I help you?",
+                "prevCn": "您好，这里是西区诊所，请问有什么可以帮您？"
+          },
+          {
+                "tag": "🩺 药店买药",
+                "cn": "请问有没有不用处方就能买的缓解鼻塞的药？不要太容易犯困的那种。",
+                "en": "Do you have anything over-the-counter for a stuffy nose that won't make me too drowsy?",
+                "chunks": [
+                      {
+                            "chunk": "over-the-counter",
+                            "cat": "01",
+                            "meaning": "非处方的（药）"
+                      },
+                      {
+                            "chunk": "a stuffy nose",
+                            "cat": "01",
+                            "meaning": "鼻塞"
+                      },
+                      {
+                            "chunk": "make me drowsy",
+                            "cat": "02",
+                            "meaning": "让我犯困"
+                      }
+                ],
+                "requiredKeywords": [
+                      "stuffy",
+                      "nose",
+                      "drowsy"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Hi, looking for cold or allergy relief today?",
+                "prevCn": "您好，今天是想买感冒药还是抗过敏药？"
+          },
+          {
+                "tag": "🎉 聚会AA",
+                "cn": "今晚大家玩得太开心了，待会儿我把账单发群里，大家平摊就行。",
+                "en": "Tonight was so much fun—I'll drop the receipt in the group chat later so we can split it evenly.",
+                "chunks": [
+                      {
+                            "chunk": "drop ... in the group chat",
+                            "cat": "02",
+                            "meaning": "把……发到群里"
+                      },
+                      {
+                            "chunk": "split it evenly",
+                            "cat": "01",
+                            "meaning": "大家平摊"
+                      }
+                ],
+                "requiredKeywords": [
+                      "tonight",
+                      "split",
+                      "evenly"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Thanks for putting the whole tab on your card earlier!",
+                "prevCn": "刚才谢谢你先用卡把整桌账单结了！"
+          },
+          {
+                "tag": "🎉 拒绝喝酒",
+                "cn": "我今天开车来的，就不喝酒精饮料了，给我来杯气泡水就好。",
+                "en": "I'm driving tonight so I'll pass on the alcohol—sparkling water is totally fine for me.",
+                "chunks": [
+                      {
+                            "chunk": "pass on",
+                            "cat": "01",
+                            "meaning": "婉拒 / 这次先不……"
+                      },
+                      {
+                            "chunk": "totally fine for me",
+                            "cat": "03",
+                            "meaning": "对我来说完全可以"
+                      }
+                ],
+                "requiredKeywords": [
+                      "driving",
+                      "pass",
+                      "water"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "I'm grabbing a round of cocktails for the table—what are you having?",
+                "prevCn": "我去给大伙儿点一轮鸡尾酒，你想喝点什么？"
+          },
+          {
+                "tag": "📱 信号太差",
+                "cn": "你那边声音有点断断续续的，我挂了重新打给你好吗？",
+                "en": "You're breaking up a little bit on my end—let me hang up and call you right back.",
+                "chunks": [
+                      {
+                            "chunk": "breaking up",
+                            "cat": "01",
+                            "meaning": "通话声音断断续续"
+                      },
+                      {
+                            "chunk": "on my end",
+                            "cat": "01",
+                            "meaning": "在我这边"
+                      },
+                      {
+                            "chunk": "call you right back",
+                            "cat": "03",
+                            "meaning": "马上回拨给你"
+                      }
+                ],
+                "requiredKeywords": [
+                      "breaking up",
+                      "call",
+                      "back"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Wait, sorry—did you say turn left at the light? You cut out.",
+                "prevCn": "等下，不好意思——你刚才说红绿灯左转吗？声音断了。"
+          },
+          {
+                "tag": "📱 确认地址",
+                "cn": "我把定位发你微信了，按那个走应该很好找。",
+                "en": "I just sent you the pin—if you follow that, it should be super easy to find.",
+                "chunks": [
+                      {
+                            "chunk": "sent you the pin",
+                            "cat": "01",
+                            "meaning": "把定位发给你了"
+                      },
+                      {
+                            "chunk": "easy to find",
+                            "cat": "01",
+                            "meaning": "很好找"
+                      }
+                ],
+                "requiredKeywords": [
+                      "pin",
+                      "easy",
+                      "find"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "I'm about ten minutes out, though I've never been to this park before.",
+                "prevCn": "我大概还有十分钟到，不过我以前没来过这个公园。"
+          },
+          {
+                "tag": "☕ 日常寒暄",
+                "cn": "好久不见！最近工作是不是特别忙？有空咱们一起吃个午饭。",
+                "en": "Long time no see! Have things been crazy at work lately? We should grab lunch sometime soon.",
+                "chunks": [
+                      {
+                            "chunk": "Long time no see",
+                            "cat": "03",
+                            "meaning": "好久不见"
+                      },
+                      {
+                            "chunk": "grab lunch sometime",
+                            "cat": "01",
+                            "meaning": "找时间一起吃个午饭"
+                      }
+                ],
+                "requiredKeywords": [
+                      "long time",
+                      "work",
+                      "lunch"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Oh wow, I didn't expect to run into you at the grocery store!",
+                "prevCn": "哇，真没想到会在超市碰到你！"
+          },
+          {
+                "tag": "☕ 聊天气",
+                "cn": "今天风大得离谱，我早上出门差点没抓稳雨伞。",
+                "en": "It's ridiculously windy out today—I could barely hang onto my umbrella this morning.",
+                "chunks": [
+                      {
+                            "chunk": "ridiculously windy",
+                            "cat": "01",
+                            "meaning": "风大得离谱"
+                      },
+                      {
+                            "chunk": "barely hang onto",
+                            "cat": "01",
+                            "meaning": "差点没抓稳"
+                      }
+                ],
+                "requiredKeywords": [
+                      "windy",
+                      "umbrella"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Did you walk over here? Your hair is all blown around!",
+                "prevCn": "你是走过来的吗？头发都被风吹乱了！"
+          },
+          {
+                "tag": "🚗 拼车沟通",
+                "cn": "我大概五分钟后到楼下接你，你看到白色 SUV 就是我。",
+                "en": "I'll be downstairs to pick you up in about five minutes—just look out for a white SUV.",
+                "chunks": [
+                      {
+                            "chunk": "pick you up",
+                            "cat": "01",
+                            "meaning": "开车接你"
+                      },
+                      {
+                            "chunk": "look out for",
+                            "cat": "01",
+                            "meaning": "留意看……"
+                      }
+                ],
+                "requiredKeywords": [
+                      "pick",
+                      "five",
+                      "white"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "I'm ready whenever you are—just grabbing my keys.",
+                "prevCn": "我这边随时可以出发，拿上钥匙就走。"
+          },
+          {
+                "tag": "📚 借东西还",
+                "cn": "上次借你的充电宝我放包里带来了，差点忘了还给你！",
+                "en": "I brought your power bank in my bag—I almost forgot to give it back to you!",
+                "chunks": [
+                      {
+                            "chunk": "almost forgot to",
+                            "cat": "02",
+                            "meaning": "差点忘了……"
+                      },
+                      {
+                            "chunk": "give it back to you",
+                            "cat": "01",
+                            "meaning": "还给你"
+                      }
+                ],
+                "requiredKeywords": [
+                      "power bank",
+                      "forgot",
+                      "back"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Hey, thanks again for letting me borrow your charger last week!",
+                "prevCn": "嘿，再次谢谢你上周借我充电器！"
+          },
+          {
+                "tag": "📚 礼貌收尾",
+                "cn": "今天跟你聊得特别开心，我得先赶回去处理点事，咱们回头再联系！",
+                "en": "It was so great catching up today! I've got to run and take care of a few things, let's stay in touch.",
+                "chunks": [
+                      {
+                            "chunk": "great catching up",
+                            "cat": "03",
+                            "meaning": "聊得特别开心"
+                      },
+                      {
+                            "chunk": "I've got to run",
+                            "cat": "03",
+                            "meaning": "我得先走了"
+                      },
+                      {
+                            "chunk": "stay in touch",
+                            "cat": "01",
+                            "meaning": "保持联系"
+                      }
+                ],
+                "requiredKeywords": [
+                      "catching up",
+                      "run",
+                      "touch"
+                ],
+                "sourceLabel": "📚 本地 DailyDialog 精选库",
+                "prevEn": "Look at the time—I didn't realize it was already past four!",
+                "prevCn": "哎呀都这么晚了，我都没注意已经四点多了！"
+          }
+    ];
 
     const ssState = {
       round: 1,
@@ -25457,6 +25616,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       passedInRound: 0,
       practicedCount: 0,
       chunksVisible: true,
+      prevCnVisible: true,
       isLoading: false,
       loadToken: 0,
       current: null
@@ -25496,7 +25656,35 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       if (statusEl && statusText) statusEl.textContent = statusText;
     }
 
-    const SS_PREFETCH_KEY = 'lexislab_ss_prefetch_queue_v1';
+    const SS_PREFETCH_KEY = 'lexislab_ss_prefetch_queue_v3';
+    const SS_HF_SEEN_KEY = 'lexislab_ss_seen_hf_v1';
+    try {
+      localStorage.removeItem('lexislab_ss_prefetch_queue_v1');
+      localStorage.removeItem('lexislab_ss_prefetch_queue_v2');
+    } catch (e) {}
+
+    function readSeenHfTargets() {
+      try {
+        const raw = localStorage.getItem(SS_HF_SEEN_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function markHfTargetsSeen(items) {
+      try {
+        const set = readSeenHfTargets();
+        (items || []).forEach(it => {
+          const key = String(it && (it.rawTargetEn || it.en) || '').trim().toLowerCase();
+          if (key) set.add(key);
+        });
+        const arr = [...set];
+        const trimmed = arr.length > 320 ? arr.slice(arr.length - 320) : arr;
+        localStorage.setItem(SS_HF_SEEN_KEY, JSON.stringify(trimmed));
+      } catch (e) {}
+    }
     let ssPrefetching = false;
 
     function readPrefetchedQueue() {
@@ -25551,21 +25739,18 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       ssPrefetching = true;
       try {
         const [sliceA, sliceB] = await Promise.all([
-          fetchOpenSubtitlesBatch(30),
-          fetchOpenSubtitlesBatch(30)
+          fetchDailyDialogBatch(18),
+          fetchDailyDialogBatch(18)
         ]);
-        let combined = [...sliceA, ...sliceB];
-        if (combined.length < 12) {
-          const fallback = await fetchDailyDialogBatch(12);
-          combined = [...combined, ...fallback];
-        }
+        const combined = [...sliceA, ...sliceB];
         const dedupSet = new Set();
         const hfPool = [];
-        combined.forEach(s => {
-          const key = s.toLowerCase();
+        combined.forEach(pair => {
+          if (!pair || !pair.targetEn) return;
+          const key = pair.targetEn.toLowerCase();
           if (!dedupSet.has(key)) {
             dedupSet.add(key);
-            hfPool.push(s);
+            hfPool.push(pair);
           }
         });
         for (let i = hfPool.length - 1; i > 0; i--) {
@@ -25589,6 +25774,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         }));
         if (collected.length >= 10) {
           writePrefetchedQueue(collected.slice(0, SS_ROUND_SIZE));
+          markHfTargetsSeen(collected);
         }
       } catch (e) {} finally {
         ssPrefetching = false;
@@ -25623,7 +25809,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       showSingleSentenceView('drill');
       renderSingleSentenceCard();
 
-      // Silently prefetch next 20 online HF OpenSubtitles + AI questions in background
+      // Silently prefetch next 20 online HF DailyDialog + AI questions in background
       prefetchNextSingleSentenceBatch();
     }
 
@@ -25642,55 +25828,18 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       renderSingleSentenceCard();
     }
 
-    async function fetchOpenSubtitlesBatch(rowCount = 30) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 4500);
-      try {
-        const offset = Math.floor(Math.random() * 19000000);
-        const url = `https://datasets-server.huggingface.co/rows?dataset=FradSer%2FOpenSubtitles-en-zh-cn-20m&config=default&split=train&offset=${offset}&length=${rowCount}`;
-        const res = await fetch(url, { signal: ctrl.signal });
-        clearTimeout(timer);
-        if (!res.ok) return [];
-        const json = await res.json();
-        const rows = Array.isArray(json.rows) ? json.rows : [];
-        const candidates = [];
-        const badWords = /\b(fuck|fucking|shit|bitch|asshole|bastard|damn|hell|crap|dick|cock|pussy|whore|slut|kill yourself|suicide)\b/i;
-        rows.forEach(r => {
-          const src = r && r.row ? r.row.source : '';
-          const tgt = r && r.row ? r.row.target : '';
-          if (!src || !/[\u4e00-\u9fff]/.test(String(tgt || ''))) return;
-          const clean = String(src)
-            .replace(/<[^>]+>/g, ' ')
-            .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
-            .replace(/[♪♫]/g, ' ')
-            .replace(/^[-–—\s]+/, '')
-            .replace(/^\.{3,}\s*|\s*\.{3,}$/g, '')
-            .replace(/\s+([.,?!;:])/g, '$1')
-            .replace(/\s+/g, ' ')
-            .trim();
-          const wc = clean ? clean.split(' ').length : 0;
-          const looksConversational = /\b(I|I'm|I've|I'd|I'll|you|you're|you've|we|we're|my|your|our|let's|don't|can't|won't|would|could|should|please|sorry|thanks|maybe|actually|honestly|just|really|think|want|need|know)\b/i.test(clean);
-          if (
-            wc >= 7 &&
-            wc <= 20 &&
-            looksConversational &&
-            /^[A-Za-z"']/.test(clean) &&
-            !/[{}\[\]|@]|https?:\/\/|www\./i.test(clean) &&
-            !badWords.test(clean)
-          ) {
-            candidates.push(clean);
-          }
-        });
-        return candidates;
-      } catch (e) {
-        clearTimeout(timer);
-        return [];
-      }
+    function cleanDailyDialogTurn(raw) {
+      return String(raw || '')
+        .replace(/^Person\s+[A-Z]:\s*/i, '')
+        .replace(/\s+([.,?!;:])/g, '$1')
+        .replace(/\b([A-Za-z]+)\s+'\s*(m|re|ve|ll|d|s|t)\b/gi, "$1'$2")
+        .replace(/\s+/g, ' ')
+        .trim();
     }
 
-    async function fetchDailyDialogBatch(rowCount = 12) {
+    async function fetchDailyDialogBatch(rowCount = 14) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 4500);
+      const timer = setTimeout(() => ctrl.abort(), 4800);
       try {
         const offset = Math.floor(Math.random() * 13000);
         const url = `https://datasets-server.huggingface.co/rows?dataset=elricwan%2Fdailydialog&config=default&split=train&offset=${offset}&length=${rowCount}`;
@@ -25699,21 +25848,24 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         if (!res.ok) return [];
         const json = await res.json();
         const rows = Array.isArray(json.rows) ? json.rows : [];
+        const seenHf = readSeenHfTargets();
         const candidates = [];
         rows.forEach(r => {
           const turns = r && r.row && Array.isArray(r.row.conversation) ? r.row.conversation : [];
-          turns.forEach(t => {
-            const clean = String(t || '')
-              .replace(/^Person\s+[A-Z]:\s*/i, '')
-              .replace(/\s+([.,?!;:])/g, '$1')
-              .replace(/\s+/g, ' ')
-              .trim();
-            const wc = clean.split(' ').length;
-            const looksConversational = /\b(I|I'm|I've|I'd|I'll|you|you're|you've|we|we're|my|your|our|let's|don't|can't|won't|would|could|please|sorry|thanks)\b/i.test(clean);
-            if (wc >= 7 && wc <= 22 && looksConversational && /[a-zA-Z]/.test(clean) && !/[\[\]{}]/.test(clean)) {
-              candidates.push(clean);
+          for (let i = 1; i < turns.length; i++) {
+            const prevEn = cleanDailyDialogTurn(turns[i - 1]);
+            const targetEn = cleanDailyDialogTurn(turns[i]);
+            if (!prevEn || !targetEn) continue;
+            const prevWc = prevEn.split(' ').length;
+            const wc = targetEn.split(' ').length;
+            const looksConversational = /\b(I|I'm|I've|I'd|I'll|you|you're|you've|we|we're|my|your|our|let's|don't|can't|won't|would|could|please|sorry|thanks)\b/i.test(targetEn);
+            const cleanChars = /[a-zA-Z]/.test(targetEn) && !/[\[\]{}_]/.test(targetEn) && !/[\[\]{}_]/.test(prevEn);
+            if (prevWc >= 3 && prevWc <= 26 && wc >= 6 && wc <= 24 && looksConversational && cleanChars) {
+              if (!seenHf.has(targetEn.toLowerCase())) {
+                candidates.push({ prevEn, targetEn });
+              }
             }
-          });
+          }
         });
         return candidates;
       } catch (e) {
@@ -25766,6 +25918,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const asm = entry.assembly && typeof entry.assembly === 'object' ? entry.assembly : entry;
         const cn = String(asm.cn || entry.cn || '').trim();
         const en = String(asm.en || entry.en || '').trim();
+        const prevEn = String(asm.prevEn || entry.prevEn || '').trim();
+        const prevCn = String(asm.prevCn || entry.prevCn || '').trim();
         const chs = Array.isArray(entry.chunks) ? entry.chunks : [];
         if (!cn || !en || chs.length < 2) return;
         const looksLikeAbstractTitle = /^(讨论|询问|表达|描述|谈论|说明|介绍|解释|分享|探讨|分析|抱怨|请求|建议|提出|讲述|评价)/.test(cn) && cn.length <= 16 && !/[？?！!，,。]/.test(cn);
@@ -25774,15 +25928,18 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const tag = rawTag.length <= 12 ? (rawTag.startsWith('🗣️') ? rawTag : `🗣️ ${rawTag}`) : '🗣️ 日常口语';
         normalized.push({
           tag,
+          prevEn,
+          prevCn,
           cn,
           en,
+          rawTargetEn: String(entry.rawTargetEn || en).trim(),
           chunks: chs.slice(0, 5).map(c => ({
             chunk: String(c.chunk || '').trim(),
             cat: String(c.cat || '01').padStart(2, '0').slice(0, 2),
             meaning: String(c.meaning || '').trim()
           })).filter(c => c.chunk),
           requiredKeywords: [],
-          sourceLabel: hasHf ? '🎬 OpenSubtitles 影视口语 + AI' : '🌐 AI 口语出题'
+          sourceLabel: hasHf ? '🗣️ DailyDialog 真实对话 + AI' : '🌐 AI 口语出题'
         });
       });
       return normalized.filter(it => it.chunks.length >= 2);
@@ -25791,11 +25948,17 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     async function requestSingleSentenceBatch(hfSlice, count) {
       const hasHf = Array.isArray(hfSlice) && hfSlice.length > 0;
       const linesBlock = hasHf
-        ? hfSlice.map((s, idx) => `${idx + 1}. "${s}"`).join('\n')
+        ? hfSlice.map((p, idx) => {
+            const prev = typeof p === 'string' ? '' : (p.prevEn || '');
+            const target = typeof p === 'string' ? p : (p.targetEn || '');
+            return prev
+              ? `${idx + 1}. 对方说: "${prev}" | 回应原句: "${target}"`
+              : `${idx + 1}. 回应原句: "${target}"`;
+          }).join('\n')
         : '';
       const promptContent = hasHf
-        ? `请将下面 ${hfSlice.length} 句来自 OpenSubtitles 影视口语库的原句，逐一改写为自然、礼貌、有分寸的日常美式口语表达（贴近面对面聊天，不要新闻腔、百科腔、书信腔或网络俚语），并为每句拆出 3-4 个核心语块（务必把句中带空槽的高频半固定句型如 "would ... work to ..."、"any chance ..." 及关键地道词组都拆出来，不要只拆连续词组而漏掉核心句架）。特别注意：cn 字段必须是对应 en 的【完整中文口语原话翻译】（例如："不好意思，我手头正忙着收尾，周一早上发你行吗？"），严禁写成"讨论……/询问……/表达……"这类话题标题或任务摘要！分类标准：01=固定搭配/动词短语；02=半固定句型/带空槽结构；03=情景套话/礼貌开场；04=逻辑衔接/转折框架（04 必须是至少 2 个词的完整转折或铺垫短语，如 "but honestly"、"to be honest"、"on top of that"、"just to make sure"，严禁给单个词如单独的 "honestly"/"actually"/"but"）。\n原句列表：\n${linesBlock}\n\n严格只返回 JSON 对象（不要额外解释）：{ "items": [ { "tag": "4字内场景", "cn": "完整的中文口语原话翻译（禁止写话题标题）", "en": "地道英文单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${hfSlice.length} 条。`
-        : `请随机生成 ${count} 道彼此不同场景的日常美式口语单句造句题（贴近面对面聊天，自然、礼貌、有分寸，不要新闻腔、百科腔、书信腔或网络俚语），每题给出完整的中文口语原话翻译、地道英文单句与 3-4 个核心语块（务必包含句中带空槽的高频半固定句型如 "would ... work to ..."、"any chance ..." 及关键地道词组，不要漏掉核心句架）。特别注意：cn 字段必须是【可以直接翻译成英文的完整中文原话】（带具体主语和细节），严禁写成"讨论……/询问……/表达……"这类话题标题或任务摘要！分类标准：01=固定搭配/动词短语；02=半固定句型/带空槽结构；03=情景套话/礼貌开场；04=逻辑衔接/转折框架（04 必须是至少 2 个词的完整转折或铺垫短语，如 "but honestly"、"to be honest"、"on top of that"、"just to make sure"，严禁给单个词如单独的 "honestly"/"actually"/"but"）。严格只返回 JSON 对象：{ "items": [ { "tag": "4字内场景", "cn": "完整的中文口语原话翻译（禁止写话题标题）", "en": "地道英文单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${count} 条。`;
+        ? `请将下面 ${hfSlice.length} 组来自 DailyDialog 真实对话语料库的对话轮次，逐一整理为情景口语造句题。要求：1）保留/轻度顺滑"对方说"为自然英文 prevEn，并给出地道中文 prevCn；2）将"回应原句"改写为自然、礼貌、有分寸的日常美式口语 en（贴近面对面聊天，不要新闻腔、百科腔、书信腔或网络俚语），确保与 prevEn 上下文连贯；3）cn 必须是对应 en 的【完整中文口语原话翻译】，严禁写成"讨论……/询问……/表达……"这类话题标题；4）为 en 拆出 3-4 个核心语块（务必把带空槽的高频半固定句型如 "would ... work to ..."、"any chance ..." 及关键地道词组都拆出来）。分类标准：01=固定搭配/动词短语；02=半固定句型/带空槽结构；03=情景套话/礼貌开场；04=逻辑衔接/转折框架（04 必须是至少 2 个词的完整转折或铺垫短语，如 "but honestly"、"to be honest"、"on top of that"、"just to make sure"，严禁单个词）。\n对话列表：\n${linesBlock}\n\n严格只返回 JSON 对象（不要额外解释）：{ "items": [ { "tag": "4字内场景", "prevEn": "对方说的英文", "prevCn": "对方说的中文", "cn": "回应的完整中文口语原话", "en": "地道英文回应单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${hfSlice.length} 条。`
+        : `请随机生成 ${count} 道彼此不同场景的日常美式口语对话回应题（贴近面对面聊天，自然、礼貌、有分寸，不要新闻腔、百科腔、书信腔或网络俚语）。每题包含对方刚说的英文 prevEn 与中文 prevCn、你需要回应的完整中文原话 cn、地道英文回应 en 与 3-4 个核心语块（务必包含带空槽的高频半固定句型如 "would ... work to ..."、"any chance ..."）。分类标准：01=固定搭配/动词短语；02=半固定句型/带空槽结构；03=情景套话/礼貌开场；04=逻辑衔接/转折框架（04 必须是至少 2 个词的完整短语，严禁单个词）。严格只返回 JSON 对象：{ "items": [ { "tag": "4字内场景", "prevEn": "对方说的英文", "prevCn": "对方说的中文", "cn": "回应的完整中文口语原话", "en": "地道英文回应单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${count} 条。`;
 
       const resp = await apiCloudRequest('/api/chat', {
         messages: [{ role: 'user', content: promptContent }]
@@ -25834,29 +25997,25 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       updateSingleSentenceHeader();
       showSingleSentenceView('loading');
-      setSingleSentenceLoadProgress(5, `第 ${roundNum} 轮：正在从 OpenSubtitles 影视口语库抽取真实对话…`);
+      setSingleSentenceLoadProgress(5, `第 ${roundNum} 轮：正在从 DailyDialog 日常口语库抽取真实对话…`);
 
-      // Step 1: Concurrently fetch 2 random OpenSubtitles slices (with DailyDialog fallback)
+      // Step 1: Concurrently fetch 2 random DailyDialog slices
       const [sliceA, sliceB] = await Promise.all([
-        fetchOpenSubtitlesBatch(30),
-        fetchOpenSubtitlesBatch(30)
+        fetchDailyDialogBatch(18),
+        fetchDailyDialogBatch(18)
       ]);
       if (ssState.loadToken !== token) return;
 
-      let combinedPool = [...sliceA, ...sliceB];
-      if (combinedPool.length < 12) {
-        const fallback = await fetchDailyDialogBatch(12);
-        if (ssState.loadToken !== token) return;
-        combinedPool = [...combinedPool, ...fallback];
-      }
+      const combinedPool = [...sliceA, ...sliceB];
 
       const dedupSet = new Set();
       const hfPool = [];
-      combinedPool.forEach(s => {
-        const key = s.toLowerCase();
+      combinedPool.forEach(pair => {
+        if (!pair || !pair.targetEn) return;
+        const key = pair.targetEn.toLowerCase();
         if (!dedupSet.has(key)) {
           dedupSet.add(key);
-          hfPool.push(s);
+          hfPool.push(pair);
         }
       });
 
@@ -25958,6 +26117,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }
 
       ssState.queue = collected.slice(0, SS_ROUND_SIZE);
+      markHfTargetsSeen(ssState.queue);
       ssState.index = 0;
       ssState.current = ssState.queue[0];
 
@@ -26002,7 +26162,18 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       if (statsEl) {
         statsEl.textContent = `本轮共刷完 ${total} 题，其中一次达标 ${ssState.passedInRound} 题。准备好后可以继续生成第 ${ssState.round + 1} 轮，或先退出休息。`;
       }
-      if (nextBtn) nextBtn.textContent = `进入第 ${ssState.round + 1} 轮（生成 20 题）→`;
+      const preCount = readPrefetchedQueue().length;
+      const preStatusEl = document.getElementById('ss-prefetch-status');
+      if (preStatusEl) {
+        preStatusEl.textContent = preCount >= 10
+          ? `⚡ 下一轮 ${Math.min(SS_ROUND_SIZE, preCount)} 道 DailyDialog 真实对话题已在后台缓存就绪，点击即可秒开！`
+          : '📚 下一轮可秒开本地精选对话库，或自动拉取最新 DailyDialog 对话。';
+      }
+      if (nextBtn) {
+        nextBtn.textContent = preCount >= 10
+          ? `秒开第 ${ssState.round + 1} 轮（已就绪 ${Math.min(SS_ROUND_SIZE, preCount)} 题）→`
+          : `进入第 ${ssState.round + 1} 轮（20 题）→`;
+      }
       updateSingleSentenceHeader();
       showSingleSentenceView('done');
     }
@@ -26028,12 +26199,32 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       if (!item) return;
       const badge = document.getElementById('ss-topic-badge');
       const srcBadge = document.getElementById('ss-source-badge');
+      const ctxBox = document.getElementById('ss-context-box');
+      const prevEnEl = document.getElementById('ss-prev-en');
+      const prevCnEl = document.getElementById('ss-prev-cn');
+      const togglePrevBtn = document.getElementById('ss-toggle-prev-cn-btn');
       const cnEl = document.getElementById('ss-cn-prompt');
       const listEl = document.getElementById('ss-chunks-list');
       const toggleBtn = document.getElementById('ss-toggle-chunks-btn');
 
       if (badge) badge.textContent = item.tag || '日常沟通';
-      if (srcBadge) srcBadge.textContent = item.sourceLabel || '🎬 OpenSubtitles 影视口语 + AI';
+      if (srcBadge) srcBadge.textContent = item.sourceLabel || '🗣️ DailyDialog 日常口语 + AI';
+      if (ctxBox) {
+        if (item.prevEn) {
+          ctxBox.classList.remove('hidden');
+          if (prevEnEl) prevEnEl.textContent = `“${item.prevEn}”`;
+          if (prevCnEl) {
+            prevCnEl.textContent = item.prevCn || '';
+            prevCnEl.classList.toggle('hidden', !ssState.prevCnVisible || !item.prevCn);
+          }
+          if (togglePrevBtn) {
+            togglePrevBtn.classList.toggle('hidden', !item.prevCn);
+            togglePrevBtn.textContent = ssState.prevCnVisible ? '隐藏中文' : '显示中文';
+          }
+        } else {
+          ctxBox.classList.add('hidden');
+        }
+      }
       if (cnEl) cnEl.textContent = item.cn || '';
       if (toggleBtn) toggleBtn.textContent = ssState.chunksVisible ? '隐藏语块' : '显示语块';
 
@@ -26074,6 +26265,45 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     function toggleSingleSentenceChunks() {
       ssState.chunksVisible = !ssState.chunksVisible;
       renderSingleSentenceCard();
+    }
+
+    function toggleSingleSentencePrevCn() {
+      ssState.prevCnVisible = !ssState.prevCnVisible;
+      renderSingleSentenceCard();
+    }
+
+    function speakSingleSentencePrev() {
+      const item = ssState.current;
+      if (!item || !item.prevEn) return;
+      const btn = document.getElementById('ss-speak-prev-btn');
+      speakRawChunk(item.prevEn, btn);
+    }
+
+    function saveSingleSentenceChunkToRaw(btnEl) {
+      const item = ssState.current;
+      if (!item || !Array.isArray(item.chunks) || !item.chunks.length) return;
+      const targetChunk = item.chunks[0];
+      const normKey = normalizeChunkLookupKey(targetChunk.chunk);
+      const exists = rawChunks.some(r => r && normalizeChunkLookupKey(r.chunk) === normKey);
+      if (exists) {
+        showToast(`📒 「${targetChunk.chunk}」已经在生语块本里啦`);
+        return;
+      }
+      rawChunks.unshift({
+        id: 'raw_' + Date.now(),
+        chunk: targetChunk.chunk,
+        zone: 'spoken',
+        meaning: targetChunk.meaning || item.cn,
+        examples: [{ en: item.en, cn: item.cn }],
+        mastered: false
+      });
+      persistRawChunks();
+      if (typeof refreshRawBookIfVisible === 'function') refreshRawBookIfVisible();
+      if (btnEl) {
+        btnEl.textContent = '✅ 已收藏语块';
+        btnEl.disabled = true;
+      }
+      showToast(`📒 已收藏核心语块「${targetChunk.chunk}」`);
     }
 
     function updateSingleSentenceWordCount() {
@@ -26246,6 +26476,32 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }
     }
 
+    function normalizeSpokenForMatch(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/’/g, "'")
+        .replace(/\bi'm\b/g, 'i am')
+        .replace(/\byou're\b/g, 'you are')
+        .replace(/\bwe're\b/g, 'we are')
+        .replace(/\bthey're\b/g, 'they are')
+        .replace(/\bit's\b/g, 'it is')
+        .replace(/\bthat's\b/g, 'that is')
+        .replace(/\bi've\b/g, 'i have')
+        .replace(/\byou've\b/g, 'you have')
+        .replace(/\bi'll\b/g, 'i will')
+        .replace(/\bi'd\b/g, 'i would')
+        .replace(/\bdon't\b/g, 'do not')
+        .replace(/\bdoesn't\b/g, 'does not')
+        .replace(/\bdidn't\b/g, 'did not')
+        .replace(/\bcan't\b/g, 'cannot')
+        .replace(/\bwon't\b/g, 'will not')
+        .replace(/\bwouldn't\b/g, 'would not')
+        .replace(/\bcouldn't\b/g, 'could not')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     async function submitSingleSentenceCheck() {
       stopSingleSentenceVoice();
       const item = ssState.current;
@@ -26255,18 +26511,34 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       const raw = ta.value.trim();
       const lower = raw.toLowerCase();
+      const normInput = normalizeSpokenForMatch(raw);
 
-      // Local baseline scoring (focus on accuracy + natural spoken flow)
+      // Local baseline scoring (contraction-aware chunk & keyword matching)
       let accuracyScore = 0;
-      const missingParts = [];
-      let chunkHits = 0;
+      const hitChunks = [];
+      const missedChunks = [];
+      const stopWords = new Set(['the', 'and', 'for', 'you', 'are', 'with', 'that', 'this', 'can', 'just']);
+
       item.chunks.forEach(c => {
-        const ws = c.chunk.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2);
-        if (ws.length && ws.filter(w => lower.includes(w)).length >= Math.ceil(ws.length * 0.5)) {
-          chunkHits += 1;
+        const normChunk = normalizeSpokenForMatch(c.chunk);
+        const ws = normChunk.split(/\s+/).filter(w => w.length > 2 && !stopWords.has(w));
+        const checkWords = ws.length ? ws : normChunk.split(/\s+/).filter(Boolean);
+        const hits = checkWords.filter(w => normInput.includes(w)).length;
+        if (checkWords.length && hits >= Math.ceil(checkWords.length * 0.5)) {
+          hitChunks.push(c);
+        } else {
+          missedChunks.push(c);
         }
       });
-      accuracyScore = Math.min(100, Math.max(40, Math.round((chunkHits / Math.max(1, item.chunks.length)) * 100)));
+
+      let kwBonus = 0;
+      if (Array.isArray(item.requiredKeywords) && item.requiredKeywords.length) {
+        const kwHits = item.requiredKeywords.filter(k => normInput.includes(normalizeSpokenForMatch(k))).length;
+        kwBonus = Math.round((kwHits / item.requiredKeywords.length) * 15);
+      }
+
+      const chunkRatio = hitChunks.length / Math.max(1, item.chunks.length);
+      accuracyScore = Math.min(100, Math.max(42, Math.round(chunkRatio * 88) + kwBonus));
 
       let naturalScore = 92;
       const styleNotes = [];
@@ -26278,14 +26550,18 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         naturalScore -= 22;
         styleNotes.push('偏网络俚语，普通日常交流建议用更稳妥自然的口语。');
       }
+      if (!styleNotes.length && missedChunks.length) {
+        styleNotes.push(`可以试着带上「${missedChunks.map(c => c.chunk).slice(0, 2).join(' / ')}」会让表达更地道。`);
+      }
 
-      // Optional online AI check enhancement
+      // Optional online AI check enhancement with dialogue context
       let aiTip = '';
       try {
+        const ctxLine = item.prevEn ? `对方上一句："${item.prevEn}"；` : '';
         const resp = await apiCloudRequest('/api/chat', {
           messages: [{
             role: 'user',
-            content: `单句口语练习批改。中文意图："${item.cn}"；参考地道口语："${item.en}"；用户说出/写出的英文："${raw}"。请重点判断语义准确度和日常口语自然度（不要书信腔也不要网络俚语），返回 JSON：{ "reply": "一句简洁具体的中文点评(40字内)", "assembly": { "en": "${accuracyScore}", "cn": "${naturalScore}" } }`
+            content: `单句口语练习批改。${ctxLine}需要表达的中文意图："${item.cn}"；参考地道口语："${item.en}"；用户说出/写出的英文："${raw}"。请结合对话上下文判断语义准确度、回应得体度与日常口语自然度（不要书信腔也不要网络俚语），返回 JSON：{ "reply": "一句简洁具体的中文点评(45字内)", "assembly": { "en": "${accuracyScore}", "cn": "${naturalScore}" } }`
           }]
         });
         if (resp && resp.ok && resp.data) {
@@ -26308,6 +26584,15 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       const isLastInRound = ssState.index + 1 >= ssState.queue.length;
       const safeRefSpeak = String(item.en || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const chunkBadgesHtml = item.chunks.map(c => {
+        const isHit = hitChunks.includes(c);
+        return `<span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full border ${
+          isHit
+            ? 'bg-emerald-500/15 border-emerald-400/40 text-obsidian-mint'
+            : 'bg-white/[0.04] border-white/15 text-obsidian-sage'
+        }">${isHit ? '✓' : '○'} ${escapeHtmlStr(c.chunk)}</span>`;
+      }).join('');
+
       panel.classList.remove('hidden');
       panel.innerHTML = `
         <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -26323,18 +26608,27 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           </div>
         </div>
 
-        ${(aiTip || missingParts.length || styleNotes.length) ? `
+        <div class="flex flex-wrap gap-1.5">
+          ${chunkBadgesHtml}
+        </div>
+
+        ${(aiTip || styleNotes.length) ? `
           <div class="p-3 rounded-xl bg-white/[0.05] border border-white/10 text-xs text-obsidian-ink/90 leading-relaxed">
-            ${escapeHtmlStr(aiTip || [...missingParts, ...styleNotes].join(' '))}
+            ${escapeHtmlStr(aiTip || styleNotes.join(' '))}
           </div>
         ` : ''}
 
         <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="text-[11px] font-extrabold text-obsidian-mint">✨ 参考地道口语</span>
-            <button type="button" onclick="speakRawChunk('${safeRefSpeak}', this)" class="text-[11px] font-bold text-obsidian-mint hover:underline">
-              🔊 朗读原句
-            </button>
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="saveSingleSentenceChunkToRaw(this)" class="text-[11px] font-bold text-amber-500 hover:underline">
+                📒 收藏核心语块
+              </button>
+              <button type="button" onclick="speakRawChunk('${safeRefSpeak}', this)" class="text-[11px] font-bold text-obsidian-mint hover:underline">
+                🔊 朗读原句
+              </button>
+            </div>
           </div>
           <p class="text-xs sm:text-sm font-bold text-obsidian-ink leading-relaxed">${escapeHtmlStr(item.en)}</p>
         </div>
@@ -27481,6 +27775,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       startNextSingleSentenceRound,
       exitSingleSentenceDrill,
       toggleSingleSentenceChunks,
+      toggleSingleSentencePrevCn,
+      speakSingleSentencePrev,
+      saveSingleSentenceChunkToRaw,
       toggleSingleSentenceVoice,
       stopSingleSentenceVoice,
       onSingleSentenceInput,
