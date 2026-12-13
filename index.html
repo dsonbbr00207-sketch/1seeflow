@@ -1823,18 +1823,18 @@
       </div>
       </div>
 
-      <!-- SUB-VIEW 5E: 单句练习 · 中文意图 + 语块造句 (Single-Sentence Spoken Drill) -->
+      <!-- SUB-VIEW 5E: 单句练习 · 中文意图 + 语块造句 (Single-Sentence Spoken Drill · 20题/轮) -->
       <div id="practice-sentence-panel" class="hidden flex-col flex-1 space-y-3.5 page-enter">
         <!-- Top Bar -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
             <button
               type="button"
-              onclick="showPracticeHub()"
+              onclick="exitSingleSentenceDrill()"
               class="inline-flex items-center gap-1.5 text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] px-3 py-1.5 rounded-full transition"
             >
               <span>←</span>
-              <span>切换模式</span>
+              <span>退出单句练习</span>
             </button>
             <button
               type="button"
@@ -1845,102 +1845,191 @@
             </button>
           </div>
           <div class="flex items-center gap-1.5">
-            <span id="ss-progress-pill" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-obsidian-mint">
-              已练 0 题
+            <span id="ss-round-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-400/35 text-obsidian-ink">
+              第 1 轮
             </span>
-            <button
-              type="button"
-              onclick="loadNextSingleSentence(true)"
-              class="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-obsidian-ink transition"
-            >
-              🔄 换一题
-            </button>
+            <span id="ss-progress-pill" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-obsidian-mint">
+              0 / 20
+            </span>
           </div>
         </div>
 
-        <!-- Prompt Card -->
-        <div class="bento-glass rounded-[24px] p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span id="ss-topic-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-obsidian-mint">
-              日常沟通
-            </span>
-            <span id="ss-source-badge" class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-obsidian-sage">
-              ⚡ 内置口语库
-            </span>
+        <!-- State A: Batch Loading Screen (0% -> 100%) -->
+        <div id="ss-loading-panel" class="bento-glass rounded-[24px] p-6 sm:p-7 space-y-5 page-enter">
+          <div class="flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-obsidian-mint">BATCH ROUND LOADER</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-obsidian-ink">
+                正在生成第 <span id="ss-loading-round">1</span> 轮（20 题）
+              </h2>
+            </div>
+            <div id="ss-load-pct" class="text-2xl sm:text-3xl font-black text-obsidian-mint tabular-nums">
+              0%
+            </div>
           </div>
 
-          <div class="space-y-1">
-            <div class="text-[11px] font-bold text-obsidian-sage">请用英文说出这句话：</div>
-            <h2 id="ss-cn-prompt" class="text-lg sm:text-xl font-extrabold text-obsidian-ink leading-snug">
-              加载中...
-            </h2>
+          <div class="w-full h-3 rounded-full bg-white/[0.08] border border-white/10 overflow-hidden">
+            <div
+              id="ss-load-bar"
+              class="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] transition-all duration-300"
+              style="width: 0%"
+            ></div>
           </div>
 
-          <!-- 4-Color Reference Chunks -->
-          <div class="pt-2 border-t border-white/10 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-obsidian-sage">🧩 本句可用语块（点击可试听发音）</span>
+          <p id="ss-load-status" class="text-xs sm:text-sm text-obsidian-sage leading-relaxed">
+            正在连接在线口语语料库，准备并发生成 20 道地道口语题与核心语块…
+          </p>
+
+          <div id="ss-load-error" class="hidden pt-2 space-y-3 border-t border-white/10">
+            <p id="ss-load-error-msg" class="text-xs text-amber-500 leading-relaxed"></p>
+            <div class="flex items-center gap-2 flex-wrap">
               <button
-                id="ss-toggle-chunks-btn"
                 type="button"
-                onclick="toggleSingleSentenceChunks()"
-                class="text-[11px] font-bold text-obsidian-mint hover:underline"
+                onclick="loadSingleSentenceRound(ssState.round)"
+                class="primary-cta-btn px-4 py-2 rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-xs font-extrabold shadow-sm transition"
               >
-                隐藏语块
+                🔄 重新生成第 <span id="ss-retry-round">1</span> 轮
+              </button>
+              <button
+                type="button"
+                onclick="exitSingleSentenceDrill()"
+                class="px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-obsidian-ink transition"
+              >
+                返回模式选择
               </button>
             </div>
-            <div id="ss-chunks-list" class="flex flex-wrap gap-2">
+          </div>
+        </div>
+
+        <!-- State B: Active Drill Body (20 Questions) -->
+        <div id="ss-drill-body" class="hidden space-y-3.5">
+          <!-- Prompt Card -->
+          <div class="bento-glass rounded-[24px] p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="ss-topic-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-obsidian-mint">
+                  日常沟通
+                </span>
+                <span id="ss-q-index-badge" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-obsidian-ink">
+                  第 1 / 20 题
+                </span>
+              </div>
+              <span id="ss-source-badge" class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-obsidian-sage">
+                🌐 HF 口语库 + AI
+              </span>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold text-obsidian-sage">请用英文说出这句话：</div>
+              <h2 id="ss-cn-prompt" class="text-lg sm:text-xl font-extrabold text-obsidian-ink leading-snug">
+                加载中...
+              </h2>
+            </div>
+
+            <!-- 4-Color Reference Chunks -->
+            <div class="pt-2 border-t border-white/10 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-obsidian-sage">🧩 本句可用语块（点击可试听发音）</span>
+                <button
+                  id="ss-toggle-chunks-btn"
+                  type="button"
+                  onclick="toggleSingleSentenceChunks()"
+                  class="text-[11px] font-bold text-obsidian-mint hover:underline"
+                >
+                  隐藏语块
+                </button>
+              </div>
+              <div id="ss-chunks-list" class="flex flex-wrap gap-2">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Voice & Text Input Card -->
+          <div class="bento-glass rounded-[24px] p-4 space-y-3">
+            <button
+              id="ss-voice-btn"
+              type="button"
+              onclick="toggleSingleSentenceVoice()"
+              class="w-full py-3 px-4 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-obsidian-mint font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]"
+            >
+              <span id="ss-mic-icon">🎙️</span>
+              <span id="ss-mic-label">点击开始语音输入（说英文）</span>
+            </button>
+            <p id="ss-mic-status" class="hidden text-[11px] text-amber-500 bg-amber-400/10 border border-amber-400/30 rounded-xl px-3 py-2"></p>
+
+            <textarea
+              id="ss-user-input"
+              rows="3"
+              oninput="onSingleSentenceInput()"
+              placeholder="点击上方麦克风直接开口说英文，或在这里手动输入你的句子..."
+              class="ai-chat-input-field w-full rounded-2xl p-3.5 text-sm leading-relaxed resize-none"
+            ></textarea>
+
+            <div class="flex items-center justify-between gap-2">
+              <span id="ss-word-count" class="text-[11px] text-obsidian-sage">0 words</span>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="nextSingleSentenceQuestion()"
+                  class="px-3 py-1.5 rounded-full text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink transition"
+                >
+                  跳过此题
+                </button>
+                <button
+                  type="button"
+                  onclick="clearSingleSentenceInput()"
+                  class="px-3 py-1.5 rounded-full text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink transition"
+                >
+                  清空
+                </button>
+                <button
+                  id="ss-submit-btn"
+                  type="button"
+                  disabled
+                  onclick="submitSingleSentenceCheck()"
+                  class="primary-cta-btn px-5 py-2 rounded-full text-xs font-extrabold bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition"
+                >
+                  提交检查
+                </button>
+              </div>
+            </div>
+
+            <!-- Evaluation Output -->
+            <div id="ss-eval-panel" class="hidden pt-2 border-t border-white/10 space-y-3 page-enter">
               <!-- Populated by JS -->
             </div>
           </div>
         </div>
 
-        <!-- Voice & Text Input Card -->
-        <div class="bento-glass rounded-[24px] p-4 space-y-3">
-          <button
-            id="ss-voice-btn"
-            type="button"
-            onclick="toggleSingleSentenceVoice()"
-            class="w-full py-3 px-4 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-obsidian-mint font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]"
-          >
-            <span id="ss-mic-icon">🎙️</span>
-            <span id="ss-mic-label">点击开始语音输入（说英文）</span>
-          </button>
-          <p id="ss-mic-status" class="hidden text-[11px] text-amber-500 bg-amber-400/10 border border-amber-400/30 rounded-xl px-3 py-2"></p>
-
-          <textarea
-            id="ss-user-input"
-            rows="3"
-            oninput="onSingleSentenceInput()"
-            placeholder="点击上方麦克风直接开口说英文，或在这里手动输入你的句子..."
-            class="ai-chat-input-field w-full rounded-2xl p-3.5 text-sm leading-relaxed resize-none"
-          ></textarea>
-
-          <div class="flex items-center justify-between gap-2">
-            <span id="ss-word-count" class="text-[11px] text-obsidian-sage">0 words</span>
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                onclick="clearSingleSentenceInput()"
-                class="px-3 py-1.5 rounded-full text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink transition"
-              >
-                清空
-              </button>
-              <button
-                id="ss-submit-btn"
-                type="button"
-                disabled
-                onclick="submitSingleSentenceCheck()"
-                class="primary-cta-btn px-5 py-2 rounded-full text-xs font-extrabold bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition"
-              >
-                提交检查
-              </button>
-            </div>
+        <!-- State C: Round Complete Summary -->
+        <div id="ss-round-done-panel" class="hidden bento-glass rounded-[24px] p-6 sm:p-7 space-y-5 page-enter">
+          <div class="space-y-1.5">
+            <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-obsidian-mint">ROUND COMPLETE</span>
+            <h2 id="ss-done-title" class="text-xl sm:text-2xl font-extrabold text-obsidian-ink">
+              🎉 第 1 轮（20 题）已完成！
+            </h2>
+            <p id="ss-done-stats" class="text-xs sm:text-sm text-obsidian-sage leading-relaxed">
+              本轮共练习 20 题，其中一次达标 0 题。你可以继续开启下一轮全新 20 题，或退出练习。
+            </p>
           </div>
 
-          <!-- Evaluation Output -->
-          <div id="ss-eval-panel" class="hidden pt-2 border-t border-white/10 space-y-3 page-enter">
-            <!-- Populated by JS -->
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button
+              id="ss-next-round-btn"
+              type="button"
+              onclick="startNextSingleSentenceRound()"
+              class="primary-cta-btn flex-1 py-3 px-5 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-xs sm:text-sm font-extrabold shadow-md transition"
+            >
+              进入第 2 轮（生成 20 题）→
+            </button>
+            <button
+              type="button"
+              onclick="exitSingleSentenceDrill()"
+              class="py-3 px-5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs sm:text-sm font-bold text-obsidian-ink transition"
+            >
+              退出单句练习
+            </button>
           </div>
         </div>
       </div>
@@ -23824,131 +23913,84 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     }
 
     // =========================================================================
-    // SINGLE-SENTENCE SPOKEN DRILL (Hugging Face DailyDialog + AI + Local Pool)
+    // SINGLE-SENTENCE SPOKEN DRILL (20-Question Round Batch via HF + Parallel AI)
     // =========================================================================
-    const SINGLE_SENTENCE_POOL = [
-      {
-        tag: "🏠 租房沟通",
-        cn: "不好意思打扰一下，厨房水槽已经漏水两天了，今天能找个水管工来看看吗？",
-        en: "Sorry to bug you, the kitchen sink's been leaking for two days—any chance you could get a plumber out here today?",
-        chunks: [
-          { chunk: "Sorry to bug you,", cat: "03", meaning: "不好意思打扰一下" },
-          { chunk: "has been leaking for two days", cat: "02", meaning: "已经漏水两天了" },
-          { chunk: "any chance you could", cat: "02", meaning: "你这边方便……吗" },
-          { chunk: "get a plumber out here today", cat: "01", meaning: "今天找个水管工过来" }
-        ],
-        requiredKeywords: [["sink", "leak", "leaking"], ["two days", "2 days"], ["plumber", "someone", "fix", "look"]]
-      },
-      {
-        tag: "💼 职场协作",
-        cn: "我很乐意帮忙处理这个，不过我手头正忙着收尾两个紧急修复，周一早上发你初稿行吗？",
-        en: "I'd be happy to help with that, though I'm tied up wrapping up two urgent fixes—would Monday morning work for the draft?",
-        chunks: [
-          { chunk: "I'd be happy to help with that,", cat: "03", meaning: "我很乐意帮忙" },
-          { chunk: "I'm tied up", cat: "01", meaning: "我手头抽不开身" },
-          { chunk: "wrapping up", cat: "01", meaning: "正在收尾" },
-          { chunk: "would Monday morning work", cat: "02", meaning: "周一早上行吗" }
-        ],
-        requiredKeywords: [["happy", "glad", "help"], ["tied up", "busy", "wrapping up", "urgent"], ["monday"]]
-      },
-      {
-        tag: "☕ 社交婉拒",
-        cn: "听起来超棒，谢谢你的邀请，但我这周实在太累了，想趁周末在家充个电。",
-        en: "That sounds like a lot of fun, thanks for inviting me, though I'm pretty wiped out and need a quiet weekend to recharge.",
-        chunks: [
-          { chunk: "That sounds like a lot of fun,", cat: "03", meaning: "听起来超棒" },
-          { chunk: "thanks for inviting me,", cat: "03", meaning: "谢谢你的邀请" },
-          { chunk: "I'm pretty wiped out", cat: "01", meaning: "我实在累坏了" },
-          { chunk: "a quiet weekend to recharge", cat: "02", meaning: "一个安静的周末充充电" }
-        ],
-        requiredKeywords: [["fun", "great", "thanks", "inviting"], ["tired", "wiped out", "exhausted"], ["weekend", "recharge", "rest"]]
-      },
-      {
-        tag: "🛍️ 售后沟通",
-        cn: "系统显示包裹已经送达了，但我家门口什么都没有，能麻烦帮我向快递查一下吗？",
-        en: "It says the package was delivered, but there's nothing at my door—could you check with the carrier for me?",
-        chunks: [
-          { chunk: "It says the package was delivered,", cat: "02", meaning: "系统显示包裹已送达" },
-          { chunk: "there's nothing at my door", cat: "01", meaning: "门口什么都没有" },
-          { chunk: "could you check with", cat: "02", meaning: "你能向……核实一下吗" },
-          { chunk: "the carrier", cat: "01", meaning: "快递承运商" }
-        ],
-        requiredKeywords: [["package", "delivered"], ["nothing", "no sign", "not here"], ["check", "carrier", "look into"]]
-      },
-      {
-        tag: "🍽️ 餐厅点单",
-        cn: "不好意思麻烦一下，我点的沙拉上好像撒了花生，但我对花生严重过敏，能重做一份吗？",
-        en: "Excuse me, it looks like there are peanuts on my salad and I have a peanut allergy—could I get a fresh one made?",
-        chunks: [
-          { chunk: "it looks like there are", cat: "02", meaning: "看起来上面有……" },
-          { chunk: "I have a peanut allergy", cat: "01", meaning: "我对花生过敏" },
-          { chunk: "could I get a fresh one made", cat: "02", meaning: "能麻烦重新做一份吗" }
-        ],
-        requiredKeywords: [["peanut", "peanuts", "nuts"], ["allergy", "allergic"], ["fresh", "remake", "new one", "another"]]
-      },
-      {
-        tag: "✈️ 出行突发",
-        cn: "打扰一下，我的登机口好像刚改了，而且转机时间很紧，请问往那边走？",
-        en: "Excuse me, it looks like my gate just changed and I have a tight connection—could you point me in the right direction?",
-        chunks: [
-          { chunk: "my gate just changed", cat: "01", meaning: "我的登机口刚换了" },
-          { chunk: "I have a tight connection", cat: "01", meaning: "我转机时间很紧" },
-          { chunk: "point me in the right direction", cat: "03", meaning: "给我指一下方向" }
-        ],
-        requiredKeywords: [["gate", "changed"], ["connection", "tight", "rush"], ["direction", "where", "which way"]]
-      },
-      {
-        tag: "🏥 诊所改约",
-        cn: "我原本约了周四下午的号，但昨晚开始发高烧，请问今天有空出来的加急时段吗？",
-        en: "I'm scheduled for Thursday afternoon, but I came down with a high fever last night—do you have any openings today?",
-        chunks: [
-          { chunk: "I'm scheduled for", cat: "02", meaning: "我原本预约了……" },
-          { chunk: "came down with a high fever", cat: "01", meaning: "突然发起了高烧" },
-          { chunk: "do you have any openings today", cat: "03", meaning: "你们今天还有空档吗" }
-        ],
-        requiredKeywords: [["thursday", "appointment", "scheduled"], ["fever"], ["today", "opening", "cancellation", "earlier"]]
-      },
-      {
-        tag: "💻 远程协作",
-        cn: "顺便对齐一下，因为我们有七个小时时差，非紧急消息你随时发，我明天一早统一回你。",
-        en: "Quick note on timing—since we're seven hours apart, feel free to message anytime and I'll get back to you first thing in the morning.",
-        chunks: [
-          { chunk: "Quick note on timing—", cat: "04", meaning: "顺便对齐一下时间——" },
-          { chunk: "since we're seven hours apart,", cat: "04", meaning: "因为我们差七个小时" },
-          { chunk: "feel free to message anytime", cat: "02", meaning: "随时发消息就好" },
-          { chunk: "get back to you first thing", cat: "01", meaning: "一早第一时间回复你" }
-        ],
-        requiredKeywords: [["time", "hours", "apart", "difference"], ["anytime", "message", "text"], ["morning", "get back", "reply"]]
-      }
-    ];
+    const SS_ROUND_SIZE = 20;
 
     const ssState = {
-      current: null,
+      round: 1,
+      queue: [],
+      index: 0,
+      passedInRound: 0,
       practicedCount: 0,
       chunksVisible: true,
-      poolIdx: -1,
-      isLoading: false
+      isLoading: false,
+      loadToken: 0,
+      current: null
     };
 
-    function initSingleSentenceDrill() {
-      const pill = document.getElementById('ss-progress-pill');
-      if (pill) pill.textContent = `已练 ${ssState.practicedCount} 题`;
-      if (!ssState.current) {
-        loadNextSingleSentence(false);
-      } else {
-        renderSingleSentenceCard();
-      }
+    function showSingleSentenceView(mode) {
+      const loadingEl = document.getElementById('ss-loading-panel');
+      const drillEl = document.getElementById('ss-drill-body');
+      const doneEl = document.getElementById('ss-round-done-panel');
+      if (loadingEl) loadingEl.classList.toggle('hidden', mode !== 'loading');
+      if (drillEl) drillEl.classList.toggle('hidden', mode !== 'drill');
+      if (doneEl) doneEl.classList.toggle('hidden', mode !== 'done');
     }
 
-    async function fetchDailyDialogSample() {
+    function updateSingleSentenceHeader() {
+      const roundBadge = document.getElementById('ss-round-badge');
+      const pill = document.getElementById('ss-progress-pill');
+      const qBadge = document.getElementById('ss-q-index-badge');
+      const total = ssState.queue.length || SS_ROUND_SIZE;
+      const currentNum = Math.min(total, ssState.index + 1);
+      if (roundBadge) roundBadge.textContent = `第 ${ssState.round} 轮`;
+      if (pill) {
+        pill.textContent = ssState.queue.length
+          ? `${currentNum} / ${total}`
+          : `0 / ${SS_ROUND_SIZE}`;
+      }
+      if (qBadge) qBadge.textContent = `第 ${currentNum} / ${total} 题`;
+    }
+
+    function setSingleSentenceLoadProgress(pct, statusText) {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      const pctEl = document.getElementById('ss-load-pct');
+      const barEl = document.getElementById('ss-load-bar');
+      const statusEl = document.getElementById('ss-load-status');
+      if (pctEl) pctEl.textContent = `${clamped}%`;
+      if (barEl) barEl.style.width = `${clamped}%`;
+      if (statusEl && statusText) statusEl.textContent = statusText;
+    }
+
+    function initSingleSentenceDrill() {
+      updateSingleSentenceHeader();
+      if (ssState.isLoading) {
+        showSingleSentenceView('loading');
+        return;
+      }
+      if (!ssState.queue.length) {
+        loadSingleSentenceRound(ssState.round);
+        return;
+      }
+      if (ssState.index >= ssState.queue.length) {
+        showSingleSentenceRoundDone();
+        return;
+      }
+      ssState.current = ssState.queue[ssState.index];
+      showSingleSentenceView('drill');
+      renderSingleSentenceCard();
+    }
+
+    async function fetchDailyDialogBatch(rowCount = 12) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 3800);
+      const timer = setTimeout(() => ctrl.abort(), 4500);
       try {
         const offset = Math.floor(Math.random() * 13000);
-        const url = `https://datasets-server.huggingface.co/rows?dataset=elricwan%2Fdailydialog&config=default&split=train&offset=${offset}&length=10`;
+        const url = `https://datasets-server.huggingface.co/rows?dataset=elricwan%2Fdailydialog&config=default&split=train&offset=${offset}&length=${rowCount}`;
         const res = await fetch(url, { signal: ctrl.signal });
         clearTimeout(timer);
-        if (!res.ok) return null;
+        if (!res.ok) return [];
         const json = await res.json();
         const rows = Array.isArray(json.rows) ? json.rows : [];
         const candidates = [];
@@ -23966,78 +24008,266 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             }
           });
         });
-        if (!candidates.length) return null;
-        return candidates[Math.floor(Math.random() * candidates.length)];
+        return candidates;
       } catch (e) {
         clearTimeout(timer);
-        return null;
+        return [];
       }
     }
 
-    async function loadNextSingleSentence(preferOnline) {
+    function parseBatchSingleSentenceResponse(respData, hasHf) {
+      if (!respData) return [];
+      let rawList = [];
+
+      const tryParseJson = (str) => {
+        if (typeof str !== 'string') return null;
+        const cleaned = str.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        try { return JSON.parse(cleaned); } catch (e) { return null; }
+      };
+
+      if (Array.isArray(respData)) {
+        rawList = respData;
+      } else if (Array.isArray(respData.items)) {
+        rawList = respData.items;
+      } else if (Array.isArray(respData.questions)) {
+        rawList = respData.questions;
+      } else if (Array.isArray(respData.reply)) {
+        rawList = respData.reply;
+      } else if (typeof respData.reply === 'string') {
+        const parsed = tryParseJson(respData.reply);
+        if (Array.isArray(parsed)) rawList = parsed;
+        else if (parsed && Array.isArray(parsed.items)) rawList = parsed.items;
+        else if (parsed && Array.isArray(parsed.questions)) rawList = parsed.questions;
+      } else if (respData.reply && typeof respData.reply === 'object') {
+        if (Array.isArray(respData.reply.items)) rawList = respData.reply.items;
+        else if (Array.isArray(respData.reply.questions)) rawList = respData.reply.questions;
+      }
+
+      if (!rawList.length && respData.assembly && respData.assembly.cn && respData.assembly.en) {
+        rawList = [respData];
+      }
+
+      const normalized = [];
+      rawList.forEach(entry => {
+        if (!entry || typeof entry !== 'object') return;
+        const asm = entry.assembly && typeof entry.assembly === 'object' ? entry.assembly : entry;
+        const cn = String(asm.cn || entry.cn || '').trim();
+        const en = String(asm.en || entry.en || '').trim();
+        const chs = Array.isArray(entry.chunks) ? entry.chunks : [];
+        if (!cn || !en || chs.length < 2) return;
+        const rawTag = String(entry.tag || entry.topic || (typeof entry.reply === 'string' ? entry.reply : '') || '日常口语').trim();
+        const tag = rawTag.length <= 12 ? (rawTag.startsWith('🗣️') ? rawTag : `🗣️ ${rawTag}`) : '🗣️ 日常口语';
+        normalized.push({
+          tag,
+          cn,
+          en,
+          chunks: chs.slice(0, 5).map(c => ({
+            chunk: String(c.chunk || '').trim(),
+            cat: String(c.cat || '01').padStart(2, '0').slice(0, 2),
+            meaning: String(c.meaning || '').trim()
+          })).filter(c => c.chunk),
+          requiredKeywords: [],
+          sourceLabel: hasHf ? '🌐 HF 口语库 + AI' : '🌐 AI 口语出题'
+        });
+      });
+      return normalized.filter(it => it.chunks.length >= 2);
+    }
+
+    async function requestSingleSentenceBatch(hfSlice, count) {
+      const hasHf = Array.isArray(hfSlice) && hfSlice.length > 0;
+      const linesBlock = hasHf
+        ? hfSlice.map((s, idx) => `${idx + 1}. "${s}"`).join('\n')
+        : '';
+      const promptContent = hasHf
+        ? `请将下面 ${hfSlice.length} 句来自日常英语对话库的原句，逐一改写为自然、礼貌、有分寸的日常美式口语表达（不要书信腔，也不要网络俚语），并为每句拆出 3-4 个核心语块。\n原句列表：\n${linesBlock}\n\n严格只返回 JSON 对象（不要额外解释）：{ "items": [ { "tag": "4字内场景", "cn": "自然中文表达意图", "en": "地道英文单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${hfSlice.length} 条。`
+        : `请随机生成 ${count} 道彼此不同场景的日常美式口语单句造句题（自然、礼貌、有分寸，不要书信腔也不要网络俚语），每题给出中文表达意图、地道英文单句与 3-4 个核心语块。严格只返回 JSON 对象：{ "items": [ { "tag": "4字内场景", "cn": "自然中文表达意图", "en": "地道英文单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${count} 条。`;
+
+      const resp = await apiCloudRequest('/api/chat', {
+        messages: [{ role: 'user', content: promptContent }]
+      });
+      if (!resp || resp.unavailable || !resp.ok || !resp.data) {
+        return { unavailable: Boolean(resp && resp.unavailable), items: [] };
+      }
+      return { unavailable: false, items: parseBatchSingleSentenceResponse(resp.data, hasHf) };
+    }
+
+    async function loadSingleSentenceRound(roundNum) {
       stopSingleSentenceVoice();
+      const token = ++ssState.loadToken;
+      ssState.round = roundNum;
+      ssState.queue = [];
+      ssState.index = 0;
+      ssState.passedInRound = 0;
+      ssState.current = null;
       ssState.isLoading = true;
       ssState.chunksVisible = true;
+
       const evalPanel = document.getElementById('ss-eval-panel');
       if (evalPanel) evalPanel.classList.add('hidden');
       const ta = document.getElementById('ss-user-input');
       if (ta) ta.value = '';
       onSingleSentenceInput();
 
-      // Show immediate local fallback or loading state
-      ssState.poolIdx = (ssState.poolIdx + 1) % SINGLE_SENTENCE_POOL.length;
-      const fallbackItem = { ...SINGLE_SENTENCE_POOL[ssState.poolIdx], sourceLabel: '⚡ 内置口语库' };
-      ssState.current = fallbackItem;
-      renderSingleSentenceCard();
+      const loadRoundEl = document.getElementById('ss-loading-round');
+      const retryRoundEl = document.getElementById('ss-retry-round');
+      const errBox = document.getElementById('ss-load-error');
+      const errMsg = document.getElementById('ss-load-error-msg');
+      if (loadRoundEl) loadRoundEl.textContent = String(roundNum);
+      if (retryRoundEl) retryRoundEl.textContent = String(roundNum);
+      if (errBox) errBox.classList.add('hidden');
+      if (errMsg) errMsg.textContent = '';
 
-      if (!preferOnline) {
-        ssState.isLoading = false;
+      updateSingleSentenceHeader();
+      showSingleSentenceView('loading');
+      setSingleSentenceLoadProgress(5, `第 ${roundNum} 轮：正在从在线口语语料库抽取真实日常对话…`);
+
+      // Step 1: Concurrently fetch 2 random DailyDialog slices
+      const [sliceA, sliceB] = await Promise.all([
+        fetchDailyDialogBatch(12),
+        fetchDailyDialogBatch(12)
+      ]);
+      if (ssState.loadToken !== token) return;
+
+      const dedupSet = new Set();
+      const hfPool = [];
+      [...sliceA, ...sliceB].forEach(s => {
+        const key = s.toLowerCase();
+        if (!dedupSet.has(key)) {
+          dedupSet.add(key);
+          hfPool.push(s);
+        }
+      });
+
+      // Shuffle HF candidates
+      for (let i = hfPool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [hfPool[i], hfPool[j]] = [hfPool[j], hfPool[i]];
+      }
+
+      setSingleSentenceLoadProgress(18, `语料已就绪，正在并发拆解 20 道口语题与核心语块 (0/4)…`);
+
+      // Step 2: 4 parallel batches of 5 items
+      const batchSlices = [0, 1, 2, 3].map(b => hfPool.slice(b * 5, b * 5 + 5));
+      let completedBatches = 0;
+      let anyUnavailable = false;
+      const collected = [];
+      const seenEn = new Set();
+
+      const addUniqueItems = (items) => {
+        items.forEach(it => {
+          const k = it.en.toLowerCase();
+          if (!seenEn.has(k) && collected.length < SS_ROUND_SIZE) {
+            seenEn.add(k);
+            collected.push(it);
+          }
+        });
+      };
+
+      await Promise.all(batchSlices.map(async (slice) => {
+        const res = await requestSingleSentenceBatch(slice, 5);
+        if (ssState.loadToken !== token) return;
+        if (res.unavailable) anyUnavailable = true;
+        addUniqueItems(res.items);
+        completedBatches += 1;
+        const pct = 18 + completedBatches * 15; // 33%, 48%, 63%, 78%
+        setSingleSentenceLoadProgress(
+          pct,
+          `正在并发拆解 20 道口语题与核心语块 (${completedBatches}/4 · 已就绪 ${collected.length} 题)…`
+        );
+      }));
+
+      if (ssState.loadToken !== token) return;
+
+      // Step 3: Top-up if fewer than 20 items returned (up to 2 quick attempts)
+      let topUpAttempt = 0;
+      while (collected.length > 0 && collected.length < SS_ROUND_SIZE && topUpAttempt < 2) {
+        topUpAttempt += 1;
+        const need = SS_ROUND_SIZE - collected.length;
+        setSingleSentenceLoadProgress(
+          82 + topUpAttempt * 6,
+          `正在补齐剩余 ${need} 题 (${collected.length}/${SS_ROUND_SIZE})…`
+        );
+        const usedOffset = 20 + (topUpAttempt - 1) * need;
+        const extraSlice = hfPool.slice(usedOffset, usedOffset + need);
+        const topRes = await requestSingleSentenceBatch(extraSlice, need);
+        if (ssState.loadToken !== token) return;
+        addUniqueItems(topRes.items);
+      }
+
+      ssState.isLoading = false;
+
+      if (!collected.length) {
+        setSingleSentenceLoadProgress(0, '第 ' + roundNum + ' 轮题目生成未成功。');
+        if (errBox && errMsg) {
+          errMsg.textContent = anyUnavailable
+            ? '当前离线或未连接到 AI 出题服务（/api/chat），无法批量生成 20 题。请部署到线上 HTTPS 环境或检查网络后重试。'
+            : '在线口语服务暂时繁忙，未能生成本轮题目，请点击下方重新生成。';
+          errBox.classList.remove('hidden');
+        }
         return;
       }
 
-      // Try Hugging Face DailyDialog API + backend AI (/api/chat) in background
-      try {
-        const srcBadge = document.getElementById('ss-source-badge');
-        if (srcBadge) srcBadge.textContent = '🌐 正在拉取在线口语库...';
+      ssState.queue = collected.slice(0, SS_ROUND_SIZE);
+      ssState.index = 0;
+      ssState.current = ssState.queue[0];
 
-        const hfSentence = await fetchDailyDialogSample();
-        const promptContent = hfSentence
-          ? `下面是一句来自真实日常口语对话库的英文原句："${hfSentence}"。请把它改写为自然、礼貌、有分寸的日常美式口语表达（不要书信腔，也不要网络俚语），并拆出 3-4 个核心语块。严格返回 JSON：{ "reply": "场景标签(4字内)", "assembly": { "en": "地道英文单句", "cn": "自然中文表达意图" }, "chunks": [{ "chunk": "英文语块", "cat": "01/02/03/04", "meaning": "中文释义" }] }`
-          : `请随机出一道日常美式口语单句造句题（自然、礼貌、有分寸，不要书信腔也不要网络俚语），给出中文表达意图与 3-4 个核心语块。严格返回 JSON：{ "reply": "场景标签(4字内)", "assembly": { "en": "地道英文单句", "cn": "自然中文表达意图" }, "chunks": [{ "chunk": "英文语块", "cat": "01/02/03/04", "meaning": "中文释义" }] }`;
+      setSingleSentenceLoadProgress(100, `第 ${roundNum} 轮 ${ssState.queue.length} 题已全部就绪，正在进入练习…`);
+      await new Promise(r => setTimeout(r, 240));
+      if (ssState.loadToken !== token) return;
 
-        const resp = await apiCloudRequest('/api/chat', {
-          messages: [{ role: 'user', content: promptContent }]
-        });
+      updateSingleSentenceHeader();
+      showSingleSentenceView('drill');
+      renderSingleSentenceCard();
+    }
 
-        if (resp && resp.ok && resp.data) {
-          const d = resp.data;
-          const cand = (d.reply && typeof d.reply === 'object') ? d.reply : d;
-          const asm = cand.assembly || d.assembly;
-          const chs = Array.isArray(cand.chunks) ? cand.chunks : (Array.isArray(d.chunks) ? d.chunks : []);
-          if (asm && asm.cn && asm.en && chs.length >= 2) {
-            ssState.current = {
-              tag: typeof cand.reply === 'string' && cand.reply.length <= 10 ? `🗣️ ${cand.reply}` : '🗣️ 日常口语',
-              cn: String(asm.cn),
-              en: String(asm.en),
-              chunks: chs.slice(0, 5).map(c => ({
-                chunk: String(c.chunk || ''),
-                cat: String(c.cat || '01').padStart(2, '0').slice(0, 2),
-                meaning: String(c.meaning || '')
-              })),
-              requiredKeywords: [],
-              sourceLabel: hfSentence ? '🌐 HF 口语库 + AI' : '🌐 AI 口语出题'
-            };
-            renderSingleSentenceCard();
-          }
-        }
-      } catch (e) {
-      } finally {
-        ssState.isLoading = false;
-        const srcBadge = document.getElementById('ss-source-badge');
-        if (srcBadge && ssState.current) {
-          srcBadge.textContent = ssState.current.sourceLabel || '⚡ 内置口语库';
-        }
+    function nextSingleSentenceQuestion() {
+      stopSingleSentenceVoice();
+      const evalPanel = document.getElementById('ss-eval-panel');
+      if (evalPanel) evalPanel.classList.add('hidden');
+      const ta = document.getElementById('ss-user-input');
+      if (ta) ta.value = '';
+      onSingleSentenceInput();
+
+      ssState.index += 1;
+      if (ssState.index >= ssState.queue.length) {
+        showSingleSentenceRoundDone();
+        return;
       }
+      ssState.chunksVisible = true;
+      ssState.current = ssState.queue[ssState.index];
+      updateSingleSentenceHeader();
+      renderSingleSentenceCard();
+    }
+
+    function showSingleSentenceRoundDone() {
+      stopSingleSentenceVoice();
+      const total = ssState.queue.length || SS_ROUND_SIZE;
+      const titleEl = document.getElementById('ss-done-title');
+      const statsEl = document.getElementById('ss-done-stats');
+      const nextBtn = document.getElementById('ss-next-round-btn');
+      if (titleEl) titleEl.textContent = `🎉 第 ${ssState.round} 轮（${total} 题）已完成！`;
+      if (statsEl) {
+        statsEl.textContent = `本轮共刷完 ${total} 题，其中一次达标 ${ssState.passedInRound} 题。准备好后可以继续生成第 ${ssState.round + 1} 轮，或先退出休息。`;
+      }
+      if (nextBtn) nextBtn.textContent = `进入第 ${ssState.round + 1} 轮（生成 20 题）→`;
+      updateSingleSentenceHeader();
+      showSingleSentenceView('done');
+    }
+
+    function startNextSingleSentenceRound() {
+      loadSingleSentenceRound(ssState.round + 1);
+    }
+
+    function exitSingleSentenceDrill() {
+      stopSingleSentenceVoice();
+      ssState.loadToken += 1;
+      ssState.isLoading = false;
+      ssState.queue = [];
+      ssState.index = 0;
+      ssState.round = 1;
+      ssState.passedInRound = 0;
+      ssState.current = null;
+      showPracticeHub();
     }
 
     function renderSingleSentenceCard() {
@@ -24050,7 +24280,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const toggleBtn = document.getElementById('ss-toggle-chunks-btn');
 
       if (badge) badge.textContent = item.tag || '日常沟通';
-      if (srcBadge) srcBadge.textContent = item.sourceLabel || '⚡ 内置口语库';
+      if (srcBadge) srcBadge.textContent = item.sourceLabel || '🌐 HF 口语库 + AI';
       if (cnEl) cnEl.textContent = item.cn || '';
       if (toggleBtn) toggleBtn.textContent = ssState.chunksVisible ? '隐藏语块' : '显示语块';
 
@@ -24276,26 +24506,14 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       // Local baseline scoring (focus on accuracy + natural spoken flow)
       let accuracyScore = 0;
       const missingParts = [];
-      if (Array.isArray(item.requiredKeywords) && item.requiredKeywords.length) {
-        let hits = 0;
-        item.requiredKeywords.forEach(group => {
-          if (group.some(kw => lower.includes(kw))) hits += 1;
-        });
-        accuracyScore = Math.round((hits / item.requiredKeywords.length) * 100);
-        if (hits < item.requiredKeywords.length) {
-          missingParts.push('部分核心意思还未完整表达出来，可对照下方语块补充完整。');
+      let chunkHits = 0;
+      item.chunks.forEach(c => {
+        const ws = c.chunk.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2);
+        if (ws.length && ws.filter(w => lower.includes(w)).length >= Math.ceil(ws.length * 0.5)) {
+          chunkHits += 1;
         }
-      } else {
-        // Chunk overlap fallback
-        let chunkHits = 0;
-        item.chunks.forEach(c => {
-          const ws = c.chunk.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2);
-          if (ws.length && ws.filter(w => lower.includes(w)).length >= Math.ceil(ws.length * 0.5)) {
-            chunkHits += 1;
-          }
-        });
-        accuracyScore = Math.min(100, Math.max(40, Math.round((chunkHits / Math.max(1, item.chunks.length)) * 100)));
-      }
+      });
+      accuracyScore = Math.min(100, Math.max(40, Math.round((chunkHits / Math.max(1, item.chunks.length)) * 100)));
 
       let naturalScore = 92;
       const styleNotes = [];
@@ -24332,10 +24550,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const passed = accuracyScore >= 70 && naturalScore >= 70;
       if (passed) {
         ssState.practicedCount += 1;
-        const pill = document.getElementById('ss-progress-pill');
-        if (pill) pill.textContent = `已练 ${ssState.practicedCount} 题`;
+        ssState.passedInRound += 1;
       }
 
+      const isLastInRound = ssState.index + 1 >= ssState.queue.length;
       const safeRefSpeak = String(item.en || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
       panel.classList.remove('hidden');
       panel.innerHTML = `
@@ -24371,10 +24589,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         <div class="flex justify-end">
           <button
             type="button"
-            onclick="loadNextSingleSentence(true)"
+            onclick="nextSingleSentenceQuestion()"
             class="primary-cta-btn px-4 py-2 rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-xs font-extrabold shadow-sm transition"
           >
-            下一题 →
+            ${isLastInRound ? `完成第 ${ssState.round} 轮 →` : '下一题 →'}
           </button>
         </div>
       `;
@@ -25505,7 +25723,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
     Object.assign(window, {
       initSingleSentenceDrill,
-      loadNextSingleSentence,
+      loadSingleSentenceRound,
+      nextSingleSentenceQuestion,
+      startNextSingleSentenceRound,
+      exitSingleSentenceDrill,
       toggleSingleSentenceChunks,
       toggleSingleSentenceVoice,
       stopSingleSentenceVoice,
