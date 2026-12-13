@@ -24205,7 +24205,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                   },
                   {
                         "chunk": "I'm afraid",
-                        "cat": "04",
+                        "cat": "03",
                         "meaning": "恐怕 / 抱歉地说"
                   },
                   {
@@ -24311,8 +24311,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             "chunks": [
                   {
                         "chunk": "It looks like",
-                        "cat": "04",
-                        "meaning": "看起来好像"
+                        "cat": "02",
+                        "meaning": "看起来好像……"
                   },
                   {
                         "chunk": "charged twice",
@@ -24343,9 +24343,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                         "meaning": "是推荐菜"
                   },
                   {
-                        "chunk": "honestly",
+                        "chunk": "but honestly",
                         "cat": "04",
-                        "meaning": "老实说"
+                        "meaning": "不过说实话"
                   },
                   {
                         "chunk": "taste very fresh",
@@ -25109,6 +25109,16 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                         "meaning": "对……感兴趣"
                   },
                   {
+                        "chunk": "one-bedroom",
+                        "cat": "01",
+                        "meaning": "一居室（不必直译 one room apartment）"
+                  },
+                  {
+                        "chunk": "would ... work to ...",
+                        "cat": "02",
+                        "meaning": "……时间方便用来做……吗"
+                  },
+                  {
                         "chunk": "swing by and take a look",
                         "cat": "01",
                         "meaning": "顺便过去看一眼"
@@ -25730,8 +25740,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         ? hfSlice.map((s, idx) => `${idx + 1}. "${s}"`).join('\n')
         : '';
       const promptContent = hasHf
-        ? `请将下面 ${hfSlice.length} 句来自日常英语对话库的原句，逐一改写为自然、礼貌、有分寸的日常美式口语表达（不要书信腔，也不要网络俚语），并为每句拆出 3-4 个核心语块。\n原句列表：\n${linesBlock}\n\n严格只返回 JSON 对象（不要额外解释）：{ "items": [ { "tag": "4字内场景", "cn": "自然中文表达意图", "en": "地道英文单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${hfSlice.length} 条。`
-        : `请随机生成 ${count} 道彼此不同场景的日常美式口语单句造句题（自然、礼貌、有分寸，不要书信腔也不要网络俚语），每题给出中文表达意图、地道英文单句与 3-4 个核心语块。严格只返回 JSON 对象：{ "items": [ { "tag": "4字内场景", "cn": "自然中文表达意图", "en": "地道英文单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${count} 条。`;
+        ? `请将下面 ${hfSlice.length} 句来自日常英语对话库的原句，逐一改写为自然、礼貌、有分寸的日常美式口语表达（不要书信腔，也不要网络俚语），并为每句拆出 3-4 个核心语块（务必把句中带空槽的高频半固定句型如 "would ... work to ..."、"any chance ..." 及关键地道词组都拆出来，不要只拆连续词组而漏掉核心句架）。分类标准：01=固定搭配/动词短语；02=半固定句型/带空槽结构；03=情景套话/礼貌开场；04=逻辑衔接/转折框架（04 必须是至少 2 个词的完整转折或铺垫短语，如 "but honestly"、"to be honest"、"on top of that"、"just to make sure"，严禁给单个词如单独的 "honestly"/"actually"/"but"）。\n原句列表：\n${linesBlock}\n\n严格只返回 JSON 对象（不要额外解释）：{ "items": [ { "tag": "4字内场景", "cn": "自然中文表达意图", "en": "地道英文单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${hfSlice.length} 条。`
+        : `请随机生成 ${count} 道彼此不同场景的日常美式口语单句造句题（自然、礼貌、有分寸，不要书信腔也不要网络俚语），每题给出中文表达意图、地道英文单句与 3-4 个核心语块（务必包含句中带空槽的高频半固定句型如 "would ... work to ..."、"any chance ..." 及关键地道词组，不要漏掉核心句架）。分类标准：01=固定搭配/动词短语；02=半固定句型/带空槽结构；03=情景套话/礼貌开场；04=逻辑衔接/转折框架（04 必须是至少 2 个词的完整转折或铺垫短语，如 "but honestly"、"to be honest"、"on top of that"、"just to make sure"，严禁给单个词如单独的 "honestly"/"actually"/"but"）。严格只返回 JSON 对象：{ "items": [ { "tag": "4字内场景", "cn": "自然中文表达意图", "en": "地道英文单句", "chunks": [ { "chunk": "英文语块", "cat": "01", "meaning": "中文释义" } ] } ] }，其中 cat 仅限 "01"/"02"/"03"/"04"，共 ${count} 条。`;
 
       const resp = await apiCloudRequest('/api/chat', {
         messages: [{ role: 'user', content: promptContent }]
