@@ -1452,7 +1452,7 @@
             <span>返回首页</span>
           </button>
           <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/35 text-violet-500">
-            三模式实战检验
+            四模式实战检验
           </span>
         </div>
 
@@ -1477,6 +1477,36 @@
 
         <!-- Two Entry Cards -->
         <div class="space-y-3.5 flex-1">
+          <!-- Entry 0: Single-Sentence Spoken Translation + Chunks -->
+          <button
+            type="button"
+            onclick="enterPracticeMode('sentence')"
+            class="w-full text-left bento-glass rounded-[26px] p-5 border border-emerald-400/35 hover:border-emerald-400/65 transition group space-y-3"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-500 flex items-center justify-center text-xl shrink-0">
+                  🗣️
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500">SINGLE-SENTENCE DRILL · 单句造句</span>
+                  <h3 class="text-base font-extrabold text-obsidian-ink tracking-tight group-hover:text-emerald-500 transition">
+                    单句练习 · 中文意图 + 语块造句
+                  </h3>
+                </div>
+              </div>
+              <span class="shrink-0 text-sm font-extrabold text-obsidian-sage group-hover:text-emerald-500 group-hover:translate-x-0.5 transition mt-1">→</span>
+            </div>
+            <p class="text-xs text-obsidian-sage leading-relaxed">
+              给出真实日常中文表达与本句 4 色语块提示（接入免费在线口语库 + AI 实时出题），用语音或打字说出完整英文单句，重点检验准确度。
+            </p>
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span class="px-2.5 py-1 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-[11px] font-bold text-obsidian-ink">🌐 在线口语库</span>
+              <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-obsidian-sage">🎙️ 语音说英文</span>
+              <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-obsidian-sage">🎯 准确度判定</span>
+            </div>
+          </button>
+
           <!-- Entry 1: Old Single-Chunk Arena -->
           <button
             type="button"
@@ -1791,6 +1821,128 @@
       <div id="practice-stage" class="flex-1 flex flex-col space-y-3">
         <!-- Populated by JS -->
       </div>
+      </div>
+
+      <!-- SUB-VIEW 5E: 单句练习 · 中文意图 + 语块造句 (Single-Sentence Spoken Drill) -->
+      <div id="practice-sentence-panel" class="hidden flex-col flex-1 space-y-3.5 page-enter">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              onclick="showPracticeHub()"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] px-3 py-1.5 rounded-full transition"
+            >
+              <span>←</span>
+              <span>切换模式</span>
+            </button>
+            <button
+              type="button"
+              onclick="backToZoneSelect()"
+              class="inline-flex items-center gap-1 text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] px-2.5 py-1.5 rounded-full transition"
+            >
+              <span>首页</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="ss-progress-pill" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-obsidian-mint">
+              已练 0 题
+            </span>
+            <button
+              type="button"
+              onclick="loadNextSingleSentence(true)"
+              class="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-obsidian-ink transition"
+            >
+              🔄 换一题
+            </button>
+          </div>
+        </div>
+
+        <!-- Prompt Card -->
+        <div class="bento-glass rounded-[24px] p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span id="ss-topic-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-obsidian-mint">
+              日常沟通
+            </span>
+            <span id="ss-source-badge" class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-obsidian-sage">
+              ⚡ 内置口语库
+            </span>
+          </div>
+
+          <div class="space-y-1">
+            <div class="text-[11px] font-bold text-obsidian-sage">请用英文说出这句话：</div>
+            <h2 id="ss-cn-prompt" class="text-lg sm:text-xl font-extrabold text-obsidian-ink leading-snug">
+              加载中...
+            </h2>
+          </div>
+
+          <!-- 4-Color Reference Chunks -->
+          <div class="pt-2 border-t border-white/10 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-obsidian-sage">🧩 本句可用语块（点击可试听发音）</span>
+              <button
+                id="ss-toggle-chunks-btn"
+                type="button"
+                onclick="toggleSingleSentenceChunks()"
+                class="text-[11px] font-bold text-obsidian-mint hover:underline"
+              >
+                隐藏语块
+              </button>
+            </div>
+            <div id="ss-chunks-list" class="flex flex-wrap gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Voice & Text Input Card -->
+        <div class="bento-glass rounded-[24px] p-4 space-y-3">
+          <button
+            id="ss-voice-btn"
+            type="button"
+            onclick="toggleSingleSentenceVoice()"
+            class="w-full py-3 px-4 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-obsidian-mint font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]"
+          >
+            <span id="ss-mic-icon">🎙️</span>
+            <span id="ss-mic-label">点击开始语音输入（说英文）</span>
+          </button>
+          <p id="ss-mic-status" class="hidden text-[11px] text-amber-500 bg-amber-400/10 border border-amber-400/30 rounded-xl px-3 py-2"></p>
+
+          <textarea
+            id="ss-user-input"
+            rows="3"
+            oninput="onSingleSentenceInput()"
+            placeholder="点击上方麦克风直接开口说英文，或在这里手动输入你的句子..."
+            class="ai-chat-input-field w-full rounded-2xl p-3.5 text-sm leading-relaxed resize-none"
+          ></textarea>
+
+          <div class="flex items-center justify-between gap-2">
+            <span id="ss-word-count" class="text-[11px] text-obsidian-sage">0 words</span>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="clearSingleSentenceInput()"
+                class="px-3 py-1.5 rounded-full text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink transition"
+              >
+                清空
+              </button>
+              <button
+                id="ss-submit-btn"
+                type="button"
+                disabled
+                onclick="submitSingleSentenceCheck()"
+                class="primary-cta-btn px-5 py-2 rounded-full text-xs font-extrabold bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition"
+              >
+                提交检查
+              </button>
+            </div>
+          </div>
+
+          <!-- Evaluation Output -->
+          <div id="ss-eval-panel" class="hidden pt-2 border-t border-white/10 space-y-3 page-enter">
+            <!-- Populated by JS -->
+          </div>
+        </div>
       </div>
     </div>
 
@@ -16246,7 +16398,7 @@
     let rawBookVisibleCount = RAW_BOOK_PAGE_SIZE;
     let rawBookScrollObserver = null;
 
-    function openRawChunkBook() {
+    function openRawChunkBook(targetChunkText = '') {
       document.getElementById('view-zone-select').classList.add('hidden');
       const onbEl = document.getElementById('view-app-onboarding');
       if (onbEl) { onbEl.classList.add('hidden'); onbEl.classList.remove('flex'); }
@@ -16254,8 +16406,39 @@
       const view = document.getElementById('view-raw-book');
       view.classList.remove('hidden');
       view.classList.add('flex');
-      rawBookVisibleCount = RAW_BOOK_PAGE_SIZE;
+
+      const targetKey = targetChunkText ? normalizeChunkLookupKey(targetChunkText) : '';
+      if (targetKey) {
+        currentRawFilter = 'all';
+        ['all', 'spoken', 'written'].forEach(f => {
+          const btn = document.getElementById(`raw-filter-${f}`);
+          if (btn) {
+            btn.className = f === 'all'
+              ? 'px-3 py-1 rounded-xl text-xs font-bold bg-amber-300/20 border border-amber-300/40 text-amber-200 transition'
+              : 'px-3 py-1 rounded-xl text-xs font-semibold bg-white/[0.04] border border-white/10 text-obsidian-sage transition';
+          }
+        });
+        const targetIdx = rawChunks.findIndex(r => r && normalizeChunkLookupKey(r.chunk) === targetKey);
+        rawBookVisibleCount = targetIdx >= 0 ? Math.max(RAW_BOOK_PAGE_SIZE, targetIdx + 5) : RAW_BOOK_PAGE_SIZE;
+      } else {
+        rawBookVisibleCount = RAW_BOOK_PAGE_SIZE;
+      }
+
       renderRawChunkList();
+
+      if (targetKey) {
+        setTimeout(() => {
+          const cards = document.querySelectorAll('#raw-chunk-list [data-raw-chunk-key]');
+          const targetEl = Array.from(cards).find(el => el.getAttribute('data-raw-chunk-key') === targetKey);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            targetEl.classList.add('ring-2', 'ring-amber-400', 'shadow-lg', 'transition-all');
+            setTimeout(() => {
+              targetEl.classList.remove('ring-2', 'ring-amber-400', 'shadow-lg');
+            }, 2600);
+          }
+        }, 80);
+      }
     }
 
     function loadMoreRawChunks() {
@@ -17181,8 +17364,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             </div>`
           : '';
 
+        const rawLookupKeyAttr = escapeHtmlStr(normalizeChunkLookupKey(normalized.chunk));
         return `
-          <div class="bento-glass rounded-[24px] p-4 space-y-2.5 ${normalized.mastered ? 'opacity-55' : ''}">
+          <div data-raw-chunk-key="${rawLookupKeyAttr}" class="bento-glass rounded-[24px] p-4 space-y-2.5 ${normalized.mastered ? 'opacity-55' : ''}">
             <div class="flex items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
                 ${zoneBadge}
@@ -17360,10 +17544,13 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const chunkPanel = document.getElementById('practice-chunk-panel');
       const discoursePanel = document.getElementById('practice-discourse-panel');
       const abPanel = document.getElementById('practice-ab-panel');
+      const sentencePanel = document.getElementById('practice-sentence-panel');
+      if (typeof stopSingleSentenceVoice === 'function') stopSingleSentenceVoice();
       if (hub) { hub.classList.remove('hidden'); hub.classList.add('flex'); }
       if (chunkPanel) { chunkPanel.classList.add('hidden'); chunkPanel.classList.remove('flex'); }
       if (discoursePanel) { discoursePanel.classList.add('hidden'); discoursePanel.classList.remove('flex'); }
       if (abPanel) { abPanel.classList.add('hidden'); abPanel.classList.remove('flex'); }
+      if (sentencePanel) { sentencePanel.classList.add('hidden'); sentencePanel.classList.remove('flex'); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -17373,14 +17560,22 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       const chunkPanel = document.getElementById('practice-chunk-panel');
       const discoursePanel = document.getElementById('practice-discourse-panel');
       const abPanel = document.getElementById('practice-ab-panel');
+      const sentencePanel = document.getElementById('practice-sentence-panel');
       if (hub) { hub.classList.add('hidden'); hub.classList.remove('flex'); }
       if (abPanel) { abPanel.classList.add('hidden'); abPanel.classList.remove('flex'); }
-      if (mode === 'chunk') {
+      if (mode === 'sentence') {
+        if (chunkPanel) { chunkPanel.classList.add('hidden'); chunkPanel.classList.remove('flex'); }
         if (discoursePanel) { discoursePanel.classList.add('hidden'); discoursePanel.classList.remove('flex'); }
+        if (sentencePanel) { sentencePanel.classList.remove('hidden'); sentencePanel.classList.add('flex'); }
+        initSingleSentenceDrill();
+      } else if (mode === 'chunk') {
+        if (discoursePanel) { discoursePanel.classList.add('hidden'); discoursePanel.classList.remove('flex'); }
+        if (sentencePanel) { sentencePanel.classList.add('hidden'); sentencePanel.classList.remove('flex'); }
         if (chunkPanel) { chunkPanel.classList.remove('hidden'); chunkPanel.classList.add('flex'); }
         setPracticeCategory(practiceCategory || 'mixed');
       } else {
         if (chunkPanel) { chunkPanel.classList.add('hidden'); chunkPanel.classList.remove('flex'); }
+        if (sentencePanel) { sentencePanel.classList.add('hidden'); sentencePanel.classList.remove('flex'); }
         if (discoursePanel) { discoursePanel.classList.remove('hidden'); discoursePanel.classList.add('flex'); }
         initDiscourseArena();
       }
@@ -18696,7 +18891,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
         const speakAttr = item.chunk.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n\u2028\u2029]+/g, ' ');
         const clickAction = item.isRawSource
-          ? `openRawChunkBook()`
+          ? `openRawChunkBook('${speakAttr}')`
           : `navigateToSearchedChunk('${item.zone}', '${item.subId}', '${escapeHtmlStr(item.subTitle)}', '${item.topicId}', ${item.chunkIdx})`;
 
         return `
@@ -23628,6 +23823,563 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       selectDiscourseScenario(dcState.activeIdx, false);
     }
 
+    // =========================================================================
+    // SINGLE-SENTENCE SPOKEN DRILL (Hugging Face DailyDialog + AI + Local Pool)
+    // =========================================================================
+    const SINGLE_SENTENCE_POOL = [
+      {
+        tag: "🏠 租房沟通",
+        cn: "不好意思打扰一下，厨房水槽已经漏水两天了，今天能找个水管工来看看吗？",
+        en: "Sorry to bug you, the kitchen sink's been leaking for two days—any chance you could get a plumber out here today?",
+        chunks: [
+          { chunk: "Sorry to bug you,", cat: "03", meaning: "不好意思打扰一下" },
+          { chunk: "has been leaking for two days", cat: "02", meaning: "已经漏水两天了" },
+          { chunk: "any chance you could", cat: "02", meaning: "你这边方便……吗" },
+          { chunk: "get a plumber out here today", cat: "01", meaning: "今天找个水管工过来" }
+        ],
+        requiredKeywords: [["sink", "leak", "leaking"], ["two days", "2 days"], ["plumber", "someone", "fix", "look"]]
+      },
+      {
+        tag: "💼 职场协作",
+        cn: "我很乐意帮忙处理这个，不过我手头正忙着收尾两个紧急修复，周一早上发你初稿行吗？",
+        en: "I'd be happy to help with that, though I'm tied up wrapping up two urgent fixes—would Monday morning work for the draft?",
+        chunks: [
+          { chunk: "I'd be happy to help with that,", cat: "03", meaning: "我很乐意帮忙" },
+          { chunk: "I'm tied up", cat: "01", meaning: "我手头抽不开身" },
+          { chunk: "wrapping up", cat: "01", meaning: "正在收尾" },
+          { chunk: "would Monday morning work", cat: "02", meaning: "周一早上行吗" }
+        ],
+        requiredKeywords: [["happy", "glad", "help"], ["tied up", "busy", "wrapping up", "urgent"], ["monday"]]
+      },
+      {
+        tag: "☕ 社交婉拒",
+        cn: "听起来超棒，谢谢你的邀请，但我这周实在太累了，想趁周末在家充个电。",
+        en: "That sounds like a lot of fun, thanks for inviting me, though I'm pretty wiped out and need a quiet weekend to recharge.",
+        chunks: [
+          { chunk: "That sounds like a lot of fun,", cat: "03", meaning: "听起来超棒" },
+          { chunk: "thanks for inviting me,", cat: "03", meaning: "谢谢你的邀请" },
+          { chunk: "I'm pretty wiped out", cat: "01", meaning: "我实在累坏了" },
+          { chunk: "a quiet weekend to recharge", cat: "02", meaning: "一个安静的周末充充电" }
+        ],
+        requiredKeywords: [["fun", "great", "thanks", "inviting"], ["tired", "wiped out", "exhausted"], ["weekend", "recharge", "rest"]]
+      },
+      {
+        tag: "🛍️ 售后沟通",
+        cn: "系统显示包裹已经送达了，但我家门口什么都没有，能麻烦帮我向快递查一下吗？",
+        en: "It says the package was delivered, but there's nothing at my door—could you check with the carrier for me?",
+        chunks: [
+          { chunk: "It says the package was delivered,", cat: "02", meaning: "系统显示包裹已送达" },
+          { chunk: "there's nothing at my door", cat: "01", meaning: "门口什么都没有" },
+          { chunk: "could you check with", cat: "02", meaning: "你能向……核实一下吗" },
+          { chunk: "the carrier", cat: "01", meaning: "快递承运商" }
+        ],
+        requiredKeywords: [["package", "delivered"], ["nothing", "no sign", "not here"], ["check", "carrier", "look into"]]
+      },
+      {
+        tag: "🍽️ 餐厅点单",
+        cn: "不好意思麻烦一下，我点的沙拉上好像撒了花生，但我对花生严重过敏，能重做一份吗？",
+        en: "Excuse me, it looks like there are peanuts on my salad and I have a peanut allergy—could I get a fresh one made?",
+        chunks: [
+          { chunk: "it looks like there are", cat: "02", meaning: "看起来上面有……" },
+          { chunk: "I have a peanut allergy", cat: "01", meaning: "我对花生过敏" },
+          { chunk: "could I get a fresh one made", cat: "02", meaning: "能麻烦重新做一份吗" }
+        ],
+        requiredKeywords: [["peanut", "peanuts", "nuts"], ["allergy", "allergic"], ["fresh", "remake", "new one", "another"]]
+      },
+      {
+        tag: "✈️ 出行突发",
+        cn: "打扰一下，我的登机口好像刚改了，而且转机时间很紧，请问往那边走？",
+        en: "Excuse me, it looks like my gate just changed and I have a tight connection—could you point me in the right direction?",
+        chunks: [
+          { chunk: "my gate just changed", cat: "01", meaning: "我的登机口刚换了" },
+          { chunk: "I have a tight connection", cat: "01", meaning: "我转机时间很紧" },
+          { chunk: "point me in the right direction", cat: "03", meaning: "给我指一下方向" }
+        ],
+        requiredKeywords: [["gate", "changed"], ["connection", "tight", "rush"], ["direction", "where", "which way"]]
+      },
+      {
+        tag: "🏥 诊所改约",
+        cn: "我原本约了周四下午的号，但昨晚开始发高烧，请问今天有空出来的加急时段吗？",
+        en: "I'm scheduled for Thursday afternoon, but I came down with a high fever last night—do you have any openings today?",
+        chunks: [
+          { chunk: "I'm scheduled for", cat: "02", meaning: "我原本预约了……" },
+          { chunk: "came down with a high fever", cat: "01", meaning: "突然发起了高烧" },
+          { chunk: "do you have any openings today", cat: "03", meaning: "你们今天还有空档吗" }
+        ],
+        requiredKeywords: [["thursday", "appointment", "scheduled"], ["fever"], ["today", "opening", "cancellation", "earlier"]]
+      },
+      {
+        tag: "💻 远程协作",
+        cn: "顺便对齐一下，因为我们有七个小时时差，非紧急消息你随时发，我明天一早统一回你。",
+        en: "Quick note on timing—since we're seven hours apart, feel free to message anytime and I'll get back to you first thing in the morning.",
+        chunks: [
+          { chunk: "Quick note on timing—", cat: "04", meaning: "顺便对齐一下时间——" },
+          { chunk: "since we're seven hours apart,", cat: "04", meaning: "因为我们差七个小时" },
+          { chunk: "feel free to message anytime", cat: "02", meaning: "随时发消息就好" },
+          { chunk: "get back to you first thing", cat: "01", meaning: "一早第一时间回复你" }
+        ],
+        requiredKeywords: [["time", "hours", "apart", "difference"], ["anytime", "message", "text"], ["morning", "get back", "reply"]]
+      }
+    ];
+
+    const ssState = {
+      current: null,
+      practicedCount: 0,
+      chunksVisible: true,
+      poolIdx: -1,
+      isLoading: false
+    };
+
+    function initSingleSentenceDrill() {
+      const pill = document.getElementById('ss-progress-pill');
+      if (pill) pill.textContent = `已练 ${ssState.practicedCount} 题`;
+      if (!ssState.current) {
+        loadNextSingleSentence(false);
+      } else {
+        renderSingleSentenceCard();
+      }
+    }
+
+    async function fetchDailyDialogSample() {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3800);
+      try {
+        const offset = Math.floor(Math.random() * 13000);
+        const url = `https://datasets-server.huggingface.co/rows?dataset=elricwan%2Fdailydialog&config=default&split=train&offset=${offset}&length=10`;
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const json = await res.json();
+        const rows = Array.isArray(json.rows) ? json.rows : [];
+        const candidates = [];
+        rows.forEach(r => {
+          const turns = r && r.row && Array.isArray(r.row.conversation) ? r.row.conversation : [];
+          turns.forEach(t => {
+            const clean = String(t || '')
+              .replace(/^Person\s+[A-Z]:\s*/i, '')
+              .replace(/\s+([.,?!;:])/g, '$1')
+              .replace(/\s+/g, ' ')
+              .trim();
+            const wc = clean.split(' ').length;
+            if (wc >= 7 && wc <= 22 && /[a-zA-Z]/.test(clean) && !/[\[\]{}]/.test(clean)) {
+              candidates.push(clean);
+            }
+          });
+        });
+        if (!candidates.length) return null;
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      } catch (e) {
+        clearTimeout(timer);
+        return null;
+      }
+    }
+
+    async function loadNextSingleSentence(preferOnline) {
+      stopSingleSentenceVoice();
+      ssState.isLoading = true;
+      ssState.chunksVisible = true;
+      const evalPanel = document.getElementById('ss-eval-panel');
+      if (evalPanel) evalPanel.classList.add('hidden');
+      const ta = document.getElementById('ss-user-input');
+      if (ta) ta.value = '';
+      onSingleSentenceInput();
+
+      // Show immediate local fallback or loading state
+      ssState.poolIdx = (ssState.poolIdx + 1) % SINGLE_SENTENCE_POOL.length;
+      const fallbackItem = { ...SINGLE_SENTENCE_POOL[ssState.poolIdx], sourceLabel: '⚡ 内置口语库' };
+      ssState.current = fallbackItem;
+      renderSingleSentenceCard();
+
+      if (!preferOnline) {
+        ssState.isLoading = false;
+        return;
+      }
+
+      // Try Hugging Face DailyDialog API + backend AI (/api/chat) in background
+      try {
+        const srcBadge = document.getElementById('ss-source-badge');
+        if (srcBadge) srcBadge.textContent = '🌐 正在拉取在线口语库...';
+
+        const hfSentence = await fetchDailyDialogSample();
+        const promptContent = hfSentence
+          ? `下面是一句来自真实日常口语对话库的英文原句："${hfSentence}"。请把它改写为自然、礼貌、有分寸的日常美式口语表达（不要书信腔，也不要网络俚语），并拆出 3-4 个核心语块。严格返回 JSON：{ "reply": "场景标签(4字内)", "assembly": { "en": "地道英文单句", "cn": "自然中文表达意图" }, "chunks": [{ "chunk": "英文语块", "cat": "01/02/03/04", "meaning": "中文释义" }] }`
+          : `请随机出一道日常美式口语单句造句题（自然、礼貌、有分寸，不要书信腔也不要网络俚语），给出中文表达意图与 3-4 个核心语块。严格返回 JSON：{ "reply": "场景标签(4字内)", "assembly": { "en": "地道英文单句", "cn": "自然中文表达意图" }, "chunks": [{ "chunk": "英文语块", "cat": "01/02/03/04", "meaning": "中文释义" }] }`;
+
+        const resp = await apiCloudRequest('/api/chat', {
+          messages: [{ role: 'user', content: promptContent }]
+        });
+
+        if (resp && resp.ok && resp.data) {
+          const d = resp.data;
+          const cand = (d.reply && typeof d.reply === 'object') ? d.reply : d;
+          const asm = cand.assembly || d.assembly;
+          const chs = Array.isArray(cand.chunks) ? cand.chunks : (Array.isArray(d.chunks) ? d.chunks : []);
+          if (asm && asm.cn && asm.en && chs.length >= 2) {
+            ssState.current = {
+              tag: typeof cand.reply === 'string' && cand.reply.length <= 10 ? `🗣️ ${cand.reply}` : '🗣️ 日常口语',
+              cn: String(asm.cn),
+              en: String(asm.en),
+              chunks: chs.slice(0, 5).map(c => ({
+                chunk: String(c.chunk || ''),
+                cat: String(c.cat || '01').padStart(2, '0').slice(0, 2),
+                meaning: String(c.meaning || '')
+              })),
+              requiredKeywords: [],
+              sourceLabel: hfSentence ? '🌐 HF 口语库 + AI' : '🌐 AI 口语出题'
+            };
+            renderSingleSentenceCard();
+          }
+        }
+      } catch (e) {
+      } finally {
+        ssState.isLoading = false;
+        const srcBadge = document.getElementById('ss-source-badge');
+        if (srcBadge && ssState.current) {
+          srcBadge.textContent = ssState.current.sourceLabel || '⚡ 内置口语库';
+        }
+      }
+    }
+
+    function renderSingleSentenceCard() {
+      const item = ssState.current;
+      if (!item) return;
+      const badge = document.getElementById('ss-topic-badge');
+      const srcBadge = document.getElementById('ss-source-badge');
+      const cnEl = document.getElementById('ss-cn-prompt');
+      const listEl = document.getElementById('ss-chunks-list');
+      const toggleBtn = document.getElementById('ss-toggle-chunks-btn');
+
+      if (badge) badge.textContent = item.tag || '日常沟通';
+      if (srcBadge) srcBadge.textContent = item.sourceLabel || '⚡ 内置口语库';
+      if (cnEl) cnEl.textContent = item.cn || '';
+      if (toggleBtn) toggleBtn.textContent = ssState.chunksVisible ? '隐藏语块' : '显示语块';
+
+      if (listEl) {
+        if (!ssState.chunksVisible) {
+          listEl.innerHTML = `<span class="text-[11px] text-obsidian-sage italic">已隐藏语块，可先凭记忆直接说英文，需要时再点右上角显示。</span>`;
+        } else {
+          const catStyles = {
+            '01': { card: 'background:#ECFDF5;border-color:#6EE7B7;', tag: 'color:#047857;' },
+            '02': { card: 'background:#EFF6FF;border-color:#93C5FD;', tag: 'color:#1D4ED8;' },
+            '03': { card: 'background:#FFFBEB;border-color:#FCD34D;', tag: 'color:#B45309;' },
+            '04': { card: 'background:#F5F3FF;border-color:#C4B5FD;', tag: 'color:#6D28D9;' }
+          };
+          listEl.innerHTML = item.chunks.map(c => {
+            const st = catStyles[c.cat] || catStyles['01'];
+            const safeSpeak = String(c.chunk || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            return `
+              <button
+                type="button"
+                onclick="speakRawChunk('${safeSpeak}', this)"
+                style="${st.card}"
+                class="text-left px-3 py-2 rounded-xl border transition hover:scale-[1.01] active:scale-[0.98]"
+                title="点击试听发音"
+              >
+                <div class="flex items-center gap-1.5 text-[10.5px] font-extrabold" style="${st.tag}">
+                  <span>${c.cat}</span>
+                  <span>🔊</span>
+                </div>
+                <div class="text-xs font-extrabold leading-snug" style="color:#111827;">${escapeHtmlStr(c.chunk)}</div>
+                <div class="text-[11px] font-medium" style="color:#4B5563;">${escapeHtmlStr(c.meaning)}</div>
+              </button>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function toggleSingleSentenceChunks() {
+      ssState.chunksVisible = !ssState.chunksVisible;
+      renderSingleSentenceCard();
+    }
+
+    function updateSingleSentenceWordCount() {
+      const ta = document.getElementById('ss-user-input');
+      const wcEl = document.getElementById('ss-word-count');
+      const btn = document.getElementById('ss-submit-btn');
+      if (!ta) return;
+      const val = ta.value.trim();
+      const words = val ? val.split(/\s+/).length : 0;
+      if (wcEl) wcEl.textContent = `${words} words`;
+      if (btn) btn.disabled = words < 3;
+    }
+
+    function onSingleSentenceInput() {
+      const ta = document.getElementById('ss-user-input');
+      if (ta) {
+        // Sync user's manual edits/deletions so voice recognition never restores deleted text
+        ssBaseText = ta.value.trim();
+      }
+      updateSingleSentenceWordCount();
+    }
+
+    function clearSingleSentenceInput() {
+      stopSingleSentenceVoice();
+      const ta = document.getElementById('ss-user-input');
+      if (ta) ta.value = '';
+      const evalPanel = document.getElementById('ss-eval-panel');
+      if (evalPanel) evalPanel.classList.add('hidden');
+      ssBaseText = '';
+      updateSingleSentenceWordCount();
+    }
+
+    // iOS-safe Voice Input for Single-Sentence Drill
+    let ssRec = null;
+    let ssListening = false;
+    let ssBaseText = '';
+    let ssProcessedFinals = new Set();
+    let ssWatchdog = null;
+    let ssAudioEndTimer = null;
+
+    function setSingleSentenceMicUI(listening) {
+      ssListening = listening;
+      const btn = document.getElementById('ss-voice-btn');
+      const icon = document.getElementById('ss-mic-icon');
+      const label = document.getElementById('ss-mic-label');
+      if (!btn || !icon || !label) return;
+      if (listening) {
+        btn.className = 'w-full py-3 px-4 rounded-2xl border-2 border-rose-400 bg-rose-500/15 text-rose-500 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]';
+        icon.textContent = '🔴';
+        label.textContent = '正在听你说英文… 点击停止';
+      } else {
+        btn.className = 'w-full py-3 px-4 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-obsidian-mint font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]';
+        icon.textContent = '🎙️';
+        label.textContent = '点击开始语音输入（说英文）';
+      }
+    }
+
+    function stopSingleSentenceVoice() {
+      if (ssWatchdog) { clearTimeout(ssWatchdog); ssWatchdog = null; }
+      if (ssAudioEndTimer) { clearTimeout(ssAudioEndTimer); ssAudioEndTimer = null; }
+      if (ssRec) {
+        const old = ssRec;
+        ssRec = null;
+        try { old.onresult = null; old.onend = null; old.onerror = null; old.onaudioend = null; old.abort(); } catch (e) {}
+      }
+      setSingleSentenceMicUI(false);
+    }
+
+    function showSingleSentenceMicStatus(msg) {
+      const el = document.getElementById('ss-mic-status');
+      if (!el) return;
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+      } else {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function toggleSingleSentenceVoice() {
+      showSingleSentenceMicStatus('');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showSingleSentenceMicStatus('当前浏览器暂不支持网页直连麦克风，可点下方输入框并用手机键盘上的 🎙️ 听写。');
+        const ta = document.getElementById('ss-user-input');
+        if (ta) ta.focus();
+        return;
+      }
+      if (ssListening) {
+        stopSingleSentenceVoice();
+        return;
+      }
+
+      stopSingleSentenceVoice();
+      if (typeof stopAllAudio === 'function') stopAllAudio();
+
+      const ta = document.getElementById('ss-user-input');
+      ssBaseText = ta ? ta.value.trim() : '';
+      ssProcessedFinals = new Set();
+      let gotAnyResult = false;
+
+      try {
+        const rec = new SpeechRec();
+        ssRec = rec;
+        rec.lang = 'en-US';
+        rec.interimResults = true;
+        rec.continuous = true;
+
+        rec.onstart = () => {
+          if (ssRec !== rec) return;
+          setSingleSentenceMicUI(true);
+          ssWatchdog = setTimeout(() => {
+            if (ssRec === rec && !gotAnyResult) {
+              stopSingleSentenceVoice();
+              showSingleSentenceMicStatus('麦克风暂未收到声音，请再点一次重试，或点下方输入框用键盘 🎙️ 听写。');
+            }
+          }, 7000);
+        };
+
+        rec.onresult = (event) => {
+          if (ssRec !== rec) return;
+          gotAnyResult = true;
+          if (ssWatchdog) { clearTimeout(ssWatchdog); ssWatchdog = null; }
+          let interimPart = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              if (!ssProcessedFinals.has(i)) {
+                ssProcessedFinals.add(i);
+                const cf = t.trim();
+                if (cf) ssBaseText = (ssBaseText ? ssBaseText + ' ' : '') + cf;
+              }
+            } else {
+              interimPart += t;
+            }
+          }
+          const ci = interimPart.trim();
+          if (ta) {
+            ta.value = (ssBaseText + (ci ? (ssBaseText ? ' ' : '') + ci : '')).trim();
+            updateSingleSentenceWordCount();
+          }
+        };
+
+        rec.onaudioend = () => {
+          if (ssRec !== rec) return;
+          ssAudioEndTimer = setTimeout(() => {
+            if (ssRec === rec) stopSingleSentenceVoice();
+          }, 700);
+        };
+
+        rec.onerror = (event) => {
+          if (ssRec !== rec) return;
+          stopSingleSentenceVoice();
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            showSingleSentenceMicStatus('未获得麦克风权限，可点下方输入框使用手机键盘自带 🎙️ 听写。');
+          } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
+            showSingleSentenceMicStatus('语音识别中断，请再点一次重试。');
+          }
+        };
+
+        rec.onend = () => {
+          if (ssRec === rec) stopSingleSentenceVoice();
+        };
+
+        rec.start();
+      } catch (e) {
+        stopSingleSentenceVoice();
+        showSingleSentenceMicStatus('当前环境无法启动网页麦克风，请用手机键盘 🎙️ 听写或手动输入。');
+      }
+    }
+
+    async function submitSingleSentenceCheck() {
+      stopSingleSentenceVoice();
+      const item = ssState.current;
+      const ta = document.getElementById('ss-user-input');
+      const panel = document.getElementById('ss-eval-panel');
+      if (!item || !ta || !panel) return;
+
+      const raw = ta.value.trim();
+      const lower = raw.toLowerCase();
+
+      // Local baseline scoring (focus on accuracy + natural spoken flow)
+      let accuracyScore = 0;
+      const missingParts = [];
+      if (Array.isArray(item.requiredKeywords) && item.requiredKeywords.length) {
+        let hits = 0;
+        item.requiredKeywords.forEach(group => {
+          if (group.some(kw => lower.includes(kw))) hits += 1;
+        });
+        accuracyScore = Math.round((hits / item.requiredKeywords.length) * 100);
+        if (hits < item.requiredKeywords.length) {
+          missingParts.push('部分核心意思还未完整表达出来，可对照下方语块补充完整。');
+        }
+      } else {
+        // Chunk overlap fallback
+        let chunkHits = 0;
+        item.chunks.forEach(c => {
+          const ws = c.chunk.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2);
+          if (ws.length && ws.filter(w => lower.includes(w)).length >= Math.ceil(ws.length * 0.5)) {
+            chunkHits += 1;
+          }
+        });
+        accuracyScore = Math.min(100, Math.max(40, Math.round((chunkHits / Math.max(1, item.chunks.length)) * 100)));
+      }
+
+      let naturalScore = 92;
+      const styleNotes = [];
+      if (/\b(i am writing|hereby|kindly|furthermore|dear|sincerely|rectify)\b/.test(lower)) {
+        naturalScore -= 25;
+        styleNotes.push('有点像书面写信腔，日常开口说话可以更轻松自然些。');
+      }
+      if (/\b(yo|bro|lowkey|cooked|no cap|fr|bruh)\b/.test(lower)) {
+        naturalScore -= 22;
+        styleNotes.push('偏网络俚语，普通日常交流建议用更稳妥自然的口语。');
+      }
+
+      // Optional online AI check enhancement
+      let aiTip = '';
+      try {
+        const resp = await apiCloudRequest('/api/chat', {
+          messages: [{
+            role: 'user',
+            content: `单句口语练习批改。中文意图："${item.cn}"；参考地道口语："${item.en}"；用户说出/写出的英文："${raw}"。请重点判断语义准确度和日常口语自然度（不要书信腔也不要网络俚语），返回 JSON：{ "reply": "一句简洁具体的中文点评(40字内)", "assembly": { "en": "${accuracyScore}", "cn": "${naturalScore}" } }`
+          }]
+        });
+        if (resp && resp.ok && resp.data) {
+          const d = resp.data;
+          if (typeof d.reply === 'string' && d.reply.trim()) aiTip = d.reply.trim();
+          if (d.assembly) {
+            const aNum = parseInt(d.assembly.en, 10);
+            const nNum = parseInt(d.assembly.cn, 10);
+            if (!isNaN(aNum) && aNum >= 0 && aNum <= 100) accuracyScore = aNum;
+            if (!isNaN(nNum) && nNum >= 0 && nNum <= 100) naturalScore = nNum;
+          }
+        }
+      } catch (e) {}
+
+      const passed = accuracyScore >= 70 && naturalScore >= 70;
+      if (passed) {
+        ssState.practicedCount += 1;
+        const pill = document.getElementById('ss-progress-pill');
+        if (pill) pill.textContent = `已练 ${ssState.practicedCount} 题`;
+      }
+
+      const safeRefSpeak = String(item.en || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="text-base">${passed ? '✅' : '💡'}</span>
+            <span class="text-xs sm:text-sm font-extrabold ${passed ? 'text-obsidian-mint' : 'text-amber-500'}">
+              ${passed ? '意思准确 · 口语表达过关！' : '意思还差一点 · 可以再微调一遍'}
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 font-bold text-obsidian-ink">准确度 ${accuracyScore}%</span>
+            <span class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 font-bold text-obsidian-ink">自然度 ${naturalScore}%</span>
+          </div>
+        </div>
+
+        ${(aiTip || missingParts.length || styleNotes.length) ? `
+          <div class="p-3 rounded-xl bg-white/[0.05] border border-white/10 text-xs text-obsidian-ink/90 leading-relaxed">
+            ${escapeHtmlStr(aiTip || [...missingParts, ...styleNotes].join(' '))}
+          </div>
+        ` : ''}
+
+        <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-obsidian-mint">✨ 参考地道口语</span>
+            <button type="button" onclick="speakRawChunk('${safeRefSpeak}', this)" class="text-[11px] font-bold text-obsidian-mint hover:underline">
+              🔊 朗读原句
+            </button>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-obsidian-ink leading-relaxed">${escapeHtmlStr(item.en)}</p>
+        </div>
+
+        <div class="flex justify-end">
+          <button
+            type="button"
+            onclick="loadNextSingleSentence(true)"
+            class="primary-cta-btn px-4 py-2 rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-xs font-extrabold shadow-sm transition"
+          >
+            下一题 →
+          </button>
+        </div>
+      `;
+    }
+
     function initDiscourseArena() {
       updateDiscourseHistoryBadge();
       renderDiscourseScenarioPills();
@@ -24752,6 +25504,14 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     }
 
     Object.assign(window, {
+      initSingleSentenceDrill,
+      loadNextSingleSentence,
+      toggleSingleSentenceChunks,
+      toggleSingleSentenceVoice,
+      stopSingleSentenceVoice,
+      onSingleSentenceInput,
+      clearSingleSentenceInput,
+      submitSingleSentenceCheck,
       initDiscourseArena,
       selectDiscourseScenario,
       toggleDiscourseChunkPack,
