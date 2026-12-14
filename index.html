@@ -1471,19 +1471,49 @@
             </button>
           </div>
           <p class="text-xs text-obsidian-sage leading-relaxed">
-            原有 3 项练习模块已清空，当前保留空白画布以便重新设计。
+            先打熟高频动宾搭配与核心表达，建立从中文意图到英文语块的快速反射。
           </p>
         </div>
 
-        <!-- Empty State: Ready for Redesign -->
-        <div class="bento-glass rounded-[26px] p-8 border border-dashed border-violet-400/35 flex-1 flex flex-col items-center justify-center text-center space-y-2.5 min-h-[260px]">
-          <div class="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-400/30 flex items-center justify-center text-2xl">
-            ✨
-          </div>
-          <h3 class="text-base font-extrabold text-obsidian-ink">实战检验区已清空</h3>
-          <p class="text-xs text-obsidian-sage max-w-xs leading-relaxed">
-            单句练习、单个语块巩固与完整 Discourse 练习已移除，随时可以接入你的全新训练设计。
-          </p>
+        <!-- Entry 1: 动宾搭配 Speedrun (800 Core Verb-Object Collocations) -->
+        <div class="space-y-3.5 flex-1">
+          <button
+            type="button"
+            onclick="openVoSpeedrun()"
+            class="w-full text-left bento-glass rounded-[26px] p-5 border border-emerald-400/40 hover:border-emerald-400/75 transition group space-y-3.5 cursor-pointer"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-500 flex items-center justify-center text-xl shrink-0">
+                  ⚡
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500">VERB-OBJECT SPEEDRUN · 800 核心库</span>
+                  <h3 class="text-base font-extrabold text-obsidian-ink tracking-tight group-hover:text-emerald-500 transition">
+                    动宾搭配 Speedrun
+                  </h3>
+                </div>
+              </div>
+              <span class="shrink-0 text-sm font-extrabold text-obsidian-sage group-hover:text-emerald-500 group-hover:translate-x-0.5 transition mt-1">→</span>
+            </div>
+
+            <p class="text-xs text-obsidian-sage leading-relaxed">
+              收录 800 条高频日常与职场动宾搭配。看中文意图快速反射英文表达，听原声核对，每熟悉一个即可一键点「已熟悉」。
+            </p>
+
+            <!-- Live Progress Bar: 总量 800 / 已熟悉 XX -->
+            <div class="space-y-1.5 pt-0.5">
+              <div class="flex items-center justify-between text-[11.5px] font-extrabold">
+                <span class="text-emerald-600 dark:text-emerald-400">
+                  总量 800 / 已熟悉 <span id="vo-hub-familiar-count">0</span>
+                </span>
+                <span id="vo-hub-familiar-pct" class="font-mono text-obsidian-sage">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                <div id="vo-hub-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+          </button>
         </div>
       </div>
 
@@ -1536,6 +1566,103 @@
         </div>
       </div>
 
+
+      <!-- SUB-VIEW 5F: 动宾搭配 Speedrun (800 Pure Verb-Object Collocations) -->
+      <div id="practice-vo-speedrun-panel" class="hidden flex-col flex-1 space-y-3.5 page-enter">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <button
+            type="button"
+            onclick="showPracticeHub()"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] px-3 py-1.5 rounded-full transition cursor-pointer"
+          >
+            <span>←</span>
+            <span>返回实战检验</span>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-600 dark:text-emerald-400">
+              总量 800 / 已熟悉 <span id="vo-top-familiar-count">0</span>
+            </span>
+            <button
+              id="vo-audio-toggle-btn"
+              type="button"
+              onclick="toggleVoAutoAudio()"
+              class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 transition cursor-pointer"
+              title="切换揭晓时自动朗读"
+            >
+              🔊 自动读
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress & Mode Switch Card -->
+        <div class="bento-glass rounded-[22px] p-4 space-y-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-obsidian-ink">⚡ 动宾搭配 Speedrun</span>
+              <span class="text-[11.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <span id="vo-panel-familiar-text">0 / 800</span>（<span id="vo-panel-progress-pct">0%</span>）
+              </span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+              <div id="vo-panel-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <!-- View Mode: Flash vs List -->
+            <div class="inline-flex items-center p-0.5 rounded-xl bg-black/[0.05] dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/10">
+              <button
+                id="vo-mode-flash-btn"
+                type="button"
+                onclick="setVoViewMode('flash')"
+                class="px-3 py-1 rounded-lg text-[11.5px] font-extrabold transition cursor-pointer"
+              >
+                ⚡ 闪卡速刷
+              </button>
+              <button
+                id="vo-mode-list-btn"
+                type="button"
+                onclick="setVoViewMode('list')"
+                class="px-3 py-1 rounded-lg text-[11.5px] font-extrabold transition cursor-pointer"
+              >
+                📋 800条总览
+              </button>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex items-center gap-1 flex-wrap">
+              <button id="vo-filter-unfamiliar" type="button" onclick="setVoFilter('unfamiliar')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer">未熟悉</button>
+              <button id="vo-filter-all" type="button" onclick="setVoFilter('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer">全部</button>
+              <button id="vo-filter-familiar" type="button" onclick="setVoFilter('familiar')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer">已熟悉</button>
+              <button id="vo-order-btn" type="button" onclick="toggleVoShuffle()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-black/10 dark:border-white/15 bg-white/50 dark:bg-white/[0.06] text-obsidian-sage hover:text-obsidian-ink transition cursor-pointer" title="切换顺序或乱序">
+                ↕ 顺序
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard Stage -->
+        <div id="vo-flash-stage" class="flex-1 flex flex-col space-y-3">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- 800-Item List Stage -->
+        <div id="vo-list-stage" class="hidden flex-1 flex-col space-y-2.5">
+          <div class="relative">
+            <input
+              id="vo-list-search"
+              type="text"
+              oninput="renderVoList()"
+              placeholder="搜索英文动宾搭配、中文意图或例句..."
+              class="ai-chat-input-field w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm"
+            />
+          </div>
+          <div id="vo-list-container" class="space-y-2 pb-6">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- iOS PWA Install Guide Modal -->
@@ -16150,7 +16277,7 @@
 
       target.generating = true;
       refreshRawBookIfVisible();
-      showToast(`✨ 正在为「${target.chunk}」生成例句...`);
+      showToast(`✨ 正在为「${target.chunk}」请求 AI 例句...`);
 
       const generated = await fetchGeneratedChunkDetails(target.chunk);
       const current = rawChunks.find(r => r.id === id);
@@ -16158,15 +16285,27 @@
 
       delete current.generating;
       if (generated && generated.ok) {
-        if ((!current.meaning || current.meaning.startsWith('待补充')) && generated.meaning) {
+        const hadFallbackMeaning = Boolean(current.meaning && current.meaning.includes('自动生成示例'));
+        if (generated.isFallback && current.examples && current.examples.length > 0) {
+          persistRawChunks();
+          refreshRawBookIfVisible();
+          showToast('⚠️ AI 暂时超时或繁忙，请稍后再点重试');
+          return;
+        }
+        if ((!current.meaning || current.meaning.startsWith('待补充') || hadFallbackMeaning) && generated.meaning) {
           current.meaning = generated.meaning;
+        }
+        if (hadFallbackMeaning && generated.zone && !generated.isFallback) {
+          current.zone = generated.zone;
         }
         if (generated.examples && generated.examples.length > 0) {
           current.examples = generated.examples;
         }
         persistRawChunks();
         refreshRawBookIfVisible();
-        showToast(`✨ 已为「${current.chunk}」生成例句`);
+        showToast(generated.isFallback
+          ? `⚠️ AI 暂时超时，已先填充离线示例，稍后可点「重试 AI」`
+          : `✨ 已为「${current.chunk}」更新 AI 例句`);
       } else {
         persistRawChunks();
         refreshRawBookIfVisible();
@@ -16992,7 +17131,16 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                 <button type="button" onclick="speakRawChunk('${speakAttr}', this)" class="text-xs text-obsidian-sage hover:text-obsidian-ink px-2.5 py-1 rounded-lg bg-white/[0.05] border border-transparent transition" title="朗读语块">
                   🔊 听音
                 </button>
-                ${normalized.examples.length === 0 && !normalized.generating ? `<button type="button" onclick="generateExamplesForRawChunk('${normalized.id}')" class="text-xs font-semibold text-amber-200 hover:text-amber-100 px-2.5 py-1 rounded-lg bg-amber-300/15 border border-amber-300/30 transition" title="自动生成地道例句">✨ 生成例句</button>` : ''}
+                ${!normalized.generating ? (() => {
+                  const isFallbackCard = Boolean(normalized.meaning && normalized.meaning.includes('自动生成示例'));
+                  if (normalized.examples.length === 0) {
+                    return `<button type="button" onclick="generateExamplesForRawChunk('${normalized.id}')" class="text-xs font-semibold text-amber-200 hover:text-amber-100 px-2.5 py-1 rounded-lg bg-amber-300/15 border border-amber-300/30 transition" title="自动生成地道例句">✨ 生成例句</button>`;
+                  }
+                  if (isFallbackCard) {
+                    return `<button type="button" onclick="generateExamplesForRawChunk('${normalized.id}')" class="text-xs font-semibold text-amber-700 dark:text-amber-200 hover:opacity-90 px-2.5 py-1 rounded-lg bg-amber-300/20 border border-amber-400/40 transition cursor-pointer" title="上次 AI 超时触发了离线模板，点此重新用 AI 生成">🔄 重试 AI</button>`;
+                  }
+                  return `<button type="button" onclick="generateExamplesForRawChunk('${normalized.id}')" class="text-xs text-obsidian-sage hover:text-obsidian-ink px-2 py-1 rounded-lg bg-white/[0.05] transition cursor-pointer" title="重新用 AI 生成例句">🔄 重生成</button>`;
+                })() : ''}
                 <button type="button" onclick="startEditRawChunk('${normalized.id}')" class="text-xs text-obsidian-sage hover:text-amber-200 px-2 py-1 rounded-lg bg-white/[0.05] transition" title="编辑与补充例句">
                   ✎ 编辑
                 </button>
@@ -17168,6 +17316,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       if (chunkPanel) { chunkPanel.classList.add('hidden'); chunkPanel.classList.remove('flex'); }
       if (discoursePanel) { discoursePanel.classList.add('hidden'); discoursePanel.classList.remove('flex'); }
       if (abPanel) { abPanel.classList.add('hidden'); abPanel.classList.remove('flex'); }
+      const voPanel = document.getElementById('practice-vo-speedrun-panel');
+      if (voPanel) { voPanel.classList.add('hidden'); voPanel.classList.remove('flex'); }
+      if (typeof updateVoSpeedrunStatsUI === 'function') updateVoSpeedrunStatsUI();
       if (sentencePanel) { sentencePanel.classList.add('hidden'); sentencePanel.classList.remove('flex'); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -18691,6 +18842,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             return {
               ok: true,
               preview: false,
+              source: 'ai',
+              isFallback: false,
               zone: d.zone === 'written' ? 'written' : 'spoken',
               meaning: String(d.meaning || '').trim(),
               examples: normalizedExamples
@@ -18729,10 +18882,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       // 4. 离线/本地智能语境造句兜底，确保任何语块都能自动生成例句
       await new Promise(resolve => setTimeout(resolve, 220));
-      return generateSmartLocalChunkFallback(clean);
+      return { ...generateSmartLocalChunkFallback(clean), source: 'fallback', isFallback: true };
     }
 
-    async function quickAddSearchedChunkToRawBook(chunkText, btnEl, catOverride = null) {
+    async function quickAddSearchedChunkToRawBook(chunkText, btnEl, catOverride = null, prefilledMeaning = '') {
       const clean = String(chunkText || '').trim();
       if (!clean) return;
       const existing = rawChunks.find(r => normalizeChunkLookupKey(r.chunk) === normalizeChunkLookupKey(clean));
@@ -18747,12 +18900,13 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       const newId = 'raw_' + Date.now();
       const resolvedCat = (catOverride && CHUNK_CAT_STYLES[catOverride]) ? catOverride : inferChunkCategory(clean);
+      const initialMeaning = String(prefilledMeaning || '').trim();
       rawChunks.unshift({
         id: newId,
         chunk: clean,
         cat: resolvedCat,
         zone: 'spoken',
-        meaning: '⏳ 正在生成释义与地道例句...',
+        meaning: initialMeaning || '⏳ 正在生成释义与地道例句...',
         examples: [],
         generating: true,
         mastered: false
@@ -18775,7 +18929,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       if (generated.ok) {
         target.zone = generated.zone;
-        if (generated.meaning) target.meaning = generated.meaning;
+        if (generated.meaning && (!generated.isFallback || !initialMeaning)) target.meaning = generated.meaning;
         if (generated.examples && generated.examples.length > 0) {
           target.examples = generated.examples;
         }
@@ -19827,9 +19981,15 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const inputEl = document.getElementById('selection-add-chunk-input');
         if (inputEl) {
           inputEl.value = phrase;
+          if (typeof window.updateSelectionPopoverMeaning === 'function') {
+            window.updateSelectionPopoverMeaning(phrase);
+          }
           inputEl.oninput = () => {
             currentSelectedPhrase = String(inputEl.value || '').trim();
             refreshBtnState(currentSelectedPhrase);
+            if (typeof window.updateSelectionPopoverMeaning === 'function') {
+              window.updateSelectionPopoverMeaning(currentSelectedPhrase);
+            }
           };
         }
         refreshBtnState(phrase);
@@ -30306,6 +30466,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       </button>
     </div>
 
+    <div id="selection-popover-meaning" class="hidden px-2 py-1 rounded-lg bg-black/10 dark:bg-white/[0.06] text-[11px] text-obsidian-ink/85 leading-snug"></div>
+
     <div class="grid grid-cols-4 gap-1" id="selection-cat-pills">
       <button type="button" data-selcat="01" onmousedown="event.preventDefault();" onclick="setSelectionPopoverCat('01')" class="sel-cat-pill px-1.5 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer">01 固定</button>
       <button type="button" data-selcat="02" onmousedown="event.preventDefault();" onclick="setSelectionPopoverCat('02')" class="sel-cat-pill px-1.5 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer">02 半固定</button>
@@ -30344,5 +30506,869 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       </button>
     </div>
   </div>
+
+  <script>
+    // =========================================================================
+    // 动宾搭配 Speedrun (800 Pure Verb-Object Collocations)
+    // =========================================================================
+    const VO_SPEEDRUN_STORAGE_KEY = 'lexislab_vo_speedrun_familiar_v1';
+    const VO_SPEEDRUN_CORPUS = [{"id": 1, "en": "make a point", "cn": "提出观点 / 强调一件事", "ex": "You make a really good point."}, {"id": 2, "en": "make room (for)", "cn": "腾出空间 / 匀出时间", "ex": "Let me make some room on the table."}, {"id": 3, "en": "make sense", "cn": "说得通 / 有道理", "ex": "That totally makes sense to me."}, {"id": 4, "en": "make an exception", "cn": "破一次例", "ex": "We can make an exception just this once."}, {"id": 5, "en": "make a difference", "cn": "起作用 / 带来改变", "ex": "Getting enough sleep makes a huge difference."}, {"id": 6, "en": "make a fuss", "cn": "大惊小怪 / 小题大做", "ex": "Please don't make a fuss over it."}, {"id": 7, "en": "make a habit of", "cn": "养成……的习惯", "ex": "I try to make a habit of walking after dinner."}, {"id": 8, "en": "make a mess", "cn": "弄得一团糟", "ex": "Sorry, I made a bit of a mess in the kitchen."}, {"id": 9, "en": "make progress", "cn": "取得进展", "ex": "We're finally making some real progress."}, {"id": 10, "en": "make a call", "cn": "打电话 / 拍板做决定", "ex": "It's your call—I'll back whatever you decide."}, {"id": 11, "en": "make plans", "cn": "约好安排 / 做计划", "ex": "Did you make plans for the weekend yet?"}, {"id": 12, "en": "make a living", "cn": "谋生 / 养活自己", "ex": "It's tough to make a living in that field."}, {"id": 13, "en": "make amends", "cn": "弥补过错 / 赔礼", "ex": "He tried to make amends after the argument."}, {"id": 14, "en": "make time (for)", "cn": "抽空 / 腾出时间", "ex": "I'll make time to look it over tomorrow."}, {"id": 15, "en": "make a move", "cn": "动身 / 采取行动", "ex": "We should probably make a move before traffic hits."}, {"id": 16, "en": "take a rain check", "cn": "下次再约 / 改天吧", "ex": "Mind if I take a rain check on dinner tonight?"}, {"id": 17, "en": "take a break", "cn": "歇一会儿 / 休息一下", "ex": "Let's take a quick five-minute break."}, {"id": 18, "en": "take a look", "cn": "看一眼 / 瞧瞧", "ex": "Could you take a quick look at this draft?"}, {"id": 19, "en": "take a hint", "cn": "听出弦外之音 / 识趣", "ex": "He just couldn't take a hint and kept talking."}, {"id": 20, "en": "take a chance", "cn": "碰碰运气 / 试一把", "ex": "I figured I'd take a chance and apply anyway."}, {"id": 21, "en": "take notes", "cn": "记笔记", "ex": "I'll take notes so we don't miss anything."}, {"id": 22, "en": "take sides", "cn": "站队 / 偏袒某一方", "ex": "I'm not trying to take sides here."}, {"id": 23, "en": "take credit (for)", "cn": "揽功 / 归功于自己", "ex": "She never takes credit for the team's work."}, {"id": 24, "en": "take responsibility", "cn": "承担责任", "ex": "I'll take full responsibility for the mix-up."}, {"id": 25, "en": "take a toll (on)", "cn": "造成损耗 / 带来负担", "ex": "All those late nights are taking a toll on me."}, {"id": 26, "en": "take the lead", "cn": "牵头 / 带头负责", "ex": "Do you want to take the lead on this project?"}, {"id": 27, "en": "take a seat", "cn": "请坐", "ex": "Go ahead and take a seat—I'll be right with you."}, {"id": 28, "en": "take a breath", "cn": "喘口气 / 冷静一下", "ex": "Let's take a breath and think this through."}, {"id": 29, "en": "take a stand", "cn": "表明立场", "ex": "Sometimes you just have to take a stand."}, {"id": 30, "en": "take offense", "cn": "感到被冒犯 / 生气", "ex": "Please don't take offense—I didn't mean it that way."}, {"id": 31, "en": "take shortcuts", "cn": "走捷径 / 偷工减料", "ex": "We can't afford to take shortcuts on safety."}, {"id": 32, "en": "take precautions", "cn": "做好预防措施", "ex": "Better to take a few extra precautions just in case."}, {"id": 33, "en": "take turns", "cn": "轮流来", "ex": "We can take turns driving on the way up."}, {"id": 34, "en": "take priority", "cn": "优先处理", "ex": "Family always takes priority for me."}, {"id": 35, "en": "take effect", "cn": "生效 / 起效", "ex": "The new policy takes effect next Monday."}, {"id": 36, "en": "get the hang of", "cn": "摸到门道 / 上手", "ex": "It took a week, but I'm getting the hang of it."}, {"id": 37, "en": "get a sense of", "cn": "摸清 / 大致感受一下", "ex": "I just want to get a sense of the timeline."}, {"id": 38, "en": "get the message", "cn": "听懂意思 / 明白暗示", "ex": "Okay, I get the message—I'll drop it."}, {"id": 39, "en": "get a head start", "cn": "抢先一步 / 提前动手", "ex": "Let's leave early to get a head start."}, {"id": 40, "en": "get cold feet", "cn": "临阵退缩 / 打退堂鼓", "ex": "I almost got cold feet before the interview."}, {"id": 41, "en": "get a hold of", "cn": "联系上（某人）", "ex": "Have you been able to get a hold of Sarah?"}, {"id": 42, "en": "get the point", "cn": "抓到重点 / 听明白", "ex": "Yeah, I get the point—no need to repeat it."}, {"id": 43, "en": "get some rest", "cn": "好好休息一下", "ex": "You look exhausted; go get some rest."}, {"id": 44, "en": "get a refund", "cn": "拿到退款", "ex": "I called customer service to get a refund."}, {"id": 45, "en": "get a ride", "cn": "搭便车 / 让人捎一程", "ex": "Can I get a ride to the station with you?"}, {"id": 46, "en": "give a heads-up", "cn": "提前打声招呼 / 提醒", "ex": "Just wanted to give you a quick heads-up."}, {"id": 47, "en": "give a hand", "cn": "搭把手 / 帮个忙", "ex": "Could you give me a hand with these boxes?"}, {"id": 48, "en": "give it a shot", "cn": "试一试", "ex": "Why not give it a shot and see how it goes?"}, {"id": 49, "en": "give feedback", "cn": "提反馈意见", "ex": "Feel free to give me honest feedback on this."}, {"id": 50, "en": "give someone a break", "cn": "放某人一马 / 别太苛刻", "ex": "Give him a break—it's only his first week."}, {"id": 51, "en": "give someone a call", "cn": "给某人回个电话", "ex": "Give me a call when you're free to chat."}, {"id": 52, "en": "give notice", "cn": "提前通知（离职/退租）", "ex": "I have to give two weeks' notice before leaving."}, {"id": 53, "en": "give someone space", "cn": "给对方留点空间", "ex": "I think she just needs us to give her some space."}, {"id": 54, "en": "keep track of", "cn": "持续跟进 / 记住不漏", "ex": "It's hard to keep track of all these emails."}, {"id": 55, "en": "keep an eye on", "cn": "留意一下 / 帮忙看着", "ex": "Could you keep an eye on my bag for a second?"}, {"id": 56, "en": "keep a promise", "cn": "信守承诺", "ex": "He's someone who always keeps his promises."}, {"id": 57, "en": "keep in touch", "cn": "保持联系", "ex": "Let's definitely keep in touch after you move."}, {"id": 58, "en": "keep one's cool", "cn": "保持冷静 / 稳住心态", "ex": "She really kept her cool during the whole mess."}, {"id": 59, "en": "keep a low profile", "cn": "保持低调", "ex": "I'm just trying to keep a low profile this week."}, {"id": 60, "en": "keep someone posted", "cn": "随时同步最新进展", "ex": "Thanks—I'll keep you posted once I hear back."}, {"id": 61, "en": "keep someone company", "cn": "陪着某人解闷", "ex": "Mind if I sit here and keep you company?"}, {"id": 62, "en": "run an errand", "cn": "出去办点杂事", "ex": "I need to run a few quick errands before noon."}, {"id": 63, "en": "run a risk", "cn": "冒着……的风险", "ex": "If we wait too long, we run the risk of losing it."}, {"id": 64, "en": "run a fever", "cn": "发烧", "ex": "He's been running a slight fever since last night."}, {"id": 65, "en": "run a meeting", "cn": "主持会议", "ex": "She knows how to run a tight, focused meeting."}, {"id": 66, "en": "catch a break", "cn": "喘口气 / 走点好运", "ex": "Feels like I can't catch a break this week."}, {"id": 67, "en": "catch a cold", "cn": "感冒 / 着凉", "ex": "Bundle up so you don't catch a cold."}, {"id": 68, "en": "catch someone's eye", "cn": "吸引注意 / 映入眼帘", "ex": "That jacket immediately caught my eye."}, {"id": 69, "en": "catch a flight", "cn": "赶飞机", "ex": "I have to leave now to catch my flight."}, {"id": 70, "en": "catch one's breath", "cn": "缓口气 / 喘匀气", "ex": "Hold on, let me catch my breath for a second."}, {"id": 71, "en": "do a favor", "cn": "帮个忙", "ex": "Could you do me a quick favor?"}, {"id": 72, "en": "do the dishes", "cn": "洗碗", "ex": "You cooked, so I'll do the dishes tonight."}, {"id": 73, "en": "do the math", "cn": "算一算账 / 心里有数", "ex": "Do the math—it's cheaper to buy than rent."}, {"id": 74, "en": "do research", "cn": "做调研 / 查资料", "ex": "I'll do a little research before we decide."}, {"id": 75, "en": "do damage", "cn": "造成损害", "ex": "That rumor did a lot of unnecessary damage."}, {"id": 76, "en": "have a word (with)", "cn": "找某人私下聊两句", "ex": "Can I have a quick word with you after class?"}, {"id": 77, "en": "have a point", "cn": "说得有道理", "ex": "Actually, I think you have a fair point there."}, {"id": 78, "en": "have a feeling", "cn": "隐约觉得 / 有种预感", "ex": "I have a feeling this is going to work out."}, {"id": 79, "en": "have second thoughts", "cn": "开始犹豫 / 打退堂鼓", "ex": "I'm starting to have second thoughts about the trip."}, {"id": 80, "en": "have a blast", "cn": "玩得特别开心", "ex": "We had a blast at your place last night."}, {"id": 81, "en": "meet a deadline", "cn": "按期赶完截止日期", "ex": "We're pushing hard to meet the Friday deadline."}, {"id": 82, "en": "miss the point", "cn": "没抓到重点 / 跑偏了", "ex": "I think you're missing the main point here."}, {"id": 83, "en": "set a boundary", "cn": "划清界限 / 立规矩", "ex": "It's healthy to set clear boundaries at work."}, {"id": 84, "en": "set the tone", "cn": "定下基调", "ex": "A calm opening really sets the tone for the talk."}, {"id": 85, "en": "break the ice", "cn": "打破僵局 / 破冰", "ex": "Telling a quick story helped break the ice."}, {"id": 86, "en": "break the habit", "cn": "戒掉习惯", "ex": "It's surprisingly hard to break that habit."}, {"id": 87, "en": "cut corners", "cn": "偷工减料 / 敷衍省事", "ex": "They cut corners, and now we have to redo it."}, {"id": 88, "en": "split the bill", "cn": "AA 制 / 平摊账单", "ex": "Do you guys want to just split the bill evenly?"}, {"id": 89, "en": "pick up the tab", "cn": "请客买单", "ex": "Put your card away—I'll pick up the tab tonight."}, {"id": 90, "en": "push back a meeting", "cn": "把会议往后推", "ex": "Could we push back the meeting by thirty minutes?"}, {"id": 91, "en": "wrap up a task", "cn": "把手头的活收个尾", "ex": "I'm just wrapping up one last task before lunch."}, {"id": 92, "en": "clear up a misunderstanding", "cn": "消除误会 / 解释清楚", "ex": "Glad we could clear up that misunderstanding."}, {"id": 93, "en": "raise a concern", "cn": "提出顾虑 / 反映问题", "ex": "A few people raised concerns about the schedule."}, {"id": 94, "en": "skip a meal", "cn": "跳过一顿饭不吃", "ex": "I get grumpy whenever I skip a meal."}, {"id": 95, "en": "save time", "cn": "省时间", "ex": "Prepping ingredients tonight will save time tomorrow."}, {"id": 96, "en": "lose track of time", "cn": "聊/忙忘了时间", "ex": "Sorry I'm late—I totally lost track of time."}, {"id": 97, "en": "hold a grudge", "cn": "记仇 / 耿耿于怀", "ex": "Life's too short to hold a grudge over that."}, {"id": 98, "en": "pull strings", "cn": "托关系 / 走门路", "ex": "He didn't pull any strings; he earned it himself."}, {"id": 99, "en": "hit the road", "cn": "动身出发 / 上路", "ex": "Let's grab coffee and hit the road early."}, {"id": 100, "en": "call it a day", "cn": "今天就到这儿 / 收工", "ex": "We got a lot done—let's call it a day."}, {"id": 101, "en": "make a decision", "cn": "做决定", "ex": "We need to make a decision by the end of the week."}, {"id": 102, "en": "make a mistake", "cn": "犯错 / 弄错", "ex": "Everyone makes a mistake now and then—don't sweat it."}, {"id": 103, "en": "make an excuse", "cn": "找借口", "ex": "He's always making excuses for showing up late."}, {"id": 104, "en": "make an effort", "cn": "付出努力 / 用心去做", "ex": "She really made an effort to remember everyone's name."}, {"id": 105, "en": "make a reservation", "cn": "预订（餐厅/酒店）", "ex": "Should we make a reservation for Friday night?"}, {"id": 106, "en": "make an appointment", "cn": "预约（看病/办事）", "ex": "I need to make a dentist appointment next week."}, {"id": 107, "en": "make a suggestion", "cn": "提个建议", "ex": "Can I make a quick suggestion before we lock this in?"}, {"id": 108, "en": "make a request", "cn": "提出请求", "ex": "Feel free to make a request if you need anything else."}, {"id": 109, "en": "make a deal", "cn": "达成协议 / 谈成交易", "ex": "Let's make a deal: I'll drive, and you pick the music."}, {"id": 110, "en": "make a scene", "cn": "大吵大闹 / 当众闹事", "ex": "I didn't want to make a scene in the restaurant."}, {"id": 111, "en": "make a fortune", "cn": "赚大钱 / 发大财", "ex": "They made a fortune selling that tiny startup."}, {"id": 112, "en": "make a promise", "cn": "许下承诺", "ex": "Don't make a promise you're not sure you can keep."}, {"id": 113, "en": "make a complaint", "cn": "提出投诉", "ex": "We had to make a complaint about the noisy heater."}, {"id": 114, "en": "make a payment", "cn": "付款 / 还款", "ex": "I just made my credit card payment this morning."}, {"id": 115, "en": "make a deposit", "cn": "存钱 / 交押金", "ex": "You have to make a deposit to hold the apartment."}, {"id": 116, "en": "take a shower", "cn": "洗个澡", "ex": "I'm going to take a quick shower before dinner."}, {"id": 117, "en": "take a nap", "cn": "小睡一会儿 / 午睡", "ex": "I might take a twenty-minute nap after lunch."}, {"id": 118, "en": "take a walk", "cn": "散步 / 走一走", "ex": "Let's take a walk around the block to stretch."}, {"id": 119, "en": "take a photo", "cn": "拍张照片", "ex": "Mind if we take a quick photo together?"}, {"id": 120, "en": "take a guess", "cn": "猜一下", "ex": "Take a guess at how much that jacket cost."}, {"id": 121, "en": "take a risk", "cn": "冒一次险", "ex": "Sometimes you have to take a calculated risk."}, {"id": 122, "en": "take medicine", "cn": "吃药", "ex": "Don't forget to take your medicine after breakfast."}, {"id": 123, "en": "take a class", "cn": "上课 / 报班学", "ex": "I'm thinking about taking a cooking class this fall."}, {"id": 124, "en": "take a test", "cn": "参加考试 / 做检测", "ex": "She has to take her driving test on Thursday."}, {"id": 125, "en": "take a trip", "cn": "出门旅游 / 跑一趟", "ex": "We're planning to take a short trip next month."}, {"id": 126, "en": "take a cab", "cn": "打车", "ex": "It's raining too hard—let's just take a cab."}, {"id": 127, "en": "take a day off", "cn": "请一天假休息", "ex": "I'm going to take a day off next Friday."}, {"id": 128, "en": "take a step back", "cn": "退一步重新看", "ex": "Let's take a step back and look at the bigger picture."}, {"id": 129, "en": "take action", "cn": "采取行动", "ex": "We need to take action before the issue grows."}, {"id": 130, "en": "take advice", "cn": "听取建议", "ex": "I'm glad I took your advice and booked early."}, {"id": 131, "en": "get a haircut", "cn": "理发 / 剪头发", "ex": "I really need to get a haircut before the wedding."}, {"id": 132, "en": "get a job", "cn": "找到工作", "ex": "He got a job at a design studio right after college."}, {"id": 133, "en": "get a raise", "cn": "加薪 / 涨工资", "ex": "She got a well-deserved raise this quarter."}, {"id": 134, "en": "get a promotion", "cn": "升职", "ex": "Congrats—I heard you got a promotion!"}, {"id": 135, "en": "get a ticket", "cn": "买票 / 吃罚单", "ex": "I got a parking ticket because I missed the sign."}, {"id": 136, "en": "get a receipt", "cn": "要收据 / 拿小票", "ex": "Make sure to get a receipt for the expense report."}, {"id": 137, "en": "get a discount", "cn": "拿到折扣", "ex": "Students can get a twenty-percent discount here."}, {"id": 138, "en": "get a quote", "cn": "要一份报价", "ex": "Let's get a quote from two contractors first."}, {"id": 139, "en": "get permission", "cn": "获得许可", "ex": "Did you get permission to use that photo?"}, {"id": 140, "en": "get directions", "cn": "问路 / 查路线", "ex": "Let me get directions on my phone before we leave."}, {"id": 141, "en": "give advice", "cn": "提建议 / 出主意", "ex": "She always gives really grounded, practical advice."}, {"id": 142, "en": "give a speech", "cn": "发表演讲", "ex": "He was nervous about giving a speech at the dinner."}, {"id": 143, "en": "give a presentation", "cn": "做汇报演示", "ex": "I have to give a ten-minute presentation tomorrow."}, {"id": 144, "en": "give an example", "cn": "举个例子", "ex": "Could you give an example of what you mean?"}, {"id": 145, "en": "give a compliment", "cn": "夸奖 / 赞美别人", "ex": "It never hurts to give someone a genuine compliment."}, {"id": 146, "en": "give a warning", "cn": "发出警告 / 提前提醒", "ex": "The weather app gave a storm warning for tonight."}, {"id": 147, "en": "give permission", "cn": "允许 / 批准", "ex": "My manager gave permission to work remotely Friday."}, {"id": 148, "en": "give a reason", "cn": "给出理由", "ex": "They didn't even give a reason for canceling."}, {"id": 149, "en": "keep a secret", "cn": "保守秘密", "ex": "You can trust him—he knows how to keep a secret."}, {"id": 150, "en": "keep a record", "cn": "留存记录", "ex": "I always keep a record of my monthly receipts."}, {"id": 151, "en": "do the laundry", "cn": "洗衣服", "ex": "I'm staying home Sunday to catch up and do the laundry."}, {"id": 152, "en": "do the groceries", "cn": "买菜 / 采买日用品", "ex": "Let's do the groceries before the store gets crowded."}, {"id": 153, "en": "do homework", "cn": "写作业 / 提前做功课", "ex": "I did my homework on the company before the interview."}, {"id": 154, "en": "do chores", "cn": "做家务", "ex": "We usually split the chores on Saturday morning."}, {"id": 155, "en": "do business", "cn": "做生意 / 业务合作", "ex": "It's always a pleasure doing business with your team."}, {"id": 156, "en": "do a workout", "cn": "健身 / 锻炼一次", "ex": "I feel way sharper when I do a quick workout in the morning."}, {"id": 157, "en": "have a snack", "cn": "吃点零食垫垫肚子", "ex": "Let's have a quick snack before we head out."}, {"id": 158, "en": "have a chat", "cn": "聊几句 / 叙叙旧", "ex": "Do you have five minutes to have a quick chat?"}, {"id": 159, "en": "have a headache", "cn": "头疼", "ex": "I have a slight headache from staring at screens all day."}, {"id": 160, "en": "have a craving", "cn": "突然特别想吃某种东西", "ex": "I've been having a craving for ramen all week."}, {"id": 161, "en": "have a routine", "cn": "有固定的作息/习惯", "ex": "Having a simple morning routine keeps my day steady."}, {"id": 162, "en": "have a backup plan", "cn": "留个备选方案", "ex": "It's always smart to have a backup plan for outdoor events."}, {"id": 163, "en": "have a preference", "cn": "有偏好 / 更倾向于", "ex": "Do you have a preference for Italian or Thai tonight?"}, {"id": 164, "en": "have an appetite", "cn": "有胃口", "ex": "I didn't have much of an appetite after the flight."}, {"id": 165, "en": "grab a bite", "cn": "随便垫一口 / 吃顿便饭", "ex": "Want to grab a quick bite before the movie starts?"}, {"id": 166, "en": "grab a coffee", "cn": "顺便买杯咖啡 / 喝杯咖啡", "ex": "Let's grab a coffee and catch up next week."}, {"id": 167, "en": "order takeout", "cn": "点外卖", "ex": "I'm too tired to cook—let's just order takeout tonight."}, {"id": 168, "en": "cook a meal", "cn": "做一顿饭", "ex": "It feels nice to cook a real meal on Sunday night."}, {"id": 169, "en": "set the table", "cn": "摆碗筷 / 布置餐桌", "ex": "Could you set the table while I finish the soup?"}, {"id": 170, "en": "clear the table", "cn": "收拾餐桌", "ex": "Let's clear the table before we bring out dessert."}, {"id": 171, "en": "take out the trash", "cn": "倒垃圾", "ex": "Don't forget to take out the trash before bed."}, {"id": 172, "en": "walk the dog", "cn": "遛狗", "ex": "I usually walk the dog right after I wake up."}, {"id": 173, "en": "water the plants", "cn": "给植物浇水", "ex": "Could you water the plants while I'm out of town?"}, {"id": 174, "en": "make the bed", "cn": "铺床 / 整理床铺", "ex": "Making the bed takes thirty seconds and clears my head."}, {"id": 175, "en": "lock the door", "cn": "锁门", "ex": "Did you remember to lock the back door?"}, {"id": 176, "en": "set an alarm", "cn": "定闹钟", "ex": "I'll set an alarm for six so I don't oversleep."}, {"id": 177, "en": "hit snooze", "cn": "按贪睡键多睡一会儿", "ex": "I hit snooze twice and still made it on time."}, {"id": 178, "en": "charge a phone", "cn": "给手机充电", "ex": "Let me charge my phone for ten minutes before we leave."}, {"id": 179, "en": "catch a bus", "cn": "赶公交车", "ex": "If we hurry, we can catch the 8:15 bus."}, {"id": 180, "en": "catch a train", "cn": "赶火车 / 赶电车", "ex": "I need to leave by five to catch my train."}, {"id": 181, "en": "miss a train", "cn": "错过火车 / 没赶上车", "ex": "We missed the train by literally thirty seconds."}, {"id": 182, "en": "hit traffic", "cn": "堵车 / 遇上高峰车流", "ex": "We hit heavy traffic right outside the tunnel."}, {"id": 183, "en": "beat traffic", "cn": "避开堵车高峰", "ex": "Let's leave at six to beat the morning traffic."}, {"id": 184, "en": "find parking", "cn": "找停车位", "ex": "It's almost impossible to find parking downtown on Fridays."}, {"id": 185, "en": "get gas", "cn": "加油", "ex": "We should stop to get gas before getting on the freeway."}, {"id": 186, "en": "check the weather", "cn": "看天气预报", "ex": "Let me check the weather so I know what to pack."}, {"id": 187, "en": "check the time", "cn": "看一下时间", "ex": "Hold on, let me check the time—we might need to head out."}, {"id": 188, "en": "check one's email", "cn": "查邮件 / 看邮箱", "ex": "I try not to check my work email after seven."}, {"id": 189, "en": "send a text", "cn": "发条短信 / 发消息", "ex": "Send me a quick text once you land."}, {"id": 190, "en": "return a call", "cn": "回电话", "ex": "Sorry I missed you—just returning your call from earlier."}, {"id": 191, "en": "drop a hint", "cn": "稍微暗示一下", "ex": "She dropped a few hints about what she wanted for her birthday."}, {"id": 192, "en": "crack a joke", "cn": "开个玩笑 / 讲笑话", "ex": "He cracked a joke and eased the tension immediately."}, {"id": 193, "en": "tell a story", "cn": "讲故事 / 讲一段经历", "ex": "My grandfather always knew how to tell a great story."}, {"id": 194, "en": "start a conversation", "cn": "开启话题 / 搭话", "ex": "It's easy to start a conversation when you ask good questions."}, {"id": 195, "en": "hold a conversation", "cn": "顺畅聊下去 / 维持对话", "ex": "He can hold a conversation with pretty much anyone."}, {"id": 196, "en": "change the subject", "cn": "转移话题", "ex": "Sorry to change the subject, but did you hear about Saturday?"}, {"id": 197, "en": "drop the subject", "cn": "别再提这事 / 翻篇", "ex": "Let's just drop the subject and enjoy dinner."}, {"id": 198, "en": "break the news", "cn": "开口告知（重要/坏消息）", "ex": "I wasn't sure how to break the news to the team."}, {"id": 199, "en": "spread a rumor", "cn": "传谣 / 散布小道消息", "ex": "I don't want to spread a rumor before we have the facts."}, {"id": 200, "en": "offer an apology", "cn": "诚恳道歉", "ex": "He called right away to offer a sincere apology."}, {"id": 201, "en": "pay attention (to)", "cn": "集中注意力 / 留意", "ex": "Pay attention to the fine print before you sign."}, {"id": 202, "en": "pay a visit", "cn": "顺道拜访 / 去看看", "ex": "We should pay a visit to your parents this Sunday."}, {"id": 203, "en": "pay the price", "cn": "付出代价", "ex": "Stay up all night and you'll pay the price tomorrow."}, {"id": 204, "en": "pay a fine", "cn": "交罚款", "ex": "I had to pay a fine for parking in the wrong zone."}, {"id": 205, "en": "pay a bill", "cn": "付账单 / 缴费", "ex": "I set up autopay so I never forget to pay a bill."}, {"id": 206, "en": "lose touch (with)", "cn": "失去联系", "ex": "We lost touch after I moved to a different city."}, {"id": 207, "en": "lose patience", "cn": "失去耐心", "ex": "Try not to lose patience—he's still learning."}, {"id": 208, "en": "lose interest", "cn": "失去兴趣", "ex": "I started the show, then lost interest halfway through."}, {"id": 209, "en": "lose one's temper", "cn": "发脾气 / 动怒", "ex": "I rarely see him lose his temper like that."}, {"id": 210, "en": "lose weight", "cn": "减肥 / 掉秤", "ex": "Cutting out soda helped me lose a bit of weight."}, {"id": 211, "en": "gain weight", "cn": "长胖 / 增重", "ex": "I always gain a few pounds over the holidays."}, {"id": 212, "en": "save money", "cn": "省钱 / 存钱", "ex": "Cooking at home really helps us save money."}, {"id": 213, "en": "waste time", "cn": "浪费时间", "ex": "Let's not waste time debating tiny details."}, {"id": 214, "en": "spend time", "cn": "花时间 / 陪伴", "ex": "I want to spend more time outdoors this spring."}, {"id": 215, "en": "kill time", "cn": "打发时间", "ex": "We grabbed coffee to kill time before boarding."}, {"id": 216, "en": "buy time", "cn": "争取缓冲时间", "ex": "Asking for a review will buy us a couple of days."}, {"id": 217, "en": "tell the truth", "cn": "说实话", "ex": "To tell the truth, I wasn't expecting it to go so smoothly."}, {"id": 218, "en": "tell a lie", "cn": "撒谎", "ex": "You can tell immediately when he's telling a lie."}, {"id": 219, "en": "tell the difference", "cn": "分辨出区别", "ex": "Honestly, I can't tell the difference between the two."}, {"id": 220, "en": "ask a favor", "cn": "请人帮个忙", "ex": "Hey, can I ask you a quick favor?"}, {"id": 221, "en": "answer the door", "cn": "去开门", "ex": "Could you answer the door? My hands are full."}, {"id": 222, "en": "answer the phone", "cn": "接电话", "ex": "Sorry I didn't answer the phone—I was in a meeting."}, {"id": 223, "en": "miss a flight", "cn": "误机 / 没赶上飞机", "ex": "Traffic was so bad we almost missed our flight."}, {"id": 224, "en": "miss the boat", "cn": "错过良机", "ex": "If we wait until next week, we'll miss the boat."}, {"id": 225, "en": "miss a chance", "cn": "错过机会", "ex": "I didn't want to miss a chance to see them live."}, {"id": 226, "en": "book a flight", "cn": "订机票", "ex": "I'm going to book my flight tonight while it's cheap."}, {"id": 227, "en": "book a table", "cn": "订餐桌 / 订位", "ex": "Should I book a table for seven o'clock?"}, {"id": 228, "en": "cancel a reservation", "cn": "取消预订", "ex": "We need to cancel our reservation before five."}, {"id": 229, "en": "confirm an appointment", "cn": "确认预约", "ex": "They texted me to confirm my dentist appointment."}, {"id": 230, "en": "place an order", "cn": "下单", "ex": "I just placed an order for the new monitor."}, {"id": 231, "en": "cancel an order", "cn": "取消订单", "ex": "Can I still cancel an order if it hasn't shipped?"}, {"id": 232, "en": "track a package", "cn": "查快递物流", "ex": "Let me track the package and see when it gets here."}, {"id": 233, "en": "return an item", "cn": "退货", "ex": "You have thirty days to return an item with the receipt."}, {"id": 234, "en": "file a complaint", "cn": "提交投诉", "ex": "She ended up filing a formal complaint with the airline."}, {"id": 235, "en": "leave a message", "cn": "留口信 / 语音留言", "ex": "He didn't pick up, so I left a quick message."}, {"id": 236, "en": "leave a tip", "cn": "留小费", "ex": "Did we remember to leave a tip on the table?"}, {"id": 237, "en": "charge a fee", "cn": "收取费用", "ex": "Do they charge a fee for changing the date?"}, {"id": 238, "en": "waive a fee", "cn": "免除费用", "ex": "I called customer service and they waived the late fee."}, {"id": 239, "en": "open an account", "cn": "开户 / 注册账号", "ex": "It only took five minutes to open an account online."}, {"id": 240, "en": "close a deal", "cn": "谈成交易 / 敲定合作", "ex": "They finally closed the deal after months of talks."}, {"id": 241, "en": "sign a contract", "cn": "签合同", "ex": "We're ready to sign the contract early next week."}, {"id": 242, "en": "renew a lease", "cn": "续租约", "ex": "Are you planning to renew your lease this year?"}, {"id": 243, "en": "break a lease", "cn": "提前退租 / 毁约", "ex": "Breaking a lease early usually costs a month's rent."}, {"id": 244, "en": "rent a car", "cn": "租车", "ex": "Let's rent a car at the airport so we can explore."}, {"id": 245, "en": "fill up the tank", "cn": "把油箱加满", "ex": "We should fill up the tank before hitting the highway."}, {"id": 246, "en": "change a tire", "cn": "换轮胎", "ex": "Luckily he knew how to change a flat tire."}, {"id": 247, "en": "pack a bag", "cn": "收拾行李", "ex": "I still need to pack a bag for tomorrow's trip."}, {"id": 248, "en": "check a bag", "cn": "托运行李", "ex": "I'm just bringing a carry-on so I don't have to check a bag."}, {"id": 249, "en": "board a plane", "cn": "登机", "ex": "They're about to start boarding the plane."}, {"id": 250, "en": "clear customs", "cn": "过海关", "ex": "It took almost an hour to clear customs at LAX."}, {"id": 251, "en": "reach a decision", "cn": "达成决定", "ex": "We should be able to reach a decision by Friday."}, {"id": 252, "en": "reach an agreement", "cn": "达成一致", "ex": "Both sides finally reached an agreement on pricing."}, {"id": 253, "en": "reach a compromise", "cn": "达成折中方案", "ex": "Let's see if we can reach a fair compromise here."}, {"id": 254, "en": "draw a conclusion", "cn": "得出结论", "ex": "It's too early to draw any conclusions from one test."}, {"id": 255, "en": "draw the line", "cn": "划定底线 / 到此为止", "ex": "I'm flexible, but I draw the line at weekend calls."}, {"id": 256, "en": "cross the line", "cn": "越界 / 做得太过分", "ex": "That comment really crossed the line."}, {"id": 257, "en": "change one's mind", "cn": "改变主意", "ex": "Let me know if you change your mind about joining us."}, {"id": 258, "en": "make up one's mind", "cn": "下定决心 / 拿定主意", "ex": "I still haven't made up my mind between the two options."}, {"id": 259, "en": "ease one's mind", "cn": "让人安心 / 放下心来", "ex": "Getting that confirmation email really eased my mind."}, {"id": 260, "en": "slip one's mind", "cn": "一时忘了 / 没记起来", "ex": "Oh no, that completely slipped my mind!"}, {"id": 261, "en": "clear one's head", "cn": "透透气 / 清清脑子", "ex": "I'm going for a short walk to clear my head."}, {"id": 262, "en": "speak one's mind", "cn": "直说心里话", "ex": "I appreciate that she always speaks her mind politely."}, {"id": 263, "en": "get the wrong idea", "cn": "误会 / 想岔了", "ex": "Please don't get the wrong idea—I'm happy to help."}, {"id": 264, "en": "reach a consensus", "cn": "达成共识", "ex": "It took two meetings, but we finally reached a consensus."}, {"id": 265, "en": "hold a meeting", "cn": "召开会议", "ex": "Let's hold a brief kickoff meeting Monday morning."}, {"id": 266, "en": "call the shots", "cn": "说了算 / 做主拍板", "ex": "She's the one calling the shots on the new launch."}, {"id": 267, "en": "pull one's weight", "cn": "尽自己的一份力", "ex": "Everyone on this project pulls their own weight."}, {"id": 268, "en": "carry the weight", "cn": "扛起担子 / 承担压力", "ex": "He's been carrying most of the weight since July."}, {"id": 269, "en": "raise the bar", "cn": "提高标准 / 拉高水准", "ex": "Their last release really raised the bar for the industry."}, {"id": 270, "en": "lower expectations", "cn": "降低预期", "ex": "Let's lower expectations a bit for the first prototype."}, {"id": 271, "en": "manage expectations", "cn": "管理预期 / 提前打预防针", "ex": "It helps to manage expectations upfront on timelines."}, {"id": 272, "en": "meet expectations", "cn": "达到预期", "ex": "The product completely met our expectations."}, {"id": 273, "en": "exceed expectations", "cn": "超出预期", "ex": "Attendance exceeded expectations by almost double."}, {"id": 274, "en": "pitch an idea", "cn": "推销想法 / 提案", "ex": "I'm going to pitch a new idea at Monday's meeting."}, {"id": 275, "en": "brainstorm ideas", "cn": "头脑风暴 / 集思广益", "ex": "Let's spend ten minutes brainstorming ideas first."}, {"id": 276, "en": "share a screen", "cn": "共享屏幕", "ex": "Give me one second—I'll share my screen now."}, {"id": 277, "en": "mute one's mic", "cn": "静音麦克风", "ex": "Hey, I think you forgot to unmute your mic."}, {"id": 278, "en": "reschedule a call", "cn": "改期通话 / 重新约会议", "ex": "Could we reschedule our call to tomorrow afternoon?"}, {"id": 279, "en": "set an agenda", "cn": "定会议议程", "ex": "Let's set a quick agenda so we stay focused."}, {"id": 280, "en": "take minutes", "cn": "做会议纪要", "ex": "Who's taking minutes for today's sync?"}, {"id": 281, "en": "assign a task", "cn": "分配任务", "ex": "I'll assign the follow-up tasks in the tracker."}, {"id": 282, "en": "delegate a task", "cn": "委派/授权给别人做", "ex": "Learning to delegate tasks saved me hours each week."}, {"id": 283, "en": "hit a snag", "cn": "碰到小卡壳 / 遇到障碍", "ex": "We hit a small snag with the payment integration."}, {"id": 284, "en": "resolve an issue", "cn": "解决问题", "ex": "Support resolved the issue within ten minutes."}, {"id": 285, "en": "fix a bug", "cn": "修程序漏洞", "ex": "We pushed a quick update to fix that login bug."}, {"id": 286, "en": "run a test", "cn": "跑一遍测试", "ex": "Let's run a quick test before sending it live."}, {"id": 287, "en": "launch a product", "cn": "发布产品", "ex": "They're planning to launch the new version in May."}, {"id": 288, "en": "close the loop", "cn": "形成闭环 / 给个最终交代", "ex": "Just emailing to close the loop on yesterday's request."}, {"id": 289, "en": "touch base", "cn": "简单碰个头 / 同步一下", "ex": "Let's touch base on Friday to see where things stand."}, {"id": 290, "en": "set a goal", "cn": "设定目标", "ex": "It helps to set a realistic goal for each week."}, {"id": 291, "en": "hit a target", "cn": "达成指标 / 完成目标", "ex": "Our team hit every target ahead of schedule."}, {"id": 292, "en": "cut costs", "cn": "削减成本", "ex": "Switching suppliers helped them cut costs by ten percent."}, {"id": 293, "en": "boost morale", "cn": "提振士气", "ex": "Taking Friday afternoon off really boosted team morale."}, {"id": 294, "en": "build trust", "cn": "建立信任", "ex": "Being transparent about delays helps build trust."}, {"id": 295, "en": "earn respect", "cn": "赢得尊重", "ex": "She earned everyone's respect by staying calm under pressure."}, {"id": 296, "en": "gain experience", "cn": "积累经验", "ex": "Internships are a great way to gain hands-on experience."}, {"id": 297, "en": "sharpen a skill", "cn": "打磨/精进技能", "ex": "Practicing ten minutes a day really sharpens your skills."}, {"id": 298, "en": "solve a problem", "cn": "解决难题", "ex": "Let's focus on solving the problem instead of pointing fingers."}, {"id": 299, "en": "find a solution", "cn": "找到解决办法", "ex": "I'm confident we can find a practical solution together."}, {"id": 300, "en": "put one's foot down", "cn": "表明强硬态度 / 坚决不让步", "ex": "Sometimes you just have to put your foot down on scope."}, {"id": 301, "en": "brush one's teeth", "cn": "刷牙", "ex": "Give me two minutes to brush my teeth and I'm ready."}, {"id": 302, "en": "wash one's hands", "cn": "洗手", "ex": "Don't forget to wash your hands before dinner."}, {"id": 303, "en": "iron a shirt", "cn": "熨衬衫", "ex": "I need to iron a shirt before tomorrow's interview."}, {"id": 304, "en": "fold the laundry", "cn": "叠衣服", "ex": "I usually fold the laundry while listening to a podcast."}, {"id": 305, "en": "vacuum the floor", "cn": "用吸尘器吸地", "ex": "Let's vacuum the living room floor before guests arrive."}, {"id": 306, "en": "wipe the counter", "cn": "擦料理台/台面", "ex": "Could you wipe the kitchen counter after cooking?"}, {"id": 307, "en": "sweep the floor", "cn": "扫地", "ex": "I'll sweep the floor real quick—there are crumbs everywhere."}, {"id": 308, "en": "wash the car", "cn": "洗车", "ex": "It's finally sunny, so I'm going to wash the car today."}, {"id": 309, "en": "mow the lawn", "cn": "修剪草坪", "ex": "He usually mows the lawn on Saturday morning."}, {"id": 310, "en": "fix a leak", "cn": "修漏水", "ex": "We called maintenance to fix a leak under the sink."}, {"id": 311, "en": "change a lightbulb", "cn": "换灯泡", "ex": "I need a step stool to change the hallway lightbulb."}, {"id": 312, "en": "hang a picture", "cn": "挂画", "ex": "Let's hang this framed picture above the sofa."}, {"id": 313, "en": "paint a wall", "cn": "刷墙", "ex": "Painting one accent wall completely refreshed the room."}, {"id": 314, "en": "assemble furniture", "cn": "组装家具", "ex": "It took us all afternoon to assemble that bookshelf."}, {"id": 315, "en": "unpack a box", "cn": "拆箱收拾", "ex": "We moved in a week ago and I'm still unpacking boxes."}, {"id": 316, "en": "brew coffee", "cn": "煮/冲咖啡", "ex": "I'll brew a fresh pot of coffee for everyone."}, {"id": 317, "en": "boil water", "cn": "烧水", "ex": "Put the kettle on to boil some water for tea."}, {"id": 318, "en": "preheat the oven", "cn": "预热烤箱", "ex": "First, preheat the oven to 400 degrees."}, {"id": 319, "en": "follow a recipe", "cn": "按食谱做菜", "ex": "I tried to follow a recipe, though I improvised a bit."}, {"id": 320, "en": "prep a meal", "cn": "备餐 / 提前备菜", "ex": "Prepping meals on Sunday saves me so much stress."}, {"id": 321, "en": "pack lunch", "cn": "带午饭", "ex": "I started packing lunch to eat a little healthier."}, {"id": 322, "en": "grab lunch", "cn": "出去吃顿午饭", "ex": "Want to grab lunch around twelve-thirty?"}, {"id": 323, "en": "split an appetizer", "cn": "拼一份开胃菜", "ex": "Should we split an appetizer before our mains?"}, {"id": 324, "en": "pour a drink", "cn": "倒一杯饮料/酒", "ex": "Make yourself at home—let me pour you a drink."}, {"id": 325, "en": "refill a cup", "cn": "续杯 / 把杯子续满", "ex": "Excuse me, could I refill my coffee cup?"}, {"id": 326, "en": "drink water", "cn": "喝水", "ex": "I keep a bottle on my desk to remind myself to drink water."}, {"id": 327, "en": "stretch one's legs", "cn": "站起来活动腿脚", "ex": "Let's stop at the rest area to stretch our legs."}, {"id": 328, "en": "pull a muscle", "cn": "拉伤肌肉", "ex": "I pulled a muscle in my shoulder moving that couch."}, {"id": 329, "en": "twist an ankle", "cn": "崴脚", "ex": "Be careful on the wet stairs so you don't twist an ankle."}, {"id": 330, "en": "get a checkup", "cn": "做体检", "ex": "I try to get an annual checkup every spring."}, {"id": 331, "en": "get a shot", "cn": "打针 / 打疫苗", "ex": "I stopped by the pharmacy to get my flu shot."}, {"id": 332, "en": "fill a prescription", "cn": "凭处方抓药", "ex": "I need to swing by the drugstore to fill a prescription."}, {"id": 333, "en": "take a temperature", "cn": "量体温", "ex": "Let's take your temperature just to be sure."}, {"id": 334, "en": "get stitches", "cn": "缝针", "ex": "He cut his hand cooking and had to get three stitches."}, {"id": 335, "en": "break a bone", "cn": "骨折", "ex": "Luckily, she fell pretty hard but didn't break a bone."}, {"id": 336, "en": "catch the flu", "cn": "得了流感", "ex": "Half the office caught the flu last month."}, {"id": 337, "en": "build stamina", "cn": "提升耐力/体力", "ex": "Swimming twice a week really helped me build stamina."}, {"id": 338, "en": "burn calories", "cn": "消耗热量", "ex": "Walking uphill burns way more calories than you'd think."}, {"id": 339, "en": "lift weights", "cn": "举铁 / 力量训练", "ex": "I started lifting weights three days a week."}, {"id": 340, "en": "hit the gym", "cn": "去健身房锻炼", "ex": "I'm going to hit the gym right after work."}, {"id": 341, "en": "skip a workout", "cn": "跳过一次锻炼", "ex": "Don't feel guilty if you need to skip a workout occasionally."}, {"id": 342, "en": "get enough sleep", "cn": "睡够觉 / 保证睡眠", "ex": "Everything feels easier when you get enough sleep."}, {"id": 343, "en": "pull an all-nighter", "cn": "通宵熬夜", "ex": "I'm way too old to pull an all-nighter anymore."}, {"id": 344, "en": "take a sick day", "cn": "请病假", "ex": "You sound awful—just take a sick day and rest."}, {"id": 345, "en": "call a plumber", "cn": "叫水管工", "ex": "The drain is completely clogged; we need to call a plumber."}, {"id": 346, "en": "call an electrician", "cn": "叫电工", "ex": "That outlet keeps sparking—let's call an electrician."}, {"id": 347, "en": "call a locksmith", "cn": "叫开锁师傅", "ex": "I locked my keys inside and had to call a locksmith."}, {"id": 348, "en": "file a claim", "cn": "提交理赔申请", "ex": "You can file an insurance claim directly through the app."}, {"id": 349, "en": "buy insurance", "cn": "买保险", "ex": "It's worth buying travel insurance for international trips."}, {"id": 350, "en": "pay rent", "cn": "交房租", "ex": "Rent is due on the first, so I always pay rent early."}, {"id": 351, "en": "set a budget", "cn": "定预算", "ex": "Let's set a clear budget before we start shopping."}, {"id": 352, "en": "split the cost", "cn": "平摊费用", "ex": "If we split the cost four ways, it's super reasonable."}, {"id": 353, "en": "cover the cost", "cn": "承担/报销费用", "ex": "The company will cover the cost of your flight and hotel."}, {"id": 354, "en": "foot the bill", "cn": "买单 / 掏腰包承担费用", "ex": "Don't worry, my department is footing the bill for lunch."}, {"id": 355, "en": "check the balance", "cn": "查余额", "ex": "Let me check my account balance before transferring."}, {"id": 356, "en": "transfer money", "cn": "转账", "ex": "I'll transfer the money to you right after dinner."}, {"id": 357, "en": "withdraw cash", "cn": "取现金", "ex": "Let's stop at an ATM to withdraw some cash for the market."}, {"id": 358, "en": "deposit a check", "cn": "存支票", "ex": "You can deposit a check right from your banking app now."}, {"id": 359, "en": "swipe a card", "cn": "刷卡", "ex": "The tap reader is down—just swipe your card instead."}, {"id": 360, "en": "tap a card", "cn": "挥卡/感应支付", "ex": "You can just tap your card or phone right here."}, {"id": 361, "en": "enter a PIN", "cn": "输入密码", "ex": "Go ahead and enter your PIN on the keypad."}, {"id": 362, "en": "apply a coupon", "cn": "使用优惠券", "ex": "Don't forget to apply the coupon code at checkout."}, {"id": 363, "en": "compare prices", "cn": "比价", "ex": "I always compare prices on two or three sites first."}, {"id": 364, "en": "negotiate a price", "cn": "砍价 / 谈价格", "ex": "We managed to negotiate a better price on the used car."}, {"id": 365, "en": "match a price", "cn": "价格匹配/按低价补差", "ex": "Ask if they'll match the online price at the register."}, {"id": 366, "en": "request a refund", "cn": "申请退款", "ex": "The package never arrived, so I requested a refund."}, {"id": 367, "en": "exchange an item", "cn": "换货", "ex": "Can I exchange this sweater for a medium?"}, {"id": 368, "en": "keep the receipt", "cn": "留好小票/收据", "ex": "Keep the receipt just in case it doesn't fit."}, {"id": 369, "en": "write a review", "cn": "写评价", "ex": "They did such a great job I had to write a review."}, {"id": 370, "en": "leave a rating", "cn": "打分 / 留评分", "ex": "Don't forget to leave a five-star rating for the driver."}, {"id": 371, "en": "start a subscription", "cn": "开通订阅", "ex": "I started a monthly coffee subscription last fall."}, {"id": 372, "en": "cancel a subscription", "cn": "取消订阅", "ex": "I'm going through my bank statement to cancel unused subscriptions."}, {"id": 373, "en": "renew a membership", "cn": "续会员", "ex": "Are you planning to renew your gym membership?"}, {"id": 374, "en": "file taxes", "cn": "报税", "ex": "I try to file my taxes in March to avoid the rush."}, {"id": 375, "en": "claim a deduction", "cn": "申报抵扣", "ex": "Ask your accountant if you can claim a home-office deduction."}, {"id": 376, "en": "build credit", "cn": "积累信用分", "ex": "Paying your card off every month is the best way to build credit."}, {"id": 377, "en": "take out a loan", "cn": "申请贷款", "ex": "They took out a small business loan to expand the shop."}, {"id": 378, "en": "pay off a loan", "cn": "还清贷款", "ex": "It felt amazing to finally pay off my student loan."}, {"id": 379, "en": "invest money", "cn": "投资理财", "ex": "I prefer to invest money in simple index funds."}, {"id": 380, "en": "earn interest", "cn": "赚利息", "ex": "At least my savings account earns decent interest now."}, {"id": 381, "en": "restart a computer", "cn": "重启电脑", "ex": "Half the time, restarting your computer fixes the glitch."}, {"id": 382, "en": "update an app", "cn": "更新应用", "ex": "Make sure you update the app to get the new feature."}, {"id": 383, "en": "install software", "cn": "安装软件", "ex": "IT has to approve it before we install new software."}, {"id": 384, "en": "download a file", "cn": "下载文件", "ex": "I'll download the file now so I can read it on the plane."}, {"id": 385, "en": "upload a file", "cn": "上传文件", "ex": "Can you upload the final PDF to the shared drive?"}, {"id": 386, "en": "attach a file", "cn": "添加附件", "ex": "Oops, I forgot to attach the file—sending it now."}, {"id": 387, "en": "forward an email", "cn": "转发邮件", "ex": "Could you forward that confirmation email to me?"}, {"id": 388, "en": "delete a message", "cn": "删除消息", "ex": "I accidentally deleted the message with the gate code."}, {"id": 389, "en": "reset a password", "cn": "重置密码", "ex": "I forgot my login again and had to reset my password."}, {"id": 390, "en": "clear the cache", "cn": "清理缓存", "ex": "Try clearing your browser cache and refreshing the page."}, {"id": 391, "en": "book a hotel", "cn": "订酒店", "ex": "Let's book a hotel close to the conference center."}, {"id": 392, "en": "check a schedule", "cn": "查时刻表/日程", "ex": "Let me check the ferry schedule before we head down."}, {"id": 393, "en": "hail a cab", "cn": "招手拦出租车", "ex": "It's easy to hail a cab right outside the hotel."}, {"id": 394, "en": "rent a bike", "cn": "租自行车", "ex": "We rented bikes and rode along the waterfront all morning."}, {"id": 395, "en": "renew a passport", "cn": "换发/续期护照", "ex": "Check your expiration date—it takes weeks to renew a passport."}, {"id": 396, "en": "get a visa", "cn": "办签证", "ex": "Make sure you check whether you need to get a visa first."}, {"id": 397, "en": "exchange currency", "cn": "换外币", "ex": "You usually get a better rate than exchanging currency at the airport."}, {"id": 398, "en": "show an ID", "cn": "出示证件", "ex": "You'll need to show a photo ID at the front desk."}, {"id": 399, "en": "claim luggage", "cn": "领取托运行李", "ex": "Let's head to carousel four to claim our luggage."}, {"id": 400, "en": "miss a connection", "cn": "错过转机/换乘", "ex": "Our first flight was delayed, so we missed our connection."}, {"id": 401, "en": "make friends", "cn": "交朋友", "ex": "Joining a local club is an easy way to make friends."}, {"id": 402, "en": "make small talk", "cn": "寒暄 / 闲聊几句", "ex": "I'm not great at making small talk at big events."}, {"id": 403, "en": "host a party", "cn": "办聚会/做东请客", "ex": "They're hosting a small housewarming party on Saturday."}, {"id": 404, "en": "throw a party", "cn": "举办派对", "ex": "We threw a surprise party for my mom's sixtieth birthday."}, {"id": 405, "en": "attend a wedding", "cn": "参加婚礼", "ex": "I'm flying to Chicago next month to attend a wedding."}, {"id": 406, "en": "send an invite", "cn": "发邀请", "ex": "I'll send a calendar invite once everyone confirms."}, {"id": 407, "en": "accept an invitation", "cn": "接受邀请", "ex": "We'd love to accept your invitation for Sunday dinner."}, {"id": 408, "en": "decline an invitation", "cn": "婉拒邀请", "ex": "I had to politely decline the invitation because of work."}, {"id": 409, "en": "bring a gift", "cn": "带份礼物", "ex": "Should we bring a small host gift, like a bottle of wine?"}, {"id": 410, "en": "wrap a gift", "cn": "包礼物", "ex": "I still need to wrap her gift before the party."}, {"id": 411, "en": "send a thank-you note", "cn": "发感谢信/感谢卡", "ex": "It's a nice touch to send a thank-you note after an interview."}, {"id": 412, "en": "wish someone luck", "cn": "祝某人好运", "ex": "Just wanted to text and wish you luck today!"}, {"id": 413, "en": "give someone a hug", "cn": "拥抱一下", "ex": "Come here and give me a hug—it's been forever."}, {"id": 414, "en": "shake hands", "cn": "握手", "ex": "We shook hands and wrapped up the meeting on a high note."}, {"id": 415, "en": "make eye contact", "cn": "进行眼神交流", "ex": "Making natural eye contact shows you're actually listening."}, {"id": 416, "en": "read the room", "cn": "察言观色 / 看清场合气氛", "ex": "He really needs to learn how to read the room."}, {"id": 417, "en": "break the silence", "cn": "打破沉默", "ex": "Nobody knew what to say until Maya broke the silence."}, {"id": 418, "en": "clear the air", "cn": "摊开说清楚 / 消除隔阂", "ex": "I'm glad we sat down to clear the air."}, {"id": 419, "en": "bury the hatchet", "cn": "冰释前嫌 / 言归于好", "ex": "After years of tension, they finally buried the hatchet."}, {"id": 420, "en": "mend fences", "cn": "修复关系", "ex": "He reached out to mend fences with his old business partner."}, {"id": 421, "en": "bridge the gap", "cn": "弥合差距/分歧", "ex": "A quick workshop helped bridge the gap between the two teams."}, {"id": 422, "en": "find common ground", "cn": "找到共同点", "ex": "Even when we disagree, we usually find common ground."}, {"id": 423, "en": "build a connection", "cn": "建立联系/默契", "ex": "It takes time to build a genuine connection with people."}, {"id": 424, "en": "build rapport", "cn": "建立融洽信任关系", "ex": "Chatting for five minutes before pitching helps build rapport."}, {"id": 425, "en": "break trust", "cn": "破坏信任", "ex": "Hiding bad news is the fastest way to break trust."}, {"id": 426, "en": "keep one's word", "cn": "说话算数", "ex": "If she says she'll be there, she keeps her word."}, {"id": 427, "en": "break a promise", "cn": "食言 / 违背承诺", "ex": "I hate breaking a promise, so I try not to overcommit."}, {"id": 428, "en": "hurt someone's feelings", "cn": "伤某人的心", "ex": "I didn't mean to hurt your feelings with that comment."}, {"id": 429, "en": "spare someone's feelings", "cn": "顾及对方感受", "ex": "I softened the feedback to spare his feelings."}, {"id": 430, "en": "lift someone's spirits", "cn": "让某人振作/开心起来", "ex": "Getting outside in the sun really lifted my spirits."}, {"id": 431, "en": "vent frustration", "cn": "发泄一下不满/委屈", "ex": "Sometimes you just need five minutes to vent your frustration."}, {"id": 432, "en": "relieve stress", "cn": "缓解压力", "ex": "Cooking after work helps me relieve stress."}, {"id": 433, "en": "blow off steam", "cn": "散散心 / 释放压力", "ex": "Let's go play basketball to blow off some steam."}, {"id": 434, "en": "lose sleep", "cn": "失眠 / 愁得睡不着", "ex": "Don't lose sleep over a tiny typo in the newsletter."}, {"id": 435, "en": "face reality", "cn": "面对现实", "ex": "At some point, we have to face reality and adjust the plan."}, {"id": 436, "en": "face the facts", "cn": "正视事实", "ex": "Let's face the facts—we need more time to do this right."}, {"id": 437, "en": "accept the truth", "cn": "接受事实", "ex": "It wasn't easy, but he finally accepted the truth."}, {"id": 438, "en": "admit a mistake", "cn": "承认错误", "ex": "People respect you more when you admit a mistake quickly."}, {"id": 439, "en": "own a mistake", "cn": "主动承担失误", "ex": "She owned the mistake right away and proposed a fix."}, {"id": 440, "en": "learn a lesson", "cn": "吸取教训", "ex": "I definitely learned my lesson about backing up files."}, {"id": 441, "en": "hold an opinion", "cn": "持有某种看法", "ex": "Everyone's entitled to hold their own opinion."}, {"id": 442, "en": "voice an opinion", "cn": "表达看法", "ex": "Feel free to voice your opinion during the review."}, {"id": 443, "en": "share a thought", "cn": "分享一个想法", "ex": "Can I share a quick thought before we wrap up?"}, {"id": 444, "en": "ask a question", "cn": "提一个问题", "ex": "Never hesitate to ask a question if something's unclear."}, {"id": 445, "en": "answer a question", "cn": "回答问题", "ex": "Thanks for answering my question so clearly."}, {"id": 446, "en": "dodge a question", "cn": "回避问题 / 打太极", "ex": "He totally dodged the question about next year's pricing."}, {"id": 447, "en": "prove a point", "cn": "证明观点 / 较真证明", "ex": "I'm not trying to prove a point—I just want it to work."}, {"id": 448, "en": "win an argument", "cn": "争赢 / 占上风", "ex": "Sometimes it's better to stay kind than win an argument."}, {"id": 449, "en": "settle an argument", "cn": "平息争论 / 解决分歧", "ex": "Let's look it up and settle this argument once and for all."}, {"id": 450, "en": "end a conversation", "cn": "礼貌结束对话", "ex": "I wasn't sure how to politely end the conversation."}, {"id": 451, "en": "update a resume", "cn": "更新简历", "ex": "I like to update my resume once a year just to stay ready."}, {"id": 452, "en": "submit an application", "cn": "提交申请", "ex": "Make sure you submit your application before midnight."}, {"id": 453, "en": "land a job", "cn": "拿到工作录用", "ex": "She landed a great job in product design last month."}, {"id": 454, "en": "ace an interview", "cn": "面试表现极佳", "ex": "You're super prepared—you're going to ace the interview."}, {"id": 455, "en": "negotiate a salary", "cn": "谈薪资", "ex": "Always do your market research before negotiating a salary."}, {"id": 456, "en": "accept an offer", "cn": "接受录用/报价", "ex": "He accepted the offer and starts on the first of the month."}, {"id": 457, "en": "decline an offer", "cn": "拒绝录用/报价", "ex": "She decided to decline the offer and wait for a better fit."}, {"id": 458, "en": "quit a job", "cn": "辞职", "ex": "He saved up for a year before quitting his job to freelance."}, {"id": 459, "en": "switch careers", "cn": "转行", "ex": "More people are switching careers in their thirties now."}, {"id": 460, "en": "start a business", "cn": "创业 / 开公司", "ex": "They started a small coffee roasting business together."}, {"id": 461, "en": "run a business", "cn": "经营生意/公司", "ex": "Running a small business teaches you to wear every hat."}, {"id": 462, "en": "grow a business", "cn": "把业务做大", "ex": "Word of mouth is still the best way to grow a local business."}, {"id": 463, "en": "build a brand", "cn": "打造品牌", "ex": "Consistency matters a lot when you're building a brand."}, {"id": 464, "en": "attract customers", "cn": "吸引客户", "ex": "Clean design and clear pricing attract customers naturally."}, {"id": 465, "en": "retain customers", "cn": "留住老客户", "ex": "Good support is the easiest way to retain customers."}, {"id": 466, "en": "conduct an interview", "cn": "主持面试 / 做访谈", "ex": "I have to conduct two candidate interviews this afternoon."}, {"id": 467, "en": "hire a candidate", "cn": "录用候选人", "ex": "We're hoping to hire a strong candidate by next month."}, {"id": 468, "en": "train a new hire", "cn": "带新人 / 培训新员工", "ex": "I'm spending this week training a new hire on our workflow."}, {"id": 469, "en": "lead a team", "cn": "带团队", "ex": "She's been leading a team of twelve engineers since May."}, {"id": 470, "en": "manage a project", "cn": "管理项目", "ex": "Clear milestones make it much easier to manage a project."}, {"id": 471, "en": "track progress", "cn": "追踪进度", "ex": "Let's use a simple sheet to track progress each Friday."}, {"id": 472, "en": "hit a milestone", "cn": "达成关键节点", "ex": "We hit a major milestone when the beta went live."}, {"id": 473, "en": "miss a deadline", "cn": "错过截止日期", "ex": "Let's flag blockers early so we don't miss the deadline."}, {"id": 474, "en": "extend a deadline", "cn": "延长截止日期", "ex": "They agreed to extend the deadline by three business days."}, {"id": 475, "en": "shift priorities", "cn": "调整优先级", "ex": "We had to shift priorities after the client moved the date."}, {"id": 476, "en": "set expectations", "cn": "提前设定预期", "ex": "Good onboarding sets clear expectations from day one."}, {"id": 477, "en": "draft a proposal", "cn": "起草方案/提案", "ex": "I'll draft a short proposal and share it by noon."}, {"id": 478, "en": "review a draft", "cn": "审阅初稿", "ex": "Could you review the first draft before I send it out?"}, {"id": 479, "en": "approve a budget", "cn": "审批预算", "ex": "Finance approved the Q3 budget yesterday afternoon."}, {"id": 480, "en": "cut the budget", "cn": "削减预算", "ex": "We had to cut the travel budget by twenty percent."}, {"id": 481, "en": "allocate resources", "cn": "分配资源", "ex": "Let's allocate more resources to fixing the core flow."}, {"id": 482, "en": "gather data", "cn": "收集数据", "ex": "We need a few more weeks to gather reliable data."}, {"id": 483, "en": "analyze data", "cn": "分析数据", "ex": "Once we analyze the data, the next step will be obvious."}, {"id": 484, "en": "spot a trend", "cn": "敏锐发现趋势", "ex": "She was the first to spot the trend in mobile signups."}, {"id": 485, "en": "spot an error", "cn": "发现错误", "ex": "Good eye—I'm glad you spotted that error in row four."}, {"id": 486, "en": "catch a mistake", "cn": "及时揪出失误", "ex": "Always read it aloud to catch silly mistakes."}, {"id": 487, "en": "flag an issue", "cn": "标记/提示问题", "ex": "Thanks for flagging that issue before launch day."}, {"id": 488, "en": "escalate an issue", "cn": "把问题升级上报", "ex": "If it isn't fixed by noon, we'll need to escalate the issue."}, {"id": 489, "en": "conduct a survey", "cn": "做问卷调研", "ex": "Let's conduct a quick three-question survey after the event."}, {"id": 490, "en": "collect feedback", "cn": "收集反馈", "ex": "We're collecting user feedback all week before updating."}, {"id": 491, "en": "implement a change", "cn": "落地一项改动", "ex": "It only took a day to implement the layout change."}, {"id": 492, "en": "test a theory", "cn": "验证一个猜想", "ex": "Let's run a small experiment to test that theory."}, {"id": 493, "en": "weigh the pros and cons", "cn": "权衡利弊", "ex": "Take the weekend to weigh the pros and cons."}, {"id": 494, "en": "weigh one's options", "cn": "权衡各个选项", "ex": "I'm still weighing my options before signing anything."}, {"id": 495, "en": "explore options", "cn": "探索可行方案", "ex": "Let's explore a few cheaper options first."}, {"id": 496, "en": "narrow down the options", "cn": "缩小选择范围", "ex": "We narrowed down the options to two neighborhoods."}, {"id": 497, "en": "seal the deal", "cn": "彻底拍板成交", "ex": "The extra warranty really sealed the deal for me."}, {"id": 498, "en": "take ownership", "cn": "主动担当负责", "ex": "I love working with people who take ownership of their work."}, {"id": 499, "en": "take initiative", "cn": "主动作为 / 积极牵头", "ex": "She took initiative and reorganized the whole folder."}, {"id": 500, "en": "make an impression", "cn": "留下深刻印象", "ex": "Showing up prepared always makes a great impression."}, {"id": 501, "en": "calm one's nerves", "cn": "平复紧张情绪", "ex": "A short walk outside really helped calm my nerves before the talk."}, {"id": 502, "en": "boost one's mood", "cn": "提振心情", "ex": "Listening to upbeat music always boosts my mood on a gray day."}, {"id": 503, "en": "boost one's confidence", "cn": "增强自信", "ex": "Finishing that first project solo really boosted my confidence."}, {"id": 504, "en": "lose one's confidence", "cn": "失去信心", "ex": "Don't lose your confidence just because one draft got rejected."}, {"id": 505, "en": "gain confidence", "cn": "建立自信", "ex": "She gained a lot of confidence after leading a few team demos."}, {"id": 506, "en": "keep one's composure", "cn": "保持镇定", "ex": "He kept his composure even when the client started raising his voice."}, {"id": 507, "en": "lose one's composure", "cn": "情绪失控 / 失态", "ex": "I almost lost my composure when the system crashed right before the demo."}, {"id": 508, "en": "hide one's feelings", "cn": "隐藏情绪", "ex": "He's never been very good at hiding his feelings."}, {"id": 509, "en": "bottle up emotions", "cn": "把情绪憋在心里", "ex": "Bottling up your emotions only makes the stress hit harder later."}, {"id": 510, "en": "express one's feelings", "cn": "表达内心感受", "ex": "It took me a while to learn how to express my feelings calmly."}, {"id": 511, "en": "face a fear", "cn": "直面恐惧", "ex": "Signing up for that speaking club was my way of facing a fear."}, {"id": 512, "en": "overcome a fear", "cn": "克服恐惧", "ex": "She finally overcame her fear of driving on the highway."}, {"id": 513, "en": "conquer a fear", "cn": "战胜恐惧", "ex": "You don't conquer a fear overnight—you take it one small step at a time."}, {"id": 514, "en": "hold back tears", "cn": "忍住眼泪", "ex": "I was trying so hard to hold back tears during her farewell speech."}, {"id": 515, "en": "shed tears", "cn": "落泪", "ex": "Nobody expected him to shed tears at a retirement dinner."}, {"id": 516, "en": "heave a sigh", "cn": "长叹一口气", "ex": "She heaved a sigh of relief once the flight finally landed."}, {"id": 517, "en": "breathe a sigh of relief", "cn": "松一口气", "ex": "We all breathed a sigh of relief when the test results came back normal."}, {"id": 518, "en": "take a deep breath", "cn": "深吸一口气", "ex": "Take a deep breath and read the email again before replying."}, {"id": 519, "en": "hold one's breath", "cn": "屏住呼吸 / 抱太大指望", "ex": "They promised a refund this week, though I'm not holding my breath."}, {"id": 520, "en": "recharge one's batteries", "cn": "给自己充电 / 恢复精力", "ex": "I need a quiet weekend at home to recharge my batteries."}, {"id": 521, "en": "clear one's mind", "cn": "清空思绪 / 静心", "ex": "An early morning run is the best way for me to clear my mind."}, {"id": 522, "en": "give peace of mind", "cn": "让人安心 / 吃定心丸", "ex": "Having a solid backup copy really gives me peace of mind."}, {"id": 523, "en": "ease tension", "cn": "缓和紧张气氛", "ex": "A light joke at the start helped ease the tension in the room."}, {"id": 524, "en": "manage stress", "cn": "管理压力", "ex": "Daily walks are my simplest way to manage stress during busy weeks."}, {"id": 525, "en": "handle pressure", "cn": "扛住压力", "ex": "She handles pressure remarkably well when deadlines pile up."}, {"id": 526, "en": "feel the pressure", "cn": "感受到压力", "ex": "We're definitely starting to feel the pressure as launch day gets closer."}, {"id": 527, "en": "take the pressure off", "cn": "减轻压力", "ex": "Splitting the prep work really took the pressure off me."}, {"id": 528, "en": "take a load off", "cn": "卸下负担 / 歇口气", "ex": "Come on in, sit down, and take a load off."}, {"id": 529, "en": "lose hope", "cn": "失去希望", "ex": "Even after three rejections, he never lost hope."}, {"id": 530, "en": "hold out hope", "cn": "抱有一丝希望", "ex": "I'm still holding out hope that we can get tickets at the door."}, {"id": 531, "en": "raise one's hopes", "cn": "抱太大期待 / 吊高胃口", "ex": "I don't want to raise your hopes until the offer is in writing."}, {"id": 532, "en": "shatter a dream", "cn": "打破梦想", "ex": "That sudden injury nearly shattered his dream of running a marathon."}, {"id": 533, "en": "nurture a dream", "cn": "怀揣梦想", "ex": "She quietly nurtured a dream of opening a small bakery for years."}, {"id": 534, "en": "harbor doubts", "cn": "心存疑虑", "ex": "A few team members still harbor doubts about the new timeline."}, {"id": 535, "en": "ease someone's worries", "cn": "打消某人的顾虑", "ex": "Walking through the numbers together really eased her worries."}, {"id": 536, "en": "put someone's mind at ease", "cn": "让某人放心", "ex": "Thanks for texting me when you landed—that really put my mind at ease."}, {"id": 537, "en": "shake off a feeling", "cn": "摆脱某种情绪", "ex": "I couldn't shake off the feeling that I was forgetting something."}, {"id": 538, "en": "let off steam", "cn": "发泄一下 / 释放郁闷", "ex": "He went to the batting cage after work to let off some steam."}, {"id": 539, "en": "take it personally", "cn": "往心里去 / 针对自己", "ex": "Please don't take it personally—he's just stressed about the audit."}, {"id": 540, "en": "take it easy", "cn": "放轻松 / 别太拼", "ex": "You've been working nonstop all week; take it easy this Sunday."}, {"id": 541, "en": "take heart", "cn": "振作起来 / 感到欣慰", "ex": "Take heart—the toughest part of the transition is already behind us."}, {"id": 542, "en": "lose heart", "cn": "灰心丧气", "ex": "It's easy to lose heart when progress feels invisible for a few weeks."}, {"id": 543, "en": "keep one's chin up", "cn": "保持乐观 / 别气馁", "ex": "Keep your chin up—better opportunities are right around the corner."}, {"id": 544, "en": "keep one's spirits up", "cn": "保持好心态", "ex": "Calling friends every evening helped keep my spirits up while sick."}, {"id": 545, "en": "dampen someone's spirits", "cn": "扫兴 / 泼冷水", "ex": "The nonstop rain didn't dampen anyone's spirits at the outdoor concert."}, {"id": 546, "en": "brighten someone's day", "cn": "让某人一天心情变好", "ex": "That handwritten thank-you card really brightened my day."}, {"id": 547, "en": "ruin someone's day", "cn": "毁了某人的好心情", "ex": "Getting a flat tire on a Monday morning can really ruin your day."}, {"id": 548, "en": "make someone's day", "cn": "让某人开心一整天", "ex": "Hearing you enjoyed the book honestly made my day."}, {"id": 549, "en": "find inner peace", "cn": "找到内心的平静", "ex": "Spending twenty minutes offline each morning helps me find inner peace."}, {"id": 550, "en": "protect one's peace", "cn": "保护自己的能量 / 远离内耗", "ex": "Sometimes turning down extra drama is just how you protect your peace."}, {"id": 551, "en": "trust one's gut", "cn": "相信自己的直觉", "ex": "The numbers looked fine, but I trusted my gut and passed on the deal."}, {"id": 552, "en": "follow one's instinct", "cn": "顺从本能 / 直觉", "ex": "When something feels off in an interview, follow your instinct."}, {"id": 553, "en": "use one's judgment", "cn": "自行判断", "ex": "I won't micromanage this—just use your best judgment."}, {"id": 554, "en": "cloud one's judgment", "cn": "蒙蔽判断力", "ex": "Exhaustion can really cloud your judgment during big negotiations."}, {"id": 555, "en": "sharpen one's focus", "cn": "提高专注力", "ex": "Turning off phone alerts for two hours really sharpens my focus."}, {"id": 556, "en": "lose focus", "cn": "走神 / 失去专注", "ex": "I tend to lose focus right after a heavy lunch."}, {"id": 557, "en": "keep one's focus", "cn": "保持专注", "ex": "Let's keep our focus on the core feature for this release."}, {"id": 558, "en": "shift one's focus", "cn": "转移重心", "ex": "Once the move is done, I'll shift my focus back to studying."}, {"id": 559, "en": "gain perspective", "cn": "看清全局 / 获得新视角", "ex": "Taking a week away from the project helped me gain some perspective."}, {"id": 560, "en": "lose perspective", "cn": "钻牛角尖 / 失去大局观", "ex": "When you stare at tiny details all day, it's easy to lose perspective."}, {"id": 561, "en": "keep things in perspective", "cn": "客观理性地看待", "ex": "Missing one train is annoying, but let's keep things in perspective."}, {"id": 562, "en": "connect the dots", "cn": "把线索串联起来", "ex": "Once I read both emails side by side, I finally connected the dots."}, {"id": 563, "en": "read between the lines", "cn": "听出弦外之音", "ex": "She didn't say no directly, but if you read between the lines, she's hesitant."}, {"id": 564, "en": "jump to conclusions", "cn": "过早下结论", "ex": "Let's hear his side of the story before jumping to conclusions."}, {"id": 565, "en": "form an opinion", "cn": "形成看法", "ex": "I need to read the full report before I form an opinion."}, {"id": 566, "en": "challenge an assumption", "cn": "质疑一个假设", "ex": "Good teammates aren't afraid to challenge an outdated assumption."}, {"id": 567, "en": "question a decision", "cn": "质疑一项决定", "ex": "I'm not questioning your decision—I just want to understand the reasoning."}, {"id": 568, "en": "rethink a plan", "cn": "重新审视计划", "ex": "With prices climbing this fast, we may need to rethink our travel plan."}, {"id": 569, "en": "reconsider an offer", "cn": "重新考虑提议", "ex": "Let me know if you ever decide to reconsider our offer."}, {"id": 570, "en": "weigh the risks", "cn": "权衡风险", "ex": "Before quitting your day job, carefully weigh the financial risks."}, {"id": 571, "en": "weigh the trade-offs", "cn": "权衡取舍", "ex": "Every apartment has compromises, so you just have to weigh the trade-offs."}, {"id": 572, "en": "assess the situation", "cn": "评估局势", "ex": "Give me five minutes to assess the situation before we call support."}, {"id": 573, "en": "evaluate an option", "cn": "评估一个选项", "ex": "We should evaluate at least three vendors before picking one."}, {"id": 574, "en": "spot a pattern", "cn": "发现规律", "ex": "After logging my sleep for a month, I started to spot a clear pattern."}, {"id": 575, "en": "spot a flaw", "cn": "发现漏洞", "ex": "She spotted a major flaw in the schedule within two minutes."}, {"id": 576, "en": "catch a detail", "cn": "注意到细节", "ex": "Good thing you caught that detail before we sent the contract out."}, {"id": 577, "en": "miss a detail", "cn": "漏掉细节", "ex": "I was rushing and completely missed an important detail in the footnote."}, {"id": 578, "en": "overlook a factor", "cn": "忽略一个因素", "ex": "We overlooked the shipping time when estimating the launch date."}, {"id": 579, "en": "take something into account", "cn": "把……考虑进去", "ex": "Make sure you take rush-hour traffic into account when leaving."}, {"id": 580, "en": "bear something in mind", "cn": "把……记在心里", "ex": "Bear in mind that the store closes early on Sundays."}, {"id": 581, "en": "keep an open mind", "cn": "保持开放心态", "ex": "I wasn't sure about the redesign at first, but I'm keeping an open mind."}, {"id": 582, "en": "broaden one's horizons", "cn": "开阔眼界", "ex": "Living abroad for a year really broadened my horizons."}, {"id": 583, "en": "refresh one's memory", "cn": "唤起记忆 / 温习一下", "ex": "Can you refresh my memory on what we decided last Tuesday?"}, {"id": 584, "en": "jog someone's memory", "cn": "提醒某人想起来", "ex": "Seeing the old photo finally jogged my memory about his name."}, {"id": 585, "en": "rack one's brain", "cn": "绞尽脑汁", "ex": "I've been racking my brain all morning trying to remember that song title."}, {"id": 586, "en": "wrap one's head around", "cn": "理解 / 想明白", "ex": "It took me a few days to wrap my head around the new tax rules."}, {"id": 587, "en": "make sense of", "cn": "弄懂 / 理解", "ex": "I'm still trying to make sense of the instructions that came in the box."}, {"id": 588, "en": "get the picture", "cn": "明白大概情况", "ex": "You don't need to explain every step—I get the picture."}, {"id": 589, "en": "see the big picture", "cn": "看到大局", "ex": "Stepping back helped everyone see the big picture instead of small hiccups."}, {"id": 590, "en": "miss the mark", "cn": "没切中要害 / 跑偏", "ex": "The new ad campaign looked slick, but it really missed the mark."}, {"id": 591, "en": "hit the nail on the head", "cn": "一针见血 / 说中要害", "ex": "You hit the nail on the head—the real issue is communication, not speed."}, {"id": 592, "en": "narrow the gap", "cn": "缩小差距", "ex": "Consistent daily practice really narrows the gap over six months."}, {"id": 593, "en": "strike a balance", "cn": "找到平衡点", "ex": "It's tricky to strike a balance between speed and thoroughness."}, {"id": 594, "en": "find a middle ground", "cn": "找到折中方案", "ex": "Both sides wanted different things, so we worked to find a middle ground."}, {"id": 595, "en": "draw a parallel", "cn": "作类比 / 相提并论", "ex": "She drew an interesting parallel between learning music and learning a language."}, {"id": 596, "en": "draw a distinction", "cn": "加以区分", "ex": "It's helpful to draw a clear distinction between urgent and important tasks."}, {"id": 597, "en": "settle a debate", "cn": "平息争论 / 盖棺定论", "ex": "Checking the official manual quickly settled the debate."}, {"id": 598, "en": "shed light on", "cn": "阐明 / 帮助弄清", "ex": "Her notes really shed light on why the previous rollout stalled."}, {"id": 599, "en": "bring clarity to", "cn": "理清 / 让……清晰", "ex": "Writing the steps down on one page brought instant clarity to the team."}, {"id": 600, "en": "trust the process", "cn": "相信过程 / 稳步推进", "ex": "Results feel slow in month one, so you just have to trust the process."}, {"id": 601, "en": "get a point across", "cn": "把观点表达清楚", "ex": "Using a real example makes it much easier to get your point across."}, {"id": 602, "en": "drive a point home", "cn": "反复强调 / 讲透观点", "ex": "That final chart really drove the point home for leadership."}, {"id": 603, "en": "clarify a point", "cn": "澄清某个观点", "ex": "Let me quickly clarify one point before we move on."}, {"id": 604, "en": "back up a claim", "cn": "用证据支撑说法", "ex": "If you're proposing a budget increase, bring data to back up your claim."}, {"id": 605, "en": "make a case (for)", "cn": "据理力争 / 论证支持", "ex": "She made a compelling case for switching to a four-day sprint."}, {"id": 606, "en": "state one's case", "cn": "陈述理由 / 立场", "ex": "Everyone will get five minutes to state their case openly."}, {"id": 607, "en": "present an argument", "cn": "提出论点", "ex": "He presented a well-structured argument without getting defensive."}, {"id": 608, "en": "counter an argument", "cn": "反驳论点", "ex": "She countered his argument with two concrete customer examples."}, {"id": 609, "en": "raise an objection", "cn": "提出异议", "ex": "Nobody raised an objection when the revised schedule was shared."}, {"id": 610, "en": "address a concern", "cn": "回应顾虑", "ex": "Let's address the security concern right away before going further."}, {"id": 611, "en": "dismiss a concern", "cn": "轻视 / 驳回顾虑", "ex": "You shouldn't dismiss a teammate's concern without hearing them out."}, {"id": 612, "en": "echo a sentiment", "cn": "附和 / 表达同感", "ex": "I just want to echo what Maya said about keeping the scope realistic."}, {"id": 613, "en": "share a perspective", "cn": "分享一个视角", "ex": "Mind if I share a slightly different perspective on this?"}, {"id": 614, "en": "offer insight", "cn": "提供见解", "ex": "Her experience in retail offered valuable insight into customer habits."}, {"id": 615, "en": "drop a name", "cn": "搬出大人物 / 显摆人脉", "ex": "He kept dropping names throughout dinner, which felt a little awkward."}, {"id": 616, "en": "name a price", "cn": "开价", "ex": "If you're selling that old guitar, name a price and I'll think about it."}, {"id": 617, "en": "pop the question", "cn": "求婚", "ex": "He planned a quiet sunset hike to finally pop the question."}, {"id": 618, "en": "make a statement", "cn": "发表声明 / 亮明态度", "ex": "Choosing a bold color for the front door really makes a statement."}, {"id": 619, "en": "deliver a speech", "cn": "发表演讲", "ex": "She delivered a warm, memorable speech at her sister's wedding."}, {"id": 620, "en": "deliver a message", "cn": "传达信息", "ex": "Can you deliver this message to the front desk when you head down?"}, {"id": 621, "en": "relay a message", "cn": "转达口信", "ex": "I'll relay your message to him as soon as he gets out of his call."}, {"id": 622, "en": "pass along a message", "cn": "顺便转告一声", "ex": "Could you pass along a message to Sam about tomorrow's time change?"}, {"id": 623, "en": "spread the word", "cn": "帮忙宣传 / 传开消息", "ex": "We're hosting a neighborhood book swap—please help spread the word."}, {"id": 624, "en": "spill the beans", "cn": "说漏嘴 / 泄露秘密", "ex": "Don't spill the beans about the surprise dinner before Friday."}, {"id": 625, "en": "let the cat out of the bag", "cn": "不小心露馅 / 泄密", "ex": "I accidentally let the cat out of the bag about her promotion."}, {"id": 626, "en": "bite one's tongue", "cn": "忍住不说", "ex": "I had to bite my tongue so I wouldn't start an argument at dinner."}, {"id": 627, "en": "hold one's tongue", "cn": "管住嘴 / 保持沉默", "ex": "Sometimes it's wiser to hold your tongue until everyone cools down."}, {"id": 628, "en": "mince words", "cn": "委婉其辞 / 拐弯抹角", "ex": "She doesn't mince words—you always know exactly where she stands."}, {"id": 629, "en": "sugarcoat the truth", "cn": "粉饰真相 / 报喜不报忧", "ex": "Give it to me straight; you don't need to sugarcoat the truth."}, {"id": 630, "en": "call someone's bluff", "cn": "揭穿某人的虚张声势", "ex": "He threatened to walk away from the deal, so we called his bluff."}, {"id": 631, "en": "call a truce", "cn": "休战 / 暂时讲和", "ex": "We were both tired of arguing, so we called a truce and ordered pizza."}, {"id": 632, "en": "extend an olive branch", "cn": "伸出橄榄枝 / 主动示好", "ex": "Sending that birthday text was her way of extending an olive branch."}, {"id": 633, "en": "smooth over a conflict", "cn": "化解矛盾 / 打圆场", "ex": "A quick one-on-one chat helped smooth over the conflict between them."}, {"id": 634, "en": "defuse a situation", "cn": "缓和紧张局面", "ex": "His calm tone immediately defused a pretty tense situation."}, {"id": 635, "en": "stir the pot", "cn": "煽风点火 / 挑事", "ex": "Don't bring that up again—you're just trying to stir the pot."}, {"id": 636, "en": "add fuel to the fire", "cn": "火上浇油", "ex": "Sending a sarcastic reply will only add fuel to the fire."}, {"id": 637, "en": "burn a bridge", "cn": "过河拆桥 / 断绝后路", "ex": "Even if you leave a tough job, try not to burn any bridges."}, {"id": 638, "en": "set the record straight", "cn": "澄清事实 / 以正视听", "ex": "Let me set the record straight—I never agreed to that deadline."}, {"id": 639, "en": "clear one's name", "cn": "洗清冤屈 / 证明清白", "ex": "The email timestamps quickly cleared his name."}, {"id": 640, "en": "give someone the benefit of the doubt", "cn": "姑且相信某人 / 往好处想", "ex": "She's usually punctual, so let's give her the benefit of the doubt."}, {"id": 641, "en": "hold someone accountable", "cn": "追究某人责任 / 让某人负责", "ex": "A good manager supports the team while still holding everyone accountable."}, {"id": 642, "en": "respect a boundary", "cn": "尊重边界", "ex": "I really appreciate friends who respect boundaries without taking offense."}, {"id": 643, "en": "enforce a boundary", "cn": "守住底线 / 执行边界", "ex": "Setting a rule is easy; enforcing that boundary consistently is the real work."}, {"id": 644, "en": "push someone's buttons", "cn": "故意惹毛某人 / 踩雷", "ex": "He knows exactly how to push my buttons when we debate politics."}, {"id": 645, "en": "rub someone the wrong way", "cn": "让人反感 / 触霉头", "ex": "I can't put my finger on why, but his comment rubbed me the wrong way."}, {"id": 646, "en": "win someone over", "cn": "赢得某人好感 / 说服某人", "ex": "Her honest, no-hype demo quickly won over the skeptical clients."}, {"id": 647, "en": "lose someone's trust", "cn": "失去某人的信任", "ex": "It takes months to earn trust and one careless shortcut to lose it."}, {"id": 648, "en": "regain someone's trust", "cn": "重新赢回信任", "ex": "Following through on small promises is how you slowly regain someone's trust."}, {"id": 649, "en": "earn someone's respect", "cn": "赢得某人的尊重", "ex": "Owning up to the error right away actually earned him everyone's respect."}, {"id": 650, "en": "command respect", "cn": "令人肃然起敬 / 自带威信", "ex": "She speaks quietly, yet she effortlessly commands respect in every room."}, {"id": 651, "en": "nip a problem in the bud", "cn": "把问题扼杀在萌芽状态", "ex": "Checking in weekly helps us nip small misunderstandings in the bud."}, {"id": 652, "en": "tackle an issue", "cn": "着手处理问题", "ex": "Let's tackle the biggest bottleneck first while our energy is high."}, {"id": 653, "en": "address an issue", "cn": "处理 / 解决一个问题", "ex": "Thank you for flagging this—we'll address the issue this afternoon."}, {"id": 654, "en": "pinpoint a cause", "cn": "精准定位原因", "ex": "It took two hours of logs to pinpoint the exact cause of the outage."}, {"id": 655, "en": "trace a problem", "cn": "追查问题根源", "ex": "We traced the problem back to a single expired certificate."}, {"id": 656, "en": "narrow down the cause", "cn": "缩小排查范围", "ex": "Turning off extensions one by one helped narrow down the cause."}, {"id": 657, "en": "rule out a possibility", "cn": "排除一种可能性", "ex": "The mechanic ran a quick scan to rule out a battery issue."}, {"id": 658, "en": "troubleshoot a problem", "cn": "排查故障", "ex": "I spent half an hour troubleshooting a Wi-Fi problem before rebooting the router."}, {"id": 659, "en": "run diagnostics", "cn": "运行诊断检测", "ex": "The tech asked me to run diagnostics before sending the laptop in."}, {"id": 660, "en": "patch a flaw", "cn": "修补漏洞", "ex": "They pushed an overnight update to patch a minor security flaw."}, {"id": 661, "en": "apply a fix", "cn": "应用修复方案", "ex": "Once we apply the fix, the checkout page should load normally again."}, {"id": 662, "en": "find a workaround", "cn": "找到变通办法", "ex": "Until the vendor updates the app, we found a quick CSV workaround."}, {"id": 663, "en": "do damage control", "cn": "做危机公关 / 止损补救", "ex": "After the broken link went out, the team jumped straight into damage control."}, {"id": 664, "en": "cut one's losses", "cn": "及时止损", "ex": "After three months with zero traction, we decided to cut our losses."}, {"id": 665, "en": "weather a storm", "cn": "渡过难关", "ex": "Having an emergency fund helped the shop weather a slow winter storm."}, {"id": 666, "en": "ride out a wave", "cn": "撑过一阵波动", "ex": "We just need to stay steady and ride out this wave of cancellations."}, {"id": 667, "en": "turn the tables", "cn": "扭转局势 / 反客为主", "ex": "A strong second half completely turned the tables in the match."}, {"id": 668, "en": "turn the tide", "cn": "扭转局面", "ex": "That one key partnership helped turn the tide for the whole quarter."}, {"id": 669, "en": "turn a corner", "cn": "迎来转机 / 走出低谷", "ex": "After a rough spring, the business finally feels like it's turning a corner."}, {"id": 670, "en": "hit a wall", "cn": "遇到瓶颈 / 撞墙", "ex": "I always hit a wall around three o'clock if I skip my afternoon walk."}, {"id": 671, "en": "hit a rough patch", "cn": "经历低谷期", "ex": "Every long-term project hits a rough patch at some point."}, {"id": 672, "en": "hit rock bottom", "cn": "跌到谷底", "ex": "Looking back, hitting rock bottom pushed me to rebuild better habits."}, {"id": 673, "en": "overcome a setback", "cn": "走出挫折", "ex": "Talking it through with a mentor helped me overcome the setback faster."}, {"id": 674, "en": "overcome a hurdle", "cn": "跨过一道坎", "ex": "Getting the initial permit was the hardest hurdle to overcome."}, {"id": 675, "en": "clear a hurdle", "cn": "扫清障碍", "ex": "Once we clear this legal hurdle, we can sign the lease."}, {"id": 676, "en": "remove a roadblock", "cn": "清除障碍", "ex": "A good lead spends half their time removing roadblocks for the team."}, {"id": 677, "en": "build a habit", "cn": "养成习惯", "ex": "Linking a new routine to morning coffee makes it easier to build a habit."}, {"id": 678, "en": "kick a habit", "cn": "戒掉坏习惯", "ex": "It took me two tries to finally kick the habit of scrolling in bed."}, {"id": 679, "en": "form a routine", "cn": "建立规律作息", "ex": "Forming a simple evening routine made a huge difference in my sleep."}, {"id": 680, "en": "stick to a routine", "cn": "坚持作息规律", "ex": "Traveling makes it harder to stick to a routine, so I keep mine minimal."}, {"id": 681, "en": "break a routine", "cn": "打破常规", "ex": "Taking a Friday afternoon hike is a great way to break the weekly routine."}, {"id": 682, "en": "set a limit", "cn": "设个上限", "ex": "I set a 30-minute daily limit on short-video apps."}, {"id": 683, "en": "pace oneself", "cn": "掌握好自己的节奏", "ex": "It's a long semester, so pace yourself instead of burning out in week two."}, {"id": 684, "en": "manage one's time", "cn": "管理时间", "ex": "Blocking off focus hours on my calendar helped me manage my time better."}, {"id": 685, "en": "budget one's time", "cn": "合理分配时间", "ex": "Budget your time carefully on the writing section so you can proofread."}, {"id": 686, "en": "carve out time", "cn": "硬挤出时间", "ex": "Even on busy weeks, I try to carve out thirty minutes to read."}, {"id": 687, "en": "free up time", "cn": "腾出时间", "ex": "Automating those weekly invoices freed up two hours every Friday."}, {"id": 688, "en": "buy oneself time", "cn": "给自己争取时间", "ex": "Asking for a short extension bought us enough time to test properly."}, {"id": 689, "en": "run out of steam", "cn": "后劲不足 / 没精力了", "ex": "We started strong, then kind of ran out of steam around five o'clock."}, {"id": 690, "en": "lose momentum", "cn": "失去势头", "ex": "If we pause for three weeks now, the project will lose all its momentum."}, {"id": 691, "en": "build momentum", "cn": "积蓄势头 / 越做越顺", "ex": "Finishing two small wins early really helps build momentum."}, {"id": 692, "en": "keep the momentum going", "cn": "保持势头", "ex": "Great turnout this month—let's keep the momentum going into next quarter."}, {"id": 693, "en": "keep a project on track", "cn": "让项目保持正轨", "ex": "Weekly ten-minute check-ins are enough to keep the project on track."}, {"id": 694, "en": "lose one's way", "cn": "迷失方向", "ex": "Without clear milestones, it's easy for a big redesign to lose its way."}, {"id": 695, "en": "find one's footing", "cn": "站稳脚跟 / 找到感觉", "ex": "It takes most new hires a couple of months to really find their footing."}, {"id": 696, "en": "find one's rhythm", "cn": "找到节奏", "ex": "Once I found my rhythm, writing a thousand words a day felt natural."}, {"id": 697, "en": "hit one's stride", "cn": "进入最佳状态", "ex": "She really hit her stride in the second half of the year."}, {"id": 698, "en": "raise one's game", "cn": "提升自己的水平", "ex": "Working alongside sharper teammates pushed me to raise my game."}, {"id": 699, "en": "push one's limits", "cn": "挑战自身极限", "ex": "Training for a half marathon was a fun way to push my limits."}, {"id": 700, "en": "know one's limits", "cn": "了解自己的底线 / 极限", "ex": "Saying no to a third side project is just knowing your limits."}, {"id": 701, "en": "tidy up a room", "cn": "整理房间", "ex": "Give me ten minutes to tidy up the living room before they arrive."}, {"id": 702, "en": "declutter a space", "cn": "给空间断舍离", "ex": "We spent Saturday morning decluttering the hallway closet."}, {"id": 703, "en": "sort the mail", "cn": "整理信件", "ex": "I usually sort the mail once a week and recycle the flyers."}, {"id": 704, "en": "sort the recycling", "cn": "垃圾分类 / 分拣回收物", "ex": "Don't forget to rinse the jars before you sort the recycling."}, {"id": 705, "en": "load the dishwasher", "cn": "把碗放进洗碗机", "ex": "If you cook tonight, I'll load the dishwasher afterward."}, {"id": 706, "en": "unload the dishwasher", "cn": "把碗从洗碗机拿出来", "ex": "I like unloading the dishwasher while my coffee brews."}, {"id": 707, "en": "make a grocery list", "cn": "列买菜清单", "ex": "Making a quick grocery list keeps me from buying random snacks."}, {"id": 708, "en": "stock the fridge", "cn": "把冰箱补满货", "ex": "We stopped by the market Sunday evening to stock the fridge for the week."}, {"id": 709, "en": "slice bread", "cn": "切面包", "ex": "Could you slice some sourdough bread to go with the soup?"}, {"id": 710, "en": "chop vegetables", "cn": "切菜", "ex": "I'll chop the vegetables if you want to get the pan heated up."}, {"id": 711, "en": "season a dish", "cn": "给菜调味", "ex": "Taste the sauce first before you season the dish with extra salt."}, {"id": 712, "en": "burn dinner", "cn": "把晚饭烧糊了", "ex": "I got distracted by a phone call and nearly burned dinner."}, {"id": 713, "en": "warm up leftovers", "cn": "热剩菜", "ex": "I'm too tired to cook, so I'll just warm up last night's leftovers."}, {"id": 714, "en": "pack leftovers", "cn": "打包剩菜", "ex": "Let's ask the server for a box to pack the leftovers."}, {"id": 715, "en": "pick up groceries", "cn": "顺路买菜", "ex": "I'm going to pick up some groceries on my way home from the gym."}, {"id": 716, "en": "run the dishwasher", "cn": "开洗碗机", "ex": "Let's wait until after dinner to run the dishwasher."}, {"id": 717, "en": "unplug a charger", "cn": "拔掉充电器", "ex": "Remember to unplug your laptop charger before packing it."}, {"id": 718, "en": "reset a router", "cn": "重启路由器", "ex": "When the video freezes, resetting the router fixes it nine times out of ten."}, {"id": 719, "en": "back up files", "cn": "备份文件", "ex": "I back up my important photos and files to an external drive every month."}, {"id": 720, "en": "free up storage", "cn": "清理存储空间", "ex": "Deleting old screen recordings freed up twenty gigabytes of storage."}, {"id": 721, "en": "drain a battery", "cn": "耗光电量", "ex": "Leaving navigation running in the background really drains my phone battery."}, {"id": 722, "en": "save battery", "cn": "省电", "ex": "Turn on low-power mode to save battery until we reach the airport."}, {"id": 723, "en": "catch some sun", "cn": "晒晒太阳", "ex": "Let's grab a bench outside and catch some sun during lunch."}, {"id": 724, "en": "apply sunscreen", "cn": "涂防晒霜", "ex": "Don't forget to apply sunscreen even when it looks overcast."}, {"id": 725, "en": "take one's pulse", "cn": "测脉搏", "ex": "The nurse took my pulse and blood pressure before the doctor came in."}, {"id": 726, "en": "ice a knee", "cn": "冰敷膝盖", "ex": "I always ice my knee for fifteen minutes after a long run."}, {"id": 727, "en": "treat a wound", "cn": "处理伤口", "ex": "Wash it with clean water first before you treat the wound."}, {"id": 728, "en": "ease pain", "cn": "缓解疼痛", "ex": "A warm compress really helped ease the pain in my neck."}, {"id": 729, "en": "build immunity", "cn": "增强免疫力", "ex": "Good sleep and regular exercise do the most to build immunity."}, {"id": 730, "en": "kick a cold", "cn": "彻底摆脱感冒", "ex": "It took me almost ten days to finally kick that winter cold."}, {"id": 731, "en": "catch a cab", "cn": "拦辆出租车", "ex": "It's pouring outside—let's catch a cab instead of walking."}, {"id": 732, "en": "miss an exit", "cn": "错过高速出口", "ex": "We missed our exit because I was busy changing the playlist."}, {"id": 733, "en": "take a detour", "cn": "绕路", "ex": "Road work forced us to take a ten-minute detour through town."}, {"id": 734, "en": "take a shortcut", "cn": "抄近路", "ex": "We can take a shortcut through the park to get there faster."}, {"id": 735, "en": "check the route", "cn": "查路线", "ex": "Let me check the route on Maps to see if there's any traffic."}, {"id": 736, "en": "book a ride", "cn": "打车 / 约车", "ex": "I'll book a ride to the station as soon as we grab our bags."}, {"id": 737, "en": "validate a ticket", "cn": "给停车票/车票盖章验证", "ex": "Ask the cashier to validate your parking ticket so it's free."}, {"id": 738, "en": "pay a toll", "cn": "交过路费", "ex": "You don't need cash anymore—the bridge lets you pay the toll online."}, {"id": 739, "en": "renew a license", "cn": "续期驾照 / 执照", "ex": "I have to go to the DMV next week to renew my driver's license."}, {"id": 740, "en": "request an estimate", "cn": "索要报价 / 估价", "ex": "Always request a written estimate before approving major home repairs."}, {"id": 741, "en": "spot a bargain", "cn": "发现划算的好货", "ex": "She has a great eye for spotting a bargain at weekend markets."}, {"id": 742, "en": "score a deal", "cn": "抢到划算折扣", "ex": "I scored a great deal on winter boots during the off-season sale."}, {"id": 743, "en": "drive a hard bargain", "cn": "很会砍价 / 精明讨价还价", "ex": "He's friendly, but he definitely drives a hard bargain on used cars."}, {"id": 744, "en": "break the bank", "cn": "花大钱 / 破费", "ex": "We're looking for a cozy weekend spot that won't break the bank."}, {"id": 745, "en": "make ends meet", "cn": "维持收支平衡 / 勉强糊口", "ex": "When rent jumped last year, it got a lot harder to make ends meet."}, {"id": 746, "en": "tighten one's belt", "cn": "勒紧裤腰带 / 省吃俭用", "ex": "We're tightening our belts for a few months to save for the trip."}, {"id": 747, "en": "treat oneself", "cn": "犒劳自己", "ex": "After finishing a brutal week, I like to treat myself to a nice dinner."}, {"id": 748, "en": "rack up debt", "cn": "欠下一堆债", "ex": "Using three store cards without tracking them can quickly rack up debt."}, {"id": 749, "en": "pay off a debt", "cn": "还清债务", "ex": "Paying off my student debt felt like a giant weight off my shoulders."}, {"id": 750, "en": "set aside money", "cn": "存出一笔钱", "ex": "I set aside a little money every paycheck for unexpected car repairs."}, {"id": 751, "en": "land a client", "cn": "签下一个客户", "ex": "Landing that first retainer client kept the studio busy all year."}, {"id": 752, "en": "pitch a client", "cn": "向客户提案", "ex": "We're pitching a new client on Thursday morning, so let's polish the deck."}, {"id": 753, "en": "close a sale", "cn": "成交一单", "ex": "Good listening usually does more to close a sale than a pushy script."}, {"id": 754, "en": "meet a quota", "cn": "完成指标", "ex": "The team met its quarterly quota with a week to spare."}, {"id": 755, "en": "set a benchmark", "cn": "设定基准 / 标杆", "ex": "That first launch set a high benchmark for every release after it."}, {"id": 756, "en": "measure performance", "cn": "衡量表现 / 绩效", "ex": "We need clearer metrics to measure performance fairly."}, {"id": 757, "en": "track a metric", "cn": "追踪一项指标", "ex": "Let's track one or two core metrics instead of twenty noisy ones."}, {"id": 758, "en": "streamline a process", "cn": "简化优化流程", "ex": "Moving approvals into one form really streamlined the onboarding process."}, {"id": 759, "en": "automate a workflow", "cn": "把工作流自动化", "ex": "Automating that reporting workflow saved the analyst half a day each week."}, {"id": 760, "en": "document a process", "cn": "把流程写成文档", "ex": "Documenting the handoff process made vacations way less stressful."}, {"id": 761, "en": "hand off a project", "cn": "交接项目", "ex": "Make sure all login notes are updated before you hand off the project."}, {"id": 762, "en": "onboard a client", "cn": "引导新客户上手", "ex": "We built a simple checklist to onboard new clients smoothly."}, {"id": 763, "en": "align priorities", "cn": "对齐优先级", "ex": "A fifteen-minute Monday sync keeps everyone's priorities aligned."}, {"id": 764, "en": "sync calendars", "cn": "同步日程", "ex": "Let's sync our calendars before we lock in the workshop dates."}, {"id": 765, "en": "block off time", "cn": "在日历上划出专注时段", "ex": "I block off two hours every morning for deep work."}, {"id": 766, "en": "clear one's schedule", "cn": "空出日程", "ex": "I'll clear my afternoon schedule so we can finish the prep together."}, {"id": 767, "en": "juggle priorities", "cn": "同时兼顾多项任务", "ex": "Working at a small team means you learn to juggle priorities fast."}, {"id": 768, "en": "wear many hats", "cn": "身兼数职", "ex": "At a five-person startup, everyone ends up wearing many hats."}, {"id": 769, "en": "fill a gap", "cn": "填补空缺", "ex": "Her data background really filled a big gap on our product team."}, {"id": 770, "en": "fill someone's shoes", "cn": "接替某人的位置", "ex": "Alex was a phenomenal mentor—it won't be easy to fill his shoes."}, {"id": 771, "en": "step into a role", "cn": "接任某个角色", "ex": "She stepped into the team lead role without missing a beat."}, {"id": 772, "en": "climb the ladder", "cn": "步步高升 / 职场晋升", "ex": "Not everyone wants to climb the corporate ladder—some prefer craft mastery."}, {"id": 773, "en": "build a network", "cn": "拓展人脉", "ex": "Attending small local meetups is a low-pressure way to build a network."}, {"id": 774, "en": "grow one's network", "cn": "扩大人脉圈", "ex": "Staying helpful after conferences is the best way to grow your network."}, {"id": 775, "en": "call in a favor", "cn": "请人帮一次忙 / 用人情", "ex": "I rarely ask, but I might need to call in a favor for a quick intro."}, {"id": 776, "en": "return a favor", "cn": "还人情 / 投桃报李", "ex": "You helped me move last summer—let me return the favor this weekend."}, {"id": 777, "en": "owe someone a favor", "cn": "欠某人一个人情", "ex": "Thanks for covering my shift today—I really owe you a favor."}, {"id": 778, "en": "pick someone's brain", "cn": "向某人请教取经", "ex": "Could I buy you coffee next week and pick your brain about freelance rates?"}, {"id": 779, "en": "shadow a colleague", "cn": "跟岗观摩同事", "ex": "New reps spend their first week shadowing a senior colleague."}, {"id": 780, "en": "mentor a junior", "cn": "带新人 / 指导初级同事", "ex": "Mentoring a junior teammate actually deepened my own understanding."}, {"id": 781, "en": "give constructive feedback", "cn": "给出建设性反馈", "ex": "Focusing on the work rather than the person makes it easier to give constructive feedback."}, {"id": 782, "en": "take constructive criticism", "cn": "虚心接受建设性批评", "ex": "Learning to take constructive criticism without shutting down is a superpower."}, {"id": 783, "en": "absorb information", "cn": "吸收信息", "ex": "Short daily sessions help your brain absorb new information much better."}, {"id": 784, "en": "retain knowledge", "cn": "记住 / 留存知识", "ex": "Explaining a concept out loud is the fastest way to retain knowledge."}, {"id": 785, "en": "polish a skill", "cn": "打磨提升技能", "ex": "Recording yourself for two minutes a day is a great way to polish speaking skills."}, {"id": 786, "en": "master a skill", "cn": "精通一项技能", "ex": "It takes deliberate, focused reps to truly master a skill."}, {"id": 787, "en": "hone a craft", "cn": "打磨技艺", "ex": "She spent ten years honing her craft as a documentary editor."}, {"id": 788, "en": "develop an eye (for)", "cn": "培养对……的眼光", "ex": "Studying good layouts every week helps you develop an eye for clean design."}, {"id": 789, "en": "build a portfolio", "cn": "打造作品集", "ex": "Even small personal projects can help you build a strong portfolio."}, {"id": 790, "en": "earn a certification", "cn": "考取证书", "ex": "He studied on weekends for three months to earn his cloud certification."}, {"id": 791, "en": "pass an exam", "cn": "通过考试", "ex": "She passed the licensing exam on her very first attempt."}, {"id": 792, "en": "fail an exam", "cn": "考试挂科", "ex": "Failing that practice exam showed me exactly which chapters to review."}, {"id": 793, "en": "submit an assignment", "cn": "提交作业", "ex": "I always try to submit assignments an hour early to avoid tech glitches."}, {"id": 794, "en": "meet a requirement", "cn": "满足要求", "ex": "Double-check that your application meets every listed requirement."}, {"id": 795, "en": "fulfill a commitment", "cn": "履行承诺", "ex": "I'd rather promise less and fulfill every commitment I make."}, {"id": 796, "en": "keep a commitment", "cn": "信守承诺", "ex": "Keeping small commitments to yourself builds real self-trust."}, {"id": 797, "en": "leave a legacy", "cn": "留下长远影响 / 传承", "ex": "Great teachers leave a legacy through the confidence they spark in students."}, {"id": 798, "en": "make a name for oneself", "cn": "闯出名堂", "ex": "She quickly made a name for herself in independent game audio."}, {"id": 799, "en": "pave the way (for)", "cn": "为……铺平道路", "ex": "Those early pilot tests paved the way for the full citywide rollout."}, {"id": 800, "en": "set a precedent", "cn": "开创先例", "ex": "Allowing remote Fridays set a great precedent for flexible scheduling."}];
+
+    const voState = {
+      familiarSet: new Set(),
+      viewMode: 'flash',      // 'flash' | 'list'
+      filter: 'unfamiliar',   // 'unfamiliar' | 'all' | 'familiar'
+      shuffled: false,
+      autoAudio: true,
+      queue: [],
+      cursor: 0,
+      revealed: false
+    };
+
+    function loadVoFamiliarSet() {
+      try {
+        const raw = localStorage.getItem(VO_SPEEDRUN_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        voState.familiarSet = new Set(Array.isArray(arr) ? arr.map(Number).filter(n => n >= 1 && n <= VO_SPEEDRUN_CORPUS.length) : []);
+      } catch (e) {
+        voState.familiarSet = new Set();
+      }
+    }
+
+    function saveVoFamiliarSet() {
+      try {
+        localStorage.setItem(VO_SPEEDRUN_STORAGE_KEY, JSON.stringify(Array.from(voState.familiarSet).sort((a, b) => a - b)));
+      } catch (e) {}
+    }
+
+    function voEscHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function speakVoText(text, btnEl) {
+      if (!text) return;
+      if (typeof speakRawChunk === 'function') {
+        speakRawChunk(text, btnEl || null, 1.0);
+      } else if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+    }
+
+    function updateVoSpeedrunStatsUI() {
+      const total = VO_SPEEDRUN_CORPUS.length;
+      const done = voState.familiarSet.size;
+      const unfam = total - done;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      const hubCnt = document.getElementById('vo-hub-familiar-count');
+      const hubPct = document.getElementById('vo-hub-familiar-pct');
+      const hubBar = document.getElementById('vo-hub-progress-bar');
+      if (hubCnt) hubCnt.textContent = String(done);
+      if (hubPct) hubPct.textContent = pct + '%';
+      if (hubBar) hubBar.style.width = pct + '%';
+
+      const topCnt = document.getElementById('vo-top-familiar-count');
+      const panelTxt = document.getElementById('vo-panel-familiar-text');
+      const panelPct = document.getElementById('vo-panel-progress-pct');
+      const panelBar = document.getElementById('vo-panel-progress-bar');
+      if (topCnt) topCnt.textContent = String(done);
+      if (panelTxt) panelTxt.textContent = `${done} / ${total}`;
+      if (panelPct) panelPct.textContent = pct + '%';
+      if (panelBar) panelBar.style.width = pct + '%';
+
+      const fUnfam = document.getElementById('vo-filter-unfamiliar');
+      const fAll = document.getElementById('vo-filter-all');
+      const fFam = document.getElementById('vo-filter-familiar');
+      if (fUnfam) fUnfam.textContent = `未熟悉 ${unfam}`;
+      if (fAll) fAll.textContent = `全部 ${total}`;
+      if (fFam) fFam.textContent = `已熟悉 ${done}`;
+
+      const activeFilterCls = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold border border-emerald-400/50 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 transition cursor-pointer';
+      const idleFilterCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border border-black/10 dark:border-white/15 bg-white/40 dark:bg-white/[0.04] text-obsidian-sage hover:text-obsidian-ink transition cursor-pointer';
+      if (fUnfam) fUnfam.className = voState.filter === 'unfamiliar' ? activeFilterCls : idleFilterCls;
+      if (fAll) fAll.className = voState.filter === 'all' ? activeFilterCls : idleFilterCls;
+      if (fFam) fFam.className = voState.filter === 'familiar' ? activeFilterCls : idleFilterCls;
+
+      const mFlash = document.getElementById('vo-mode-flash-btn');
+      const mList = document.getElementById('vo-mode-list-btn');
+      const activeModeCls = 'px-3 py-1 rounded-lg text-[11.5px] font-extrabold bg-emerald-500 text-white shadow-sm transition cursor-pointer';
+      const idleModeCls = 'px-3 py-1 rounded-lg text-[11.5px] font-bold text-obsidian-sage hover:text-obsidian-ink transition cursor-pointer';
+      if (mFlash) mFlash.className = voState.viewMode === 'flash' ? activeModeCls : idleModeCls;
+      if (mList) mList.className = voState.viewMode === 'list' ? activeModeCls : idleModeCls;
+
+      const orderBtn = document.getElementById('vo-order-btn');
+      if (orderBtn) {
+        orderBtn.textContent = voState.shuffled ? '🔀 乱序' : '↕ 顺序';
+        orderBtn.classList.toggle('hidden', voState.viewMode !== 'flash');
+      }
+
+      const audioBtn = document.getElementById('vo-audio-toggle-btn');
+      if (audioBtn) {
+        audioBtn.textContent = voState.autoAudio ? '🔊 自动读' : '🔇 静音';
+        audioBtn.className = voState.autoAudio
+          ? 'px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 transition cursor-pointer'
+          : 'px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/[0.06] border border-black/10 dark:border-white/15 text-[11px] font-bold text-obsidian-sage transition cursor-pointer';
+      }
+    }
+
+    function buildVoQueue(preserveCurrentId = null) {
+      let list = VO_SPEEDRUN_CORPUS.filter(item => {
+        const isFam = voState.familiarSet.has(item.id);
+        if (voState.filter === 'unfamiliar') return !isFam;
+        if (voState.filter === 'familiar') return isFam;
+        return true;
+      });
+      if (voState.shuffled) {
+        list = [...list];
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+      voState.queue = list;
+      if (preserveCurrentId !== null) {
+        const idx = list.findIndex(it => it.id === preserveCurrentId);
+        voState.cursor = idx >= 0 ? idx : Math.min(voState.cursor, Math.max(0, list.length - 1));
+      } else {
+        voState.cursor = Math.min(voState.cursor, Math.max(0, list.length - 1));
+      }
+    }
+
+    function openVoSpeedrun() {
+      if (typeof stopAllAudio === 'function') stopAllAudio();
+      loadVoFamiliarSet();
+      const hub = document.getElementById('practice-hub-panel');
+      const abPanel = document.getElementById('practice-ab-panel');
+      const voPanel = document.getElementById('practice-vo-speedrun-panel');
+      if (hub) { hub.classList.add('hidden'); hub.classList.remove('flex'); }
+      if (abPanel) { abPanel.classList.add('hidden'); abPanel.classList.remove('flex'); }
+      if (voPanel) { voPanel.classList.remove('hidden'); voPanel.classList.add('flex'); }
+
+      voState.revealed = false;
+      voState.cursor = 0;
+      buildVoQueue();
+      updateVoSpeedrunStatsUI();
+      renderVoCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setVoViewMode(mode) {
+      voState.viewMode = mode === 'list' ? 'list' : 'flash';
+      updateVoSpeedrunStatsUI();
+      renderVoCurrentView();
+    }
+
+    function setVoFilter(filter) {
+      voState.filter = filter;
+      voState.cursor = 0;
+      voState.revealed = false;
+      buildVoQueue();
+      updateVoSpeedrunStatsUI();
+      renderVoCurrentView();
+    }
+
+    function toggleVoShuffle() {
+      voState.shuffled = !voState.shuffled;
+      voState.cursor = 0;
+      voState.revealed = false;
+      buildVoQueue();
+      updateVoSpeedrunStatsUI();
+      renderVoCurrentView();
+      if (typeof showToast === 'function') {
+        showToast(voState.shuffled ? '🔀 已切换为乱序速刷' : '↕ 已切换为顺序速刷');
+      }
+    }
+
+    function toggleVoAutoAudio() {
+      voState.autoAudio = !voState.autoAudio;
+      updateVoSpeedrunStatsUI();
+    }
+
+    function renderVoCurrentView() {
+      const flashEl = document.getElementById('vo-flash-stage');
+      const listEl = document.getElementById('vo-list-stage');
+      if (voState.viewMode === 'list') {
+        if (flashEl) { flashEl.classList.add('hidden'); flashEl.classList.remove('flex'); }
+        if (listEl) { listEl.classList.remove('hidden'); listEl.classList.add('flex'); }
+        renderVoList();
+      } else {
+        if (listEl) { listEl.classList.add('hidden'); listEl.classList.remove('flex'); }
+        if (flashEl) { flashEl.classList.remove('hidden'); flashEl.classList.add('flex'); }
+        renderVoFlashcard();
+      }
+    }
+
+    function renderVoFlashcard() {
+      const stage = document.getElementById('vo-flash-stage');
+      if (!stage) return;
+
+      if (!voState.queue.length) {
+        const isAllDone = voState.filter === 'unfamiliar' && voState.familiarSet.size === VO_SPEEDRUN_CORPUS.length;
+        stage.innerHTML = `
+          <div class="bento-glass rounded-[26px] p-8 text-center space-y-3 flex-1 flex flex-col items-center justify-center min-h-[280px]">
+            <div class="text-3xl">${isAllDone ? '🏆' : '✨'}</div>
+            <h3 class="text-lg font-extrabold text-obsidian-ink">
+              ${isAllDone ? '全部 800 条动宾搭配已熟悉！' : (voState.filter === 'familiar' ? '还没有标记「已熟悉」的搭配' : '当前筛选下暂无条目')}
+            </h3>
+            <p class="text-xs text-obsidian-sage max-w-xs leading-relaxed">
+              ${isAllDone ? '可以切到「全部 800」开启乱序复刷，巩固条件反射速度。' : '切换到「未熟悉」或「全部」开始速刷吧。'}
+            </p>
+            <button
+              type="button"
+              onclick="setVoFilter('all')"
+              class="primary-cta-btn px-4 py-2 rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-xs font-extrabold cursor-pointer"
+            >
+              查看全部 800 条
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const item = voState.queue[voState.cursor] || voState.queue[0];
+      const isFam = voState.familiarSet.has(item.id);
+      const posText = `${voState.cursor + 1} / ${voState.queue.length}`;
+      const safeEn = voEscHtml(item.en);
+      const safeCn = voEscHtml(item.cn);
+      const safeEx = voEscHtml(item.ex);
+      const enJs = JSON.stringify(item.en).replace(/"/g, '&quot;');
+      const exJs = JSON.stringify(item.ex).replace(/"/g, '&quot;');
+
+      if (!voState.revealed) {
+        stage.innerHTML = `
+          <div
+            onclick="revealVoCard()"
+            class="bento-glass rounded-[28px] p-6 sm:p-8 border border-emerald-400/30 hover:border-emerald-400/60 transition cursor-pointer flex-1 flex flex-col justify-between min-h-[300px] select-none"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono font-extrabold px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-obsidian-sage">
+                #${String(item.id).padStart(3, '0')} · 队列 ${posText}
+              </span>
+              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${isFam ? 'bg-emerald-500/15 border border-emerald-400/40 text-emerald-600 dark:text-emerald-400' : 'bg-amber-400/15 border border-amber-400/35 text-amber-600 dark:text-amber-400'}">
+                ${isFam ? '✓ 已熟悉' : '待熟悉'}
+              </span>
+            </div>
+
+            <div class="py-8 text-center space-y-3">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-obsidian-sage">想一想这个意图的英文动宾搭配</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-obsidian-ink leading-snug">
+                ${safeCn}
+              </div>
+            </div>
+
+            <div class="text-center text-xs font-extrabold text-emerald-600 dark:text-emerald-400 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/25">
+              👆 点击卡片揭晓英文搭配并听音
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <button
+              type="button"
+              onclick="stepVoCard(-1)"
+              class="px-4 py-2.5 rounded-2xl bento-glass text-xs font-bold text-obsidian-sage hover:text-obsidian-ink transition cursor-pointer"
+            >
+              ← 上一个
+            </button>
+            <button
+              type="button"
+              onclick="toggleVoFamiliar(${item.id}, true)"
+              class="flex-1 py-2.5 px-4 rounded-2xl text-xs font-extrabold transition cursor-pointer ${isFam ? 'bg-emerald-500/15 border border-emerald-400/45 text-emerald-600 dark:text-emerald-400' : 'bg-black/[0.05] dark:bg-white/[0.08] border border-black/10 dark:border-white/15 text-obsidian-ink hover:border-emerald-400/50'}"
+            >
+              ${isFam ? '✓ 已熟悉（点此取消）' : '✓ 我很熟，直接标为已熟悉'}
+            </button>
+            <button
+              type="button"
+              onclick="stepVoCard(1)"
+              class="px-4 py-2.5 rounded-2xl bento-glass text-xs font-bold text-obsidian-sage hover:text-obsidian-ink transition cursor-pointer"
+            >
+              下一个 →
+            </button>
+          </div>
+        `;
+      } else {
+        stage.innerHTML = `
+          <div class="bento-glass rounded-[28px] p-6 sm:p-7 border border-emerald-400/40 flex-1 flex flex-col justify-between min-h-[300px] space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono font-extrabold px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-obsidian-sage">
+                #${String(item.id).padStart(3, '0')} · 队列 ${posText}
+              </span>
+              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${isFam ? 'bg-emerald-500/15 border border-emerald-400/40 text-emerald-600 dark:text-emerald-400' : 'bg-amber-400/15 border border-amber-400/35 text-amber-600 dark:text-amber-400'}">
+                ${isFam ? '✓ 已熟悉' : '待熟悉'}
+              </span>
+            </div>
+
+            <div class="space-y-4">
+              <div class="text-center space-y-2">
+                <div class="text-xs font-semibold text-obsidian-sage">${safeCn}</div>
+                <div class="flex items-center justify-center gap-2.5 flex-wrap">
+                  <h3 class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight">
+                    ${safeEn}
+                  </h3>
+                  <button
+                    type="button"
+                    onclick="speakVoText(${enJs}, this)"
+                    class="px-3 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs font-extrabold text-emerald-600 dark:text-emerald-400 transition cursor-pointer"
+                  >
+                    🔊 听搭配
+                  </button>
+                </div>
+              </div>
+
+              <div class="rounded-2xl p-4 bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/10 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-obsidian-sage">自然口语例句</span>
+                  <button
+                    type="button"
+                    onclick="speakVoText(${exJs}, this)"
+                    class="px-2.5 py-0.5 rounded-full bg-white/70 dark:bg-white/10 border border-black/10 dark:border-white/15 text-[11px] font-bold text-obsidian-ink hover:text-emerald-600 transition cursor-pointer"
+                  >
+                    🔊 听例句
+                  </button>
+                </div>
+                <p class="text-sm sm:text-base font-semibold text-obsidian-ink leading-relaxed">
+                  ${safeEx}
+                </p>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <button
+                type="button"
+                onclick="toggleVoFamiliar(${item.id}, true)"
+                class="w-full py-3.5 px-4 rounded-2xl text-sm font-extrabold transition cursor-pointer active:scale-[0.98] ${isFam ? 'bg-emerald-500/15 border border-emerald-400/50 text-emerald-600 dark:text-emerald-400' : 'primary-cta-btn bg-gradient-to-r from-[#10B981] to-[#0D9488] hover:from-[#059669] hover:to-[#0F766E] text-white shadow-md shadow-emerald-500/20'}"
+              >
+                ${isFam ? '✓ 已标记为熟悉（点击取消）' : '✓ 已熟悉 · 进入下一个'}
+              </button>
+
+              <div class="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onclick="stepVoCard(-1)"
+                  class="flex-1 py-2.5 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/10 text-xs font-bold text-obsidian-sage hover:text-obsidian-ink transition cursor-pointer"
+                >
+                  ← 上一个
+                </button>
+                <button
+                  type="button"
+                  onclick="stepVoCard(1)"
+                  class="flex-1 py-2.5 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/10 text-xs font-bold text-obsidian-ink hover:border-emerald-400/40 transition cursor-pointer"
+                >
+                  还不熟，下一个 →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function revealVoCard() {
+      if (voState.revealed || !voState.queue.length) return;
+      voState.revealed = true;
+      renderVoFlashcard();
+      const item = voState.queue[voState.cursor];
+      if (item && voState.autoAudio) {
+        speakVoText(item.en);
+      }
+    }
+
+    function stepVoCard(delta) {
+      if (!voState.queue.length) return;
+      voState.cursor = (voState.cursor + delta + voState.queue.length) % voState.queue.length;
+      voState.revealed = false;
+      renderVoFlashcard();
+    }
+
+    function toggleVoFamiliar(id, autoAdvanceInFlash = false) {
+      const wasFam = voState.familiarSet.has(id);
+      if (wasFam) {
+        voState.familiarSet.delete(id);
+      } else {
+        voState.familiarSet.add(id);
+      }
+      saveVoFamiliarSet();
+      updateVoSpeedrunStatsUI();
+
+      if (voState.viewMode === 'flash') {
+        if (voState.filter === 'unfamiliar' && !wasFam) {
+          // Remove mastered item from unfamiliar queue cleanly
+          voState.queue = voState.queue.filter(it => it.id !== id);
+          if (voState.cursor >= voState.queue.length) voState.cursor = 0;
+          voState.revealed = false;
+        } else if (voState.filter === 'familiar' && wasFam) {
+          voState.queue = voState.queue.filter(it => it.id !== id);
+          if (voState.cursor >= voState.queue.length) voState.cursor = 0;
+          voState.revealed = false;
+        } else if (autoAdvanceInFlash && !wasFam && voState.queue.length > 1) {
+          voState.cursor = (voState.cursor + 1) % voState.queue.length;
+          voState.revealed = false;
+        }
+        renderVoFlashcard();
+      } else {
+        renderVoList();
+      }
+    }
+
+    function renderVoList() {
+      const container = document.getElementById('vo-list-container');
+      if (!container) return;
+      const q = String(document.getElementById('vo-list-search')?.value || '').trim().toLowerCase();
+      const filtered = VO_SPEEDRUN_CORPUS.filter(item => {
+        const isFam = voState.familiarSet.has(item.id);
+        if (voState.filter === 'unfamiliar' && isFam) return false;
+        if (voState.filter === 'familiar' && !isFam) return false;
+        if (!q) return true;
+        return item.en.toLowerCase().includes(q)
+          || item.cn.toLowerCase().includes(q)
+          || item.ex.toLowerCase().includes(q)
+          || String(item.id) === q;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="bento-glass rounded-2xl p-6 text-center text-xs text-obsidian-sage">没有找到匹配的动宾搭配</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isFam = voState.familiarSet.has(item.id);
+        const enJs = JSON.stringify(item.en).replace(/"/g, '&quot;');
+        const exJs = JSON.stringify(item.ex).replace(/"/g, '&quot;');
+        return `
+          <div class="bento-glass rounded-2xl p-3.5 border ${isFam ? 'border-emerald-400/40 bg-emerald-500/[0.04]' : 'border-black/[0.06] dark:border-white/10'} flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10.5px] font-mono font-bold text-obsidian-sage">#${String(item.id).padStart(3, '0')}</span>
+                <button type="button" onclick="speakVoText(${enJs}, this)" class="text-sm font-extrabold text-obsidian-ink hover:text-emerald-600 dark:hover:text-emerald-400 transition text-left cursor-pointer">
+                  ${voEscHtml(item.en)} <span class="text-[11px] opacity-70">🔊</span>
+                </button>
+                <span class="text-xs font-medium text-obsidian-sage">${voEscHtml(item.cn)}</span>
+              </div>
+              <button type="button" onclick="speakVoText(${exJs}, this)" class="text-[11.5px] text-obsidian-sage hover:text-obsidian-ink transition text-left leading-relaxed cursor-pointer block">
+                ${voEscHtml(item.ex)}
+              </button>
+            </div>
+            <button
+              type="button"
+              onclick="toggleVoFamiliar(${item.id}, false)"
+              class="shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-extrabold border transition cursor-pointer ${isFam ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-black/[0.04] dark:bg-white/[0.06] border-black/10 dark:border-white/15 text-obsidian-sage hover:border-emerald-400/60 hover:text-emerald-600'}"
+            >
+              ${isFam ? '✓ 已熟悉' : '标为熟悉'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Keyboard shortcuts for fast desktop speedrunning
+    document.addEventListener('keydown', (e) => {
+      const panel = document.getElementById('practice-vo-speedrun-panel');
+      if (!panel || panel.classList.contains('hidden') || voState.viewMode !== 'flash') return;
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        if (!voState.revealed) {
+          revealVoCard();
+        } else {
+          const cur = voState.queue[voState.cursor];
+          if (cur) toggleVoFamiliar(cur.id, true);
+        }
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        stepVoCard(1);
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        stepVoCard(-1);
+      }
+    });
+
+    // Initialize familiar count on page load
+    loadVoFamiliarSet();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', updateVoSpeedrunStatsUI);
+    } else {
+      updateVoSpeedrunStatsUI();
+    }
+  </script>
+
+
+  <!-- Global Text-Selection Lookup & Quick-Add Popover (Works on ANY English text/example in the app) -->
+  <div
+    id="global-lookup-popover"
+    class="hidden fixed z-[10000] bento-glass rounded-2xl p-3 shadow-2xl border border-emerald-400/45 flex flex-col gap-2 w-[300px] max-w-[92vw]"
+    style="backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);"
+    onmousedown="event.stopPropagation();"
+    ontouchstart="event.stopPropagation();"
+  >
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0 flex-1">
+        <div id="global-lookup-term" class="text-[13.5px] font-extrabold text-obsidian-ink break-words leading-snug"></div>
+        <div id="global-lookup-meta" class="hidden text-[10.5px] font-mono text-obsidian-sage mt-0.5"></div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button
+          type="button"
+          id="global-lookup-speak-btn"
+          onclick="speakGlobalLookupTerm(this)"
+          class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white/[0.08] hover:bg-white/[0.15] text-obsidian-ink transition cursor-pointer"
+          title="听发音"
+        >
+          🔊
+        </button>
+        <button
+          type="button"
+          onclick="closeGlobalLookupPopover()"
+          class="px-1.5 py-1 rounded-lg text-[11px] font-bold bg-white/[0.06] hover:bg-white/[0.14] text-obsidian-sage hover:text-obsidian-ink transition cursor-pointer"
+          title="关闭"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="global-lookup-meaning"
+      class="px-2.5 py-2 rounded-xl bg-black/10 dark:bg-white/[0.06] text-[12px] text-obsidian-ink/90 leading-relaxed min-h-[34px]"
+    >
+      ⏳ 查询中文释义中...
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        id="global-lookup-add-btn"
+        onclick="addGlobalLookupToRawBook()"
+        class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-white shadow-sm transition cursor-pointer"
+      >
+        + 加入生语块本
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // GLOBAL TEXT-SELECTION LOOKUP & QUICK-ADD TO RAW CHUNK BOOK
+    // =========================================================================
+    (function initGlobalSelectionLookup() {
+      const CACHE_KEY = 'lexislab_lookup_cache_v1';
+      let lookupCache = {};
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) lookupCache = JSON.parse(raw) || {};
+      } catch (e) {
+        lookupCache = {};
+      }
+
+      let currentTerm = '';
+      let currentMeaning = '';
+      let currentReqToken = 0;
+      let selDebounceTimer = null;
+
+      function saveCache() {
+        try {
+          const keys = Object.keys(lookupCache);
+          if (keys.length > 400) {
+            keys.slice(0, keys.length - 300).forEach(k => delete lookupCache[k]);
+          }
+          localStorage.setItem(CACHE_KEY, JSON.stringify(lookupCache));
+        } catch (e) {}
+      }
+
+      function cleanSelectedEnglish(rawText) {
+        let s = String(rawText || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+        s = s.replace(/^[“”"'‘’`(\[{<.,!?;:—–\-]+/, '').replace(/[“”"'‘’`)\]}>.,!?;:—–\-]+$/, '').trim();
+        if (!s || s.length > 80) return '';
+        if (!/[A-Za-z]/.test(s)) return '';
+        const cnChars = (s.match(/[\u4e00-\u9fff]/g) || []).length;
+        const enChars = (s.match(/[A-Za-z]/g) || []).length;
+        if (cnChars > enChars) return '';
+        const words = s.split(/\s+/);
+        if (words.length > 8) return '';
+        return s;
+      }
+
+      function findLocalBuiltInMeaning(term) {
+        const key = term.toLowerCase();
+        if (typeof VO_SPEEDRUN_CORPUS !== 'undefined' && Array.isArray(VO_SPEEDRUN_CORPUS)) {
+          const hit = VO_SPEEDRUN_CORPUS.find(it => it.en && it.en.toLowerCase() === key);
+          if (hit && hit.cn) return { meaning: hit.cn, phonetic: '', pos: '动宾搭配', found: true };
+        }
+        if (typeof window.buildGlobalChunkSearchIndex === 'function') {
+          try {
+            const idx = window.buildGlobalChunkSearchIndex();
+            const hit = Array.isArray(idx) && idx.find(it => it.chunk && it.chunk.toLowerCase() === key && it.meaning);
+            if (hit) return { meaning: hit.meaning, phonetic: '', pos: '', found: true };
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          return await fetch(url, { ...(options || {}), signal: ctrl.signal });
+        } finally {
+          clearTimeout(tid);
+        }
+      }
+
+      window.lookupEnglishMeaning = async function(term) {
+        const clean = String(term || '').trim();
+        const key = clean.toLowerCase();
+        if (!clean) return { meaning: '', phonetic: '', pos: '', found: false };
+
+        if (lookupCache[key] && lookupCache[key].meaning) {
+          return lookupCache[key];
+        }
+
+        const localHit = findLocalBuiltInMeaning(clean);
+        if (localHit) {
+          lookupCache[key] = localHit;
+          saveCache();
+          return localHit;
+        }
+
+        const isSingleWord = /^[A-Za-z]+(?:[-'][A-Za-z]+)?$/.test(clean);
+        let phonetic = '';
+        let pos = '';
+        let meaning = '';
+
+        const tasks = [];
+
+        tasks.push(
+          fetchWithTimeout(
+            `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|zh-CN`,
+            { method: 'GET' },
+            4500
+          )
+            .then(r => (r.ok ? r.json() : null))
+            .then(data => {
+              const translated = String(data?.responseData?.translatedText || '').trim();
+              if (translated && /[\u4e00-\u9fff]/.test(translated) && translated.toLowerCase() !== key) {
+                meaning = translated;
+              }
+            })
+            .catch(() => {})
+        );
+
+        if (isSingleWord) {
+          tasks.push(
+            fetchWithTimeout(
+              `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`,
+              { method: 'GET' },
+              3500
+            )
+              .then(r => (r.ok ? r.json() : null))
+              .then(arr => {
+                const entry = Array.isArray(arr) ? arr[0] : null;
+                if (!entry) return;
+                phonetic = entry.phonetic || (Array.isArray(entry.phonetics) && (entry.phonetics.find(p => p.text) || {}).text) || '';
+                const firstMeaning = Array.isArray(entry.meanings) ? entry.meanings[0] : null;
+                if (firstMeaning && firstMeaning.partOfSpeech) {
+                  pos = firstMeaning.partOfSpeech;
+                }
+              })
+              .catch(() => {})
+          );
+        }
+
+        await Promise.all(tasks);
+
+        if (!meaning && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          try {
+            const resp = await fetchWithTimeout(
+              '/api/generate-example',
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chunk: clean })
+              },
+              10000
+            );
+            if (resp && resp.ok) {
+              const d = await resp.json();
+              if (d && d.ok && d.meaning) {
+                meaning = String(d.meaning).trim();
+              }
+            }
+          } catch (e) {}
+        }
+
+        const result = {
+          meaning: meaning || '暂未查到中文释义（仍可直接加入生语块本由 AI 补全）',
+          phonetic: String(phonetic || '').trim(),
+          pos: String(pos || '').trim(),
+          found: Boolean(meaning)
+        };
+
+        if (meaning) {
+          lookupCache[key] = result;
+          saveCache();
+        }
+        return result;
+      };
+
+      // Also power the existing word-tap popover's live Chinese meaning display
+      let tapMeaningReqId = 0;
+      window.updateSelectionPopoverMeaning = async function(phrase) {
+        const el = document.getElementById('selection-popover-meaning');
+        if (!el) return;
+        const clean = cleanSelectedEnglish(phrase);
+        if (!clean) {
+          el.classList.add('hidden');
+          el.textContent = '';
+          return;
+        }
+        const reqId = ++tapMeaningReqId;
+        el.classList.remove('hidden');
+        el.textContent = '⏳ 查询中文释义...';
+        const res = await window.lookupEnglishMeaning(clean);
+        if (reqId !== tapMeaningReqId) return;
+        const prefix = [res.phonetic, res.pos].filter(Boolean).join(' · ');
+        el.textContent = prefix ? `${prefix} — ${res.meaning}` : res.meaning;
+      };
+
+      function positionPopover(pop, rect) {
+        pop.classList.remove('hidden');
+        const popW = pop.offsetWidth || 300;
+        const popH = pop.offsetHeight || 145;
+        const margin = 10;
+
+        let left = rect.left + rect.width / 2 - popW / 2;
+        left = Math.max(margin, Math.min(left, window.innerWidth - popW - margin));
+
+        let top = rect.top - popH - 10;
+        if (top < margin) {
+          top = rect.bottom + 10;
+        }
+        if (top + popH > window.innerHeight - margin) {
+          top = Math.max(margin, window.innerHeight - popH - margin);
+        }
+
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
+      }
+
+      window.closeGlobalLookupPopover = function() {
+        const pop = document.getElementById('global-lookup-popover');
+        if (pop) pop.classList.add('hidden');
+        currentTerm = '';
+        currentMeaning = '';
+      };
+
+      window.speakGlobalLookupTerm = function(btn) {
+        if (!currentTerm) return;
+        if (typeof window.speakRawChunk === 'function') {
+          window.speakRawChunk(currentTerm, btn);
+        }
+      };
+
+      window.addGlobalLookupToRawBook = async function() {
+        if (!currentTerm) return;
+        const btn = document.getElementById('global-lookup-add-btn');
+        if (typeof window.quickAddSearchedChunkToRawBook === 'function') {
+          await window.quickAddSearchedChunkToRawBook(currentTerm, btn, null, currentMeaning);
+        } else if (typeof window.showToast === 'function') {
+          window.showToast('生语块本模块尚未就绪');
+        }
+      };
+
+      async function handleSelectionEvent() {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+
+        const anchorEl = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+        if (!anchorEl) return;
+        if (anchorEl.closest('input, textarea, [contenteditable="true"], #global-lookup-popover, #selection-add-chunk-popover')) {
+          return;
+        }
+
+        const term = cleanSelectedEnglish(sel.toString());
+        if (!term) return;
+
+        const range = sel.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        if (!rect || (rect.width === 0 && rect.height === 0)) return;
+
+        const pop = document.getElementById('global-lookup-popover');
+        const termEl = document.getElementById('global-lookup-term');
+        const metaEl = document.getElementById('global-lookup-meta');
+        const meaningEl = document.getElementById('global-lookup-meaning');
+        const addBtn = document.getElementById('global-lookup-add-btn');
+        if (!pop || !termEl || !meaningEl || !addBtn) return;
+
+        currentTerm = term;
+        currentMeaning = '';
+        const reqToken = ++currentReqToken;
+
+        termEl.textContent = term;
+        if (metaEl) {
+          metaEl.textContent = '';
+          metaEl.classList.add('hidden');
+        }
+        meaningEl.textContent = '⏳ 查询中文释义中...';
+        addBtn.disabled = false;
+        addBtn.textContent = '+ 加入生语块本';
+        addBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-white shadow-sm transition cursor-pointer';
+
+        positionPopover(pop, rect);
+
+        const res = await window.lookupEnglishMeaning(term);
+        if (reqToken !== currentReqToken) return;
+
+        currentMeaning = res.found ? res.meaning : '';
+        meaningEl.textContent = res.meaning;
+        const metaStr = [res.phonetic, res.pos].filter(Boolean).join(' · ');
+        if (metaEl && metaStr) {
+          metaEl.textContent = metaStr;
+          metaEl.classList.remove('hidden');
+        }
+        positionPopover(pop, rect);
+      }
+
+      document.addEventListener('mouseup', (e) => {
+        if (e.target && e.target.closest && e.target.closest('#global-lookup-popover, #selection-add-chunk-popover')) return;
+        setTimeout(() => {
+          const sel = window.getSelection();
+          if (sel && !sel.isCollapsed && cleanSelectedEnglish(sel.toString())) {
+            handleSelectionEvent();
+          }
+        }, 30);
+      });
+
+      document.addEventListener('touchend', (e) => {
+        if (e.target && e.target.closest && e.target.closest('#global-lookup-popover, #selection-add-chunk-popover')) return;
+        clearTimeout(selDebounceTimer);
+        selDebounceTimer = setTimeout(() => {
+          const sel = window.getSelection();
+          if (sel && !sel.isCollapsed && cleanSelectedEnglish(sel.toString())) {
+            handleSelectionEvent();
+          }
+        }, 220);
+      });
+
+      document.addEventListener('mousedown', (e) => {
+        const pop = document.getElementById('global-lookup-popover');
+        if (!pop || pop.classList.contains('hidden')) return;
+        if (e.target && e.target.closest && e.target.closest('#global-lookup-popover')) return;
+        window.closeGlobalLookupPopover();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') window.closeGlobalLookupPopover();
+      });
+    })();
+  </script>
 </body>
 </html>
