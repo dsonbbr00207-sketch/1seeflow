@@ -1,4 +1,4 @@
-const GEMINI_MODEL = 'gemini-3.8-flash';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 function jsonResponse(body, status = 200) {
@@ -42,19 +42,22 @@ export async function onRequestPost(context) {
   }
 
   const prompt = [
-    `请为英文语块 "${chunk}" 提供简明准确的中文释义，并生成 2 条自然、礼貌、贴近日常美式口语或职场沟通的例句（不要书面腔、翻译腔或生硬套话）。`,
-    '严格只返回 JSON 对象，字段如下：',
-    '{ "zone": "spoken 或 written", "meaning": "简明纯中文释义", "examples": [ { "en": "英文例句1", "cn": "自然中文翻译1" }, { "en": "英文例句2", "cn": "自然中文翻译2" } ] }'
+    `为英文语块 "${chunk}" 提供简明中文释义和 2 条自然、礼貌的日常美式口语例句（避免书面腔或翻译腔）。`,
+    '只返回 JSON：{"zone":"spoken|written","meaning":"中文释义","examples":[{"en":"例句1","cn":"中文1"},{"en":"例句2","cn":"中文2"}]}'
   ].join('\n');
 
   const payload = {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: {
-      temperature: 0.6,
+      temperature: 0.5,
+      maxOutputTokens: 256,
       responseMimeType: 'application/json',
-      thinkingConfig: { thinkingLevel: 'LOW' }
+      thinkingConfig: { thinkingLevel: 'MINIMAL' }
     }
   };
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
 
   try {
     const res = await fetch(GEMINI_ENDPOINT, {
@@ -63,7 +66,8 @@ export async function onRequestPost(context) {
         'Content-Type': 'application/json',
         'x-goog-api-key': apiKey
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: controller.signal
     });
 
     const data = await res.json().catch(() => ({}));
@@ -94,6 +98,9 @@ export async function onRequestPost(context) {
       model: GEMINI_MODEL
     });
   } catch (err) {
-    return jsonResponse({ ok: false, error: `AI 调用异常: ${err?.message || String(err)}` }, 502);
+    const msg = err?.name === 'AbortError' ? '上游响应超时（12s）' : (err?.message || String(err));
+    return jsonResponse({ ok: false, error: `AI 调用异常: ${msg}` }, 502);
+  } finally {
+    clearTimeout(timer);
   }
 }
