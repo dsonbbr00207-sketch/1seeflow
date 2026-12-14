@@ -31097,6 +31097,154 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         return s;
       }
 
+      // =====================================================================
+      // LOCAL STATIC DICTIONARY (/dict.json) WITH INDEXEDDB PERSISTENT CACHE
+      // =====================================================================
+      const DICT_DB_NAME = 'lexislab_static_dict_db';
+      const DICT_STORE = 'kv';
+      const DICT_KEY = 'ecdict_22k_v1';
+      let staticDictData = null;
+      let staticDictPromise = null;
+
+      function idbOpenDict() {
+        return new Promise((resolve, reject) => {
+          if (typeof indexedDB === 'undefined') return reject(new Error('no_idb'));
+          const req = indexedDB.open(DICT_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(DICT_STORE)) {
+              req.result.createObjectStore(DICT_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbGetDict() {
+        try {
+          const db = await idbOpenDict();
+          return await new Promise((resolve) => {
+            const tx = db.transaction(DICT_STORE, 'readonly');
+            const req = tx.objectStore(DICT_STORE).get(DICT_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function idbSetDict(data) {
+        try {
+          const db = await idbOpenDict();
+          await new Promise((resolve) => {
+            const tx = db.transaction(DICT_STORE, 'readwrite');
+            tx.objectStore(DICT_STORE).put(data, DICT_KEY);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch (e) {}
+      }
+
+      function ensureStaticDictLoaded() {
+        if (staticDictData) return Promise.resolve(staticDictData);
+        if (staticDictPromise) return staticDictPromise;
+        staticDictPromise = (async () => {
+          // 1. Try IndexedDB first (~15ms, works offline)
+          const cached = await idbGetDict();
+          if (cached && typeof cached === 'object' && Object.keys(cached).length > 1000) {
+            staticDictData = cached;
+            return staticDictData;
+          }
+          // 2. Fetch /dict.json from same origin (Cloudflare Pages CDN)
+          if (location.protocol === 'https:' || location.protocol === 'http:') {
+            try {
+              const resp = await fetchWithTimeout('/dict.json', { method: 'GET' }, 8000);
+              if (resp && resp.ok) {
+                const json = await resp.json();
+                if (json && typeof json === 'object' && Object.keys(json).length > 1000) {
+                  staticDictData = json;
+                  idbSetDict(json);
+                  return staticDictData;
+                }
+              }
+            } catch (e) {}
+          }
+          return null;
+        })();
+        return staticDictPromise;
+      }
+
+      // Warm up /dict.json silently 1.5s after page load so first lookup is 0ms
+      setTimeout(() => { ensureStaticDictLoaded(); }, 1500);
+
+      function formatStaticDictEntry(rawEntry, baseNote) {
+        if (!rawEntry) return null;
+        let phonetic = '';
+        let meaning = '';
+        if (Array.isArray(rawEntry)) {
+          phonetic = rawEntry[0] ? `/${rawEntry[0]}/` : '';
+          meaning = String(rawEntry[1] || '').trim();
+        } else {
+          meaning = String(rawEntry || '').trim();
+        }
+        if (!meaning) return null;
+        if (baseNote) meaning = `${meaning}（原型: ${baseNote}）`;
+        return { meaning, phonetic, pos: '本地词典', found: true };
+      }
+
+      function lookupInStaticDict(word) {
+        if (!staticDictData) return null;
+        const w = String(word || '').trim().toLowerCase();
+        if (!w || w === '_m' || w.includes(' ')) return null;
+
+        // Direct hit
+        if (Object.prototype.hasOwnProperty.call(staticDictData, w)) {
+          return formatStaticDictEntry(staticDictData[w], '');
+        }
+        // Irregular / exchange map hit
+        const lemmaMap = staticDictData._m;
+        if (lemmaMap && Object.prototype.hasOwnProperty.call(lemmaMap, w)) {
+          const base = lemmaMap[w];
+          if (base && Object.prototype.hasOwnProperty.call(staticDictData, base)) {
+            return formatStaticDictEntry(staticDictData[base], base);
+          }
+        }
+        // Lightweight regular stemmer (plural, -ed, -ing, -er/-est, -ly)
+        const candidates = [];
+        if (w.endsWith('ies') && w.length > 4) candidates.push(w.slice(0, -3) + 'y');
+        if (w.endsWith('es') && w.length > 3) candidates.push(w.slice(0, -2), w.slice(0, -1));
+        if (w.endsWith('s') && !w.endsWith('ss') && w.length > 2) candidates.push(w.slice(0, -1));
+        if (w.endsWith('ied') && w.length > 4) candidates.push(w.slice(0, -3) + 'y');
+        if (w.endsWith('ed') && w.length > 3) {
+          const stem = w.slice(0, -2);
+          candidates.push(stem, stem + 'e');
+          if (stem.length > 2 && stem[stem.length - 1] === stem[stem.length - 2]) {
+            candidates.push(stem.slice(0, -1));
+          }
+        }
+        if (w.endsWith('ing') && w.length > 4) {
+          const stem = w.slice(0, -3);
+          candidates.push(stem, stem + 'e');
+          if (stem.length > 2 && stem[stem.length - 1] === stem[stem.length - 2]) {
+            candidates.push(stem.slice(0, -1));
+          }
+        }
+        if (w.endsWith('ier') && w.length > 4) candidates.push(w.slice(0, -3) + 'y');
+        if (w.endsWith('iest') && w.length > 5) candidates.push(w.slice(0, -4) + 'y');
+        if (w.endsWith('er') && w.length > 3) candidates.push(w.slice(0, -2), w.slice(0, -1));
+        if (w.endsWith('est') && w.length > 4) candidates.push(w.slice(0, -3), w.slice(0, -2));
+        if (w.endsWith('ily') && w.length > 4) candidates.push(w.slice(0, -3) + 'y');
+        if (w.endsWith('ly') && w.length > 3) candidates.push(w.slice(0, -2), w.slice(0, -2) + 'e');
+
+        for (const c of candidates) {
+          if (c && c !== '_m' && Object.prototype.hasOwnProperty.call(staticDictData, c)) {
+            return formatStaticDictEntry(staticDictData[c], c);
+          }
+        }
+        return null;
+      }
+
       function findLocalBuiltInMeaning(term) {
         const key = term.toLowerCase();
         if (typeof VO_SPEEDRUN_CORPUS !== 'undefined' && Array.isArray(VO_SPEEDRUN_CORPUS)) {
@@ -31139,7 +31287,18 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           return localHit;
         }
 
+        // 0ms Static Dictionary (/dict.json cached in IndexedDB) for single words
         const isSingleWord = /^[A-Za-z]+(?:[-'][A-Za-z]+)?$/.test(clean);
+        if (isSingleWord) {
+          if (!staticDictData) await ensureStaticDictLoaded();
+          const dictHit = lookupInStaticDict(clean);
+          if (dictHit) {
+            lookupCache[key] = dictHit;
+            saveCache();
+            return dictHit;
+          }
+        }
+
         let phonetic = '';
         let pos = '';
         let meaning = '';
