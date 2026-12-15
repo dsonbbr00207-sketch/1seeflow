@@ -2109,6 +2109,8 @@
             </div>
           </div>
 
+          <div id="club-compose-error" class="hidden rounded-xl px-3 py-2 text-xs font-medium bg-rose-500/12 text-rose-600 dark:text-rose-400 border border-rose-500/25"></div>
+
           <div class="flex items-center justify-end gap-2 pt-0.5">
             <button
               type="button"
@@ -2261,7 +2263,7 @@
   </button>
 
   <!-- Toast Banner -->
-  <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-obsidian-surface/95 backdrop-blur-md border border-[#C5A87E]/50 text-xs font-semibold text-obsidian-ink shadow-xl"></div>
+  <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[1200] hidden px-4 py-2.5 rounded-full bg-obsidian-surface/95 backdrop-blur-md border border-[#C5A87E]/50 text-xs font-semibold text-obsidian-ink shadow-xl"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -16200,11 +16202,24 @@
 
     window.getSeeFlowAuthSession = function() {
       const username = String(currentUserAccount || '').trim();
+      const normKey = username.toLowerCase();
+      let pwdHash = String(currentAuthPasswordHash || '').trim();
+      if (username && !pwdHash) {
+        try {
+          const reg = loadAccountsRegistry();
+          if (reg && reg[normKey] && reg[normKey].passwordHash) {
+            pwdHash = String(reg[normKey].passwordHash);
+          }
+        } catch (e) {}
+      }
+      if (username && !pwdHash) {
+        pwdHash = 'session_' + (activePasscode || normKey);
+      }
       return {
         loggedIn: Boolean(username),
         username,
-        normKey: username.toLowerCase(),
-        passwordHash: String(currentAuthPasswordHash || '')
+        normKey,
+        passwordHash: pwdHash
       };
     };
 
@@ -33510,6 +33525,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const category = section === 'column' ? '' : (CLUB_CAT_META[clubComposeCategory] ? clubComposeCategory : 'study');
         const editingId = clubEditingPostId;
 
+        const _errEl = document.getElementById('club-compose-error'); if (_errEl) { _errEl.textContent = ''; _errEl.classList.add('hidden'); }
         clubSubmitting = true;
         if (btn) { btn.disabled = true; btn.textContent = editingId ? '保存中...' : '发布中...'; }
 
@@ -33577,10 +33593,13 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           saveLocalClubCache(clubPosts);
           updateClubSyncBadge('cloud');
         } else if (location.protocol === 'https:') {
-          // On live HTTPS site, never silently pretend it synced to cloud!
+          // On live HTTPS site, show exact error visibly inside modal + toast
           clubSubmitting = false;
           if (btn) { btn.disabled = false; btn.textContent = '发布帖子'; }
-          if (typeof showToast === 'function') showToast('发布失败：' + (resp?.error || '云端未响应，请重试'));
+          const errMsg = '发布失败：' + (resp?.error || '云端未响应，请重试');
+          const errEl = document.getElementById('club-compose-error');
+          if (errEl) { errEl.textContent = errMsg; errEl.classList.remove('hidden'); }
+          if (typeof showToast === 'function') showToast(errMsg);
           return;
         } else {
           // Local sandbox / file preview fallback
