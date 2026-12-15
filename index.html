@@ -32918,7 +32918,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     (function() {
       const KEY_CLUB_CACHE = 'seeflow_club_posts_v1';
       // 管理员账号列表（不区分大小写），仅管理员可发布/修改「专栏」帖及管理社区内容
-      const CLUB_ADMIN_ACCOUNTS = ['3132'];
+      const CLUB_ADMIN_ACCOUNTS = ['guowei0213'];
       const CLUB_SECTION_META = {
         column: { label: '专栏', cls: 'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/22' },
         discuss: { label: '讨论', cls: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/22' }
@@ -32935,6 +32935,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       let clubComposeCategory = 'study';
       let clubActivePostId = null;
       let clubCloudOnline = false;
+      let clubServerIsAdmin = null;
       let clubInitialized = false;
       let clubSubmitting = false;
       let clubEditingPostId = null;
@@ -32952,7 +32953,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               normKey,
               passwordHash: s.passwordHash || '',
               key: 'acct:' + normKey,
-              isAdmin: CLUB_ADMIN_ACCOUNTS.includes(normKey)
+              isAdmin: (clubServerIsAdmin === true) || CLUB_ADMIN_ACCOUNTS.includes(normKey)
             };
           }
         }
@@ -33065,6 +33066,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           if (!res.ok || data.ok === false) {
             return { ok: false, status: res.status, error: data.error || '请求失败', data };
           }
+          if (typeof data.isAdmin === 'boolean') clubServerIsAdmin = data.isAdmin;
           return { ok: true, data };
         } catch (e) {
           return { unavailable: true };
