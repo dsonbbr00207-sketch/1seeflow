@@ -60,12 +60,17 @@ export async function onRequestPost({ request, env }) {
     const title = String(p.title || '').trim().slice(0, 60);
     const content = String(p.content || '').trim().slice(0, 2000);
     if (!title || !content) return json({ ok: false, error: 'Missing title or content' }, 400);
+    const section = p.section === 'column' ? 'column' : 'discuss';
+    const category = section === 'column'
+      ? ''
+      : (['study', 'feedback', 'chat'].includes(p.category) ? p.category : 'study');
     const cleanPost = {
       id: String(p.id || `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+      section,
+      category,
       title,
       author: String(p.author || '用户').trim().slice(0, 40),
       authorKey: String(p.authorKey || '').trim().slice(0, 80),
-      category: ['study', 'feedback', 'chat'].includes(p.category) ? p.category : 'chat',
       content,
       createdAt: Number(p.createdAt) || Date.now(),
       likes: [],
