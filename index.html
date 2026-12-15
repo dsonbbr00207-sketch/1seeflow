@@ -1199,6 +1199,70 @@
       </div>
     </div>
 
+    <!-- VIEW 1.5: ⚡ 一键 SeeFlow (15m Speedrun Mode) -->
+    <div id="view-seeflow-speedrun" class="hidden flex-col space-y-3.5 pb-24 page-enter">
+      <!-- Top Minimal HUD -->
+      <div class="bento-glass rounded-[22px] p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="exitSeeFlowCycle()"
+            class="px-2.5 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-xs font-bold text-obsidian-sage hover:text-obsidian-ink transition"
+          >
+            ✕ 退出
+          </button>
+
+          <div class="flex items-center gap-1.5">
+            <span id="sf-phase-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-obsidian-mint">
+              🔥 热身唤醒
+            </span>
+            <span id="sf-streak-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-500">
+              🔥 x0
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              id="sf-audio-toggle-btn"
+              onclick="toggleSeeFlowAutoAudio()"
+              class="px-2 py-1 rounded-xl bg-white/[0.08] text-[11px] font-bold text-obsidian-ink transition"
+              title="切换自动播音"
+            >
+              🔊
+            </button>
+            <span id="sf-timer-text" class="font-mono text-xs font-extrabold text-obsidian-ink px-2 py-1 rounded-xl bg-black/30 border border-white/10">
+              15:00
+            </span>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10.5px] font-semibold text-obsidian-sage">
+            <span id="sf-progress-label">本轮 1 / 20 块</span>
+            <button type="button" id="sf-skip-boss-btn" onclick="startSeeFlowBossStage()" class="text-obsidian-mint hover:underline">
+              直接试 Boss 拼句 →
+            </button>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-black/30 overflow-hidden">
+            <div id="sf-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-300" style="width: 5%;"></div>
+          </div>
+        </div>
+
+        <div id="sf-active-scope-bar" class="pt-1 border-t border-black/[0.06] flex items-center justify-between gap-1.5">
+          <button type="button" data-sf-scope="spoken" onclick="toggleSeeFlowScope('spoken')" class="sf-scope-pill flex-1 py-1 px-1.5 rounded-xl border text-[10.5px] font-bold transition text-center whitespace-nowrap">🎙️ 口语区</button>
+          <button type="button" data-sf-scope="written" onclick="toggleSeeFlowScope('written')" class="sf-scope-pill flex-1 py-1 px-1.5 rounded-xl border text-[10.5px] font-bold transition text-center whitespace-nowrap">✍️ 书面语</button>
+          <button type="button" data-sf-scope="raw_book" onclick="toggleSeeFlowScope('raw_book')" class="sf-scope-pill flex-1 py-1 px-1.5 rounded-xl border text-[10.5px] font-bold transition text-center whitespace-nowrap">📒 语块本</button>
+          <button type="button" data-sf-scope="starter" onclick="toggleSeeFlowScope('starter')" class="sf-scope-pill flex-1 py-1 px-1.5 rounded-xl border text-[10.5px] font-bold transition text-center whitespace-nowrap">🌱 零基础</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Stage (Card Recall / Boss Sentence Assembly / Cycle Complete) -->
+      <div id="seeflow-stage" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
     <!-- VIEW 2: Post-Login Animated Chunk Principle Onboarding -->
     <div id="view-app-onboarding" class="hidden flex-col justify-between min-h-[82vh] page-enter py-2">
       <div class="flex justify-end">
@@ -22250,7 +22314,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       };
 
       document.getElementById('view-zone-select').classList.add('hidden');
-      ['view-zone-subcategories', 'view-topic-select', 'view-subcat-study'].forEach(vid => {
+      ['view-practice-arena', 'view-library-hub', 'view-club-placeholder', 'view-zone-subcategories', 'view-topic-select', 'view-subcat-study', 'view-topic-memorize'].forEach(vid => {
         const vEl = document.getElementById(vid);
         if (vEl) {
           vEl.classList.add('hidden');
@@ -22296,6 +22360,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       } else if (returnTo === 'starter' && typeof selectSubcategory === 'function') {
         activeZoneType = 'starter';
         selectSubcategory('starter_5_life_nouns', '生活名词词块 500');
+      } else if (typeof window.switchMainTab === 'function') {
+        window.switchMainTab('speedrun');
       } else {
         backToZoneSelect();
       }
