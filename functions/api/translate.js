@@ -15,70 +15,67 @@ export async function onRequestPost(context) {
       return new Response(JSON.stringify({ ok: false, error: '文本过长' }), { status: 400, headers });
     }
 
-    // 1. 优先走 Cloudflare 内置翻译模型（0.3-0.6s，零外部账号）
-    if (env.AI) {
-      try {
-        const aiRes = await env.AI.run('@cf/meta/m2m100-1.2b', {
-          text,
-          source_lang: 'english',
-          target_lang: 'chinese'
-        });
-        const tr = String(aiRes?.translated_text || '').trim();
-        if (tr) {
-          return new Response(JSON.stringify({ ok: true, translation: tr, engine: 'cf-m2m100' }), {
-            status: 200,
-            headers
-          });
-        }
-      } catch (e) {
-        // 额度用完或超时时自动走下方 Gemini 兜底
-      }
+    const apiKey = env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return new Response(JSON.stringify({ ok: false, error: '未配置 GEMINI_API_KEY' }), { status: 500, headers });
     }
 
-    // 2. 自动兜底：使用已配置的 GEMINI_API_KEY 极简直译
-    if (env.GEMINI_API_KEY) {
-      const model = 'gemini-3.5-flash-lite';
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+    const model = 'gemini-3.5-flash-lite';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-      try {
-        const resp = await fetch(url, {
-          method: 'POST',
-          signal: controller.signal,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: `把下面英文直接翻译成自然中文，只输出译文：\n${text}` }] }],
-            generationConfig: {
-              temperature: 0.1,
-              maxOutputTokens: 120,
-              thinkingConfig: { thinkingLevel: 'MINIMAL' }
+    let resp;
+    try {
+      resp = await fetch(url, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  text: `将下面美式英语自然意译为地道中文（注意习语和固定搭配，不要字面直译），只输出中文译文：\n${text}`
+                }
+              ]
             }
-          })
-        });
-        if (resp.ok) {
-          const data = await resp.json();
-          const tr = String(data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
-          if (tr) {
-            return new Response(JSON.stringify({ ok: true, translation: tr, engine: 'gemini-lite' }), {
-              status: 200,
-              headers
-            });
+          ],
+          generationConfig: {
+            temperature: 0.1,
+            maxOutputTokens: 120,
+            thinkingConfig: { thinkingLevel: 'MINIMAL' }
           }
-        }
-      } finally {
-        clearTimeout(timeoutId);
-      }
+        })
+      });
+    } finally {
+      clearTimeout(timeoutId);
     }
 
-    return new Response(JSON.stringify({ ok: false, error: '未绑定 AI 且未配置 GEMINI_API_KEY' }), {
-      status: 500,
-      headers
-    });
+    if (!resp.ok) {
+      const errText = await resp.text().catch(() => '');
+      return new Response(
+        JSON.stringify({ ok: false, error: `翻译异常 HTTP ${resp.status}: ${errText.slice(0, 100)}` }),
+        { status: 502, headers }
+      );
+    }
+
+    const data = await resp.json();
+    const translation = String(data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+    if (!translation) {
+      return new Response(JSON.stringify({ ok: false, error: '未返回译文' }), { status: 502, headers });
+    }
+
+    return new Response(
+      JSON.stringify({ ok: true, translation, engine: 'gemini-lite' }),
+      { status: 200, headers }
+    );
   } catch (err) {
-    return new Response(JSON.stringify({ ok: false, error: err?.message || '翻译异常' }), {
-      status: 502,
-      headers
-    });
+    const isTimeout = err?.name === 'AbortError';
+    return new Response(
+      JSON.stringify({ ok: false, error: isTimeout ? '翻译超时（8s）' : (err?.message || '翻译异常') }),
+      { status: 502, headers }
+    );
   }
 }
