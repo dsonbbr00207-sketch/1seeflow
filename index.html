@@ -31005,7 +31005,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
   <!-- Global Text-Selection Lookup & Quick-Add Popover (Works on ANY English text/example in the app) -->
   <div
     id="global-lookup-popover"
-    class="hidden fixed z-[10000] bento-glass rounded-2xl p-3 shadow-2xl border border-emerald-400/45 flex flex-col gap-2 w-[300px] max-w-[92vw]"
+    class="hidden fixed z-[10000] bento-glass rounded-2xl p-3 shadow-2xl border border-emerald-400/45 flex flex-col gap-2 w-[320px] max-w-[92vw]"
     style="backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);"
     onmousedown="event.stopPropagation();"
     ontouchstart="event.stopPropagation();"
@@ -31086,14 +31086,19 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       function cleanSelectedEnglish(rawText) {
         let s = String(rawText || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
-        s = s.replace(/^[“”"'‘’`(\[{<.,!?;:—–\-]+/, '').replace(/[“”"'‘’`)\]}>.,!?;:—–\-]+$/, '').trim();
-        if (!s || s.length > 80) return '';
+        s = s.replace(/^[“”"'‘’`(\[{<—–\-]+/, '').replace(/[“”"'‘’`)\]}>—–\-]+$/, '').trim();
+        // Strip trailing single punctuation only for short words/phrases, keep sentence punctuation if > 4 words
+        const wordCountPreview = s.split(/\s+/).length;
+        if (wordCountPreview <= 4) {
+          s = s.replace(/^[.,!?;:]+/, '').replace(/[.,!?;:]+$/, '').trim();
+        }
+        if (!s || s.length > 280) return '';
         if (!/[A-Za-z]/.test(s)) return '';
         const cnChars = (s.match(/[\u4e00-\u9fff]/g) || []).length;
         const enChars = (s.match(/[A-Za-z]/g) || []).length;
         if (cnChars > enChars) return '';
         const words = s.split(/\s+/);
-        if (words.length > 8) return '';
+        if (words.length > 45) return '';
         return s;
       }
 
@@ -31303,30 +31308,54 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         let pos = '';
         let meaning = '';
 
-        const tasks = [];
-
-        tasks.push(
-          fetchWithTimeout(
-            `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|zh-CN`,
-            { method: 'GET' },
-            4500
-          )
-            .then(r => (r.ok ? r.json() : null))
-            .then(data => {
-              const translated = String(data?.responseData?.translatedText || '').trim();
-              if (translated && /[\u4e00-\u9fff]/.test(translated) && translated.toLowerCase() !== key) {
-                meaning = translated;
+        // 1. Primary fast engine for phrases/sentences (and rare words): /api/translate (Microsoft Azure Translator)
+        if (location.protocol === 'https:' || location.hostname === 'localhost') {
+          try {
+            const trResp = await fetchWithTimeout(
+              '/api/translate',
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: clean, to: 'zh-Hans' })
+              },
+              4500
+            );
+            if (trResp && trResp.ok) {
+              const trData = await trResp.json();
+              if (trData && trData.ok && trData.translation) {
+                meaning = String(trData.translation).trim();
+                pos = isSingleWord ? '' : '微软快译';
               }
-            })
-            .catch(() => {})
-        );
+            }
+          } catch (e) {}
+        }
+
+        // 2. Fallback to MyMemory (and DictionaryAPI for single-word phonetic) if /api/translate unavailable
+        const tasks = [];
+        if (!meaning) {
+          tasks.push(
+            fetchWithTimeout(
+              `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|zh-CN`,
+              { method: 'GET' },
+              4500
+            )
+              .then(r => (r.ok ? r.json() : null))
+              .then(data => {
+                const translated = String(data?.responseData?.translatedText || '').trim();
+                if (translated && /[\u4e00-\u9fff]/.test(translated) && translated.toLowerCase() !== key) {
+                  meaning = translated;
+                }
+              })
+              .catch(() => {})
+          );
+        }
 
         if (isSingleWord) {
           tasks.push(
             fetchWithTimeout(
               `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`,
               { method: 'GET' },
-              3500
+              3000
             )
               .then(r => (r.ok ? r.json() : null))
               .then(arr => {
@@ -31342,7 +31371,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           );
         }
 
-        await Promise.all(tasks);
+        if (tasks.length) await Promise.all(tasks);
 
         if (!meaning && (location.protocol === 'https:' || location.hostname === 'localhost')) {
           try {
