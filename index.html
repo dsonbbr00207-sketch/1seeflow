@@ -33136,15 +33136,17 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             body: JSON.stringify(body)
           });
           const ct = res.headers.get('content-type') || '';
-          if (!ct.includes('application/json')) return { unavailable: true };
+          if (!ct.includes('application/json')) {
+            return { ok: false, status: res.status, unavailable: res.status === 404, error: `云端接口异常 (HTTP ${res.status})` };
+          }
           const data = await res.json();
           if (!res.ok || data.ok === false) {
-            return { ok: false, status: res.status, error: data.error || '请求失败', data };
+            return { ok: false, status: res.status, error: data.error || `请求失败 (HTTP ${res.status})`, data };
           }
           if (typeof data.isAdmin === 'boolean') clubServerIsAdmin = data.isAdmin;
           return { ok: true, data };
         } catch (e) {
-          return { unavailable: true };
+          return { ok: false, unavailable: true, error: '网络连接失败，未能同步到云端' };
         }
       }
 
@@ -33564,23 +33566,27 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           comments: []
         };
 
-        recordClubPendingUpsert(newPost);
         const resp = await clubApiRequest({ action: 'create', post: newPost });
+        let syncedToCloudNow = false;
         if (resp && resp.ok && Array.isArray(resp.data.posts)) {
+          syncedToCloudNow = true;
           clubCloudOnline = true;
           clubLastSyncAt = Date.now();
+          recordClubPendingUpsert(newPost);
           clubPosts = mergeClubPostsWithPending(resp.data.posts);
           saveLocalClubCache(clubPosts);
           updateClubSyncBadge('cloud');
-        } else if (resp && resp.error && !resp.unavailable) {
+        } else if (location.protocol === 'https:') {
+          // On live HTTPS site, never silently pretend it synced to cloud!
           clubSubmitting = false;
           if (btn) { btn.disabled = false; btn.textContent = '发布帖子'; }
-          if (typeof showToast === 'function') showToast(resp.error);
+          if (typeof showToast === 'function') showToast('发布失败：' + (resp?.error || '云端未响应，请重试'));
           return;
         } else {
+          // Local sandbox / file preview fallback
           clubPosts.unshift(newPost);
           saveLocalClubCache(clubPosts);
-          updateClubSyncBadge(clubCloudOnline ? 'cloud' : 'local');
+          updateClubSyncBadge('local');
         }
 
         if (titleInp) titleInp.value = '';
@@ -33597,7 +33603,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         }
         renderClubCurrentStage();
         if (typeof showToast === 'function') {
-          showToast(clubCloudOnline ? '已发布并同步到云端' : '已发布（部署 /api/club 后将自动云端同步）');
+          showToast(syncedToCloudNow ? '已发布并同步到云端' : '已发布（本地预览模式）');
         }
       };
 
