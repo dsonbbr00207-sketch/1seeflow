@@ -1,7 +1,7 @@
 // functions/api/club.js
 const CLUB_KV_KEY = 'seeflow_club_posts_v1';
 const MAX_POSTS = 200;
-const DEFAULT_ADMINS = ['3132'];
+const DEFAULT_ADMINS = ['guowei0213'];
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
