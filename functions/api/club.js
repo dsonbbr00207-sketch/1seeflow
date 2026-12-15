@@ -43,7 +43,6 @@ async function readPosts(kv) {
   }
 }
 
-// 禁止未登录的公开 GET 访问，防止外网直接拉取帖子
 export async function onRequestGet() {
   return json({ ok: false, error: '请先登录账号后再访问 SeeFlow Club' }, 401);
 }
@@ -59,7 +58,6 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: 'Invalid JSON' }, 400);
   }
 
-  // 统一校验登录身份
   const normKey = String(body?.normKey || '').trim().toLowerCase();
   const passwordHash = String(body?.passwordHash || '').trim();
   if (!normKey || !passwordHash) {
@@ -77,14 +75,15 @@ export async function onRequestPost({ request, env }) {
 
   if (action === 'create') {
     const p = body.post || {};
-    const title = String(p.title || '').trim().slice(0, 60);
-    const content = String(p.content || '').trim().slice(0, 2000);
-    if (!title || !content) return json({ ok: false, error: '标题和正文不能为空' }, 400);
-
     const requestedSection = p.section === 'column' ? 'column' : 'discuss';
     if (requestedSection === 'column' && !isAdmin) {
       return json({ ok: false, error: '仅管理员可发布专栏' }, 403);
     }
+
+    const maxBodyLen = requestedSection === 'column' ? 5000 : 800;
+    const title = String(p.title || '').trim().slice(0, 60);
+    const content = String(p.content || '').trim().slice(0, maxBodyLen);
+    if (!title || !content) return json({ ok: false, error: '标题和正文不能为空' }, 400);
 
     const category = requestedSection === 'column'
       ? ''
@@ -108,14 +107,15 @@ export async function onRequestPost({ request, env }) {
     const post = posts.find(x => x.id === body.postId && x.authorKey === actorKey);
     if (!post) return json({ ok: false, error: '只能修改自己发布的帖子' }, 403);
 
-    const title = String(body.title || '').trim().slice(0, 60);
-    const content = String(body.content || '').trim().slice(0, 2000);
-    if (!title || !content) return json({ ok: false, error: '标题和正文不能为空' }, 400);
-
     const requestedSection = body.section === 'column' ? 'column' : 'discuss';
     if (requestedSection === 'column' && !isAdmin) {
       return json({ ok: false, error: '仅管理员可发布或修改为专栏' }, 403);
     }
+
+    const maxBodyLen = requestedSection === 'column' ? 5000 : 800;
+    const title = String(body.title || '').trim().slice(0, 60);
+    const content = String(body.content || '').trim().slice(0, maxBodyLen);
+    if (!title || !content) return json({ ok: false, error: '标题和正文不能为空' }, 400);
 
     post.section = requestedSection;
     post.category = requestedSection === 'column'
