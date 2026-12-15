@@ -21253,7 +21253,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     function renderHomeSeeFlowScopeBar() {
       const bar = document.getElementById('sf-active-scope-bar');
       if (!bar) return;
-      if (sfState && sfState.active && sfState.mode === 'life_nouns') {
+      if (sfState && sfState.active && (sfState.mode === 'life_nouns' || sfState.mode === 'raw_book')) {
         bar.classList.add('hidden');
         bar.classList.remove('flex');
         return;
