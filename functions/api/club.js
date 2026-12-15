@@ -1,6 +1,11 @@
 const CLUB_KV_KEY = 'seeflow_club_posts_v1';
 const DEFAULT_ADMINS = ['guowei0213'];
-const VALID_CATEGORIES = ['学习感想', '产品反馈', '自由交流'];
+const VALID_CATEGORIES = ['study', 'feedback', 'chat'];
+const CATEGORY_ALIAS = {
+  '学习感想': 'study',
+  '产品反馈': 'feedback',
+  '自由交流': 'chat'
+};
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -13,7 +18,43 @@ function json(data, status = 200) {
 }
 
 function normalizeKey(v) {
-  return String(v || '').trim().toLowerCase();
+  return String(v || '').trim().toLowerCase().replace(/^acct:/, '');
+}
+
+function toAccountKey(v) {
+  const k = normalizeKey(v);
+  return k ? 'acct:' + k : '';
+}
+
+function normalizeCategory(raw) {
+  const s = String(raw || '').trim();
+  if (VALID_CATEGORIES.includes(s)) return s;
+  if (CATEGORY_ALIAS[s]) return CATEGORY_ALIAS[s];
+  return 'study';
+}
+
+function normalizePostRecord(post) {
+  if (!post || typeof post !== 'object') return null;
+  const section = post.section === 'column' ? 'column' : 'discuss';
+  const likes = Array.isArray(post.likes)
+    ? Array.from(new Set(post.likes.map(toAccountKey).filter(Boolean)))
+    : [];
+  const comments = Array.isArray(post.comments)
+    ? post.comments
+        .filter(c => c && typeof c === 'object')
+        .map(c => ({
+          ...c,
+          authorKey: toAccountKey(c.authorKey || c.author)
+        }))
+    : [];
+  return {
+    ...post,
+    section,
+    category: section === 'column' ? '' : normalizeCategory(post.category),
+    authorKey: toAccountKey(post.authorKey || post.author),
+    likes,
+    comments
+  };
 }
 
 function getAdminSet(env) {
@@ -49,7 +90,8 @@ async function loadPosts(kv) {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map(normalizePostRecord).filter(Boolean);
   } catch {
     return [];
   }
@@ -79,6 +121,7 @@ export async function onRequestPost(context) {
       return json({ ok: false, error: '请先登录账号后再操作' }, 401);
     }
 
+    const acctKey = toAccountKey(normKey);
     const adminSet = getAdminSet(env);
     const isAdmin = adminSet.has(normKey);
     const action = String((body && body.action) || 'list').trim();
@@ -90,12 +133,12 @@ export async function onRequestPost(context) {
 
     if (action === 'create') {
       const p = (body && body.post && typeof body.post === 'object') ? body.post : body;
-      const requestedSection = p && p.section === 'column' ? 'column' : 'discussion';
+      const requestedSection = p && p.section === 'column' ? 'column' : 'discuss';
       if (requestedSection === 'column' && !isAdmin) {
         return json({ ok: false, error: '仅管理员可在「专栏」发布内容' }, 403);
       }
 
-      const section = requestedSection === 'column' ? 'column' : 'discussion';
+      const section = requestedSection === 'column' ? 'column' : 'discuss';
       const maxLen = section === 'column' ? 5000 : 800;
       const title = String((p && p.title) || '').trim().slice(0, 60);
       const content = String((p && p.content) || '').trim().slice(0, maxLen);
@@ -103,11 +146,7 @@ export async function onRequestPost(context) {
         return json({ ok: false, error: '标题和正文不能为空' }, 400);
       }
 
-      const rawCat = String((p && p.category) || '').trim();
-      const category = section === 'column'
-        ? ''
-        : (VALID_CATEGORIES.includes(rawCat) ? rawCat : '自由交流');
-
+      const category = section === 'column' ? '' : normalizeCategory(p && p.category);
       const postId = String((p && p.id) || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)));
       const cleanPost = {
         id: postId,
@@ -115,7 +154,7 @@ export async function onRequestPost(context) {
         category,
         title,
         author: String((p && p.author) || normKey).trim().slice(0, 40) || normKey,
-        authorKey: normKey,
+        authorKey: acctKey,
         content,
         createdAt: Number(p && p.createdAt) || Date.now(),
         likes: [],
@@ -137,12 +176,12 @@ export async function onRequestPost(context) {
         return json({ ok: false, error: '无权编辑他人的帖子' }, 403);
       }
 
-      const requestedSection = body.section === 'column' ? 'column' : 'discussion';
+      const requestedSection = body.section === 'column' ? 'column' : 'discuss';
       if (requestedSection === 'column' && !isAdmin) {
         return json({ ok: false, error: '仅管理员可将帖子归入「专栏」' }, 403);
       }
 
-      const section = requestedSection === 'column' ? 'column' : 'discussion';
+      const section = requestedSection === 'column' ? 'column' : 'discuss';
       const maxLen = section === 'column' ? 5000 : 800;
       const title = String(body.title || '').trim().slice(0, 60);
       const content = String(body.content || '').trim().slice(0, maxLen);
@@ -150,11 +189,8 @@ export async function onRequestPost(context) {
         return json({ ok: false, error: '标题和正文不能为空' }, 400);
       }
 
-      const rawCat = String(body.category || '').trim();
       target.section = section;
-      target.category = section === 'column'
-        ? ''
-        : (VALID_CATEGORIES.includes(rawCat) ? rawCat : '自由交流');
+      target.category = section === 'column' ? '' : normalizeCategory(body.category);
       target.title = title;
       target.content = content;
       target.updatedAt = Date.now();
@@ -185,7 +221,7 @@ export async function onRequestPost(context) {
         if (!Array.isArray(target.likes)) target.likes = [];
         const idx = target.likes.findIndex(k => normalizeKey(k) === normKey);
         if (idx >= 0) target.likes.splice(idx, 1);
-        else target.likes.push(normKey);
+        else target.likes.push(acctKey);
         await kv.put(CLUB_KV_KEY, JSON.stringify(posts));
       }
       return json({ ok: true, posts, isAdmin, kvBinding });
@@ -207,7 +243,7 @@ export async function onRequestPost(context) {
       const cleanComment = {
         id: String((c && c.id) || ('c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
         author: String((c && c.author) || normKey).trim().slice(0, 40) || normKey,
-        authorKey: normKey,
+        authorKey: acctKey,
         content,
         createdAt: Number(c && c.createdAt) || Date.now()
       };
