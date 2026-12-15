@@ -1,7 +1,6 @@
-// functions/api/club.js
 const CLUB_KV_KEY = 'seeflow_club_posts_v1';
-const MAX_POSTS = 200;
 const DEFAULT_ADMINS = ['guowei0213'];
+const VALID_CATEGORIES = ['学习感想', '产品反馈', '自由交流'];
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -13,35 +12,40 @@ function json(data, status = 200) {
   });
 }
 
-function isRealKv(val) {
-  return Boolean(
-    val &&
-    typeof val.get === 'function' &&
-    typeof val.put === 'function' &&
-    typeof val.getWithMetadata === 'function'
-  );
-}
-
-function getKv(env) {
-  for (const name of ['LEXISLAB_KV', 'SEEFLOW_KV', 'USERS_KV', 'KV']) {
-    if (isRealKv(env?.[name])) return { kv: env[name], name };
-  }
-  for (const [name, val] of Object.entries(env || {})) {
-    if (isRealKv(val)) return { kv: val, name };
-  }
-  return { kv: null, name: '' };
+function normalizeKey(v) {
+  return String(v || '').trim().toLowerCase();
 }
 
 function getAdminSet(env) {
-  const fromEnv = String(env?.CLUB_ADMIN_ACCOUNTS || '')
-    .split(',')
-    .map(s => s.trim().toLowerCase())
-    .filter(Boolean);
-  return new Set(fromEnv.length ? fromEnv : DEFAULT_ADMINS);
+  const set = new Set(DEFAULT_ADMINS.map(normalizeKey));
+  const raw = env && env.CLUB_ADMIN_ACCOUNTS ? String(env.CLUB_ADMIN_ACCOUNTS) : '';
+  raw
+    .split(/[,;\s]+/)
+    .map(normalizeKey)
+    .filter(Boolean)
+    .forEach(k => set.add(k));
+  return set;
 }
 
-async function readPosts(kv) {
-  const raw = await kv.get(CLUB_KV_KEY, { type: 'text' });
+function resolveKv(env) {
+  if (!env || typeof env !== 'object') return { kv: null, kvBinding: null };
+  const preferred = ['LEXISLAB_KV', 'SEEFLOW_KV', 'CLUB_KV', 'KV'];
+  for (const name of preferred) {
+    const candidate = env[name];
+    if (candidate && typeof candidate.get === 'function' && typeof candidate.put === 'function') {
+      return { kv: candidate, kvBinding: name };
+    }
+  }
+  for (const [name, candidate] of Object.entries(env)) {
+    if (candidate && typeof candidate.get === 'function' && typeof candidate.put === 'function') {
+      return { kv: candidate, kvBinding: name };
+    }
+  }
+  return { kv: null, kvBinding: null };
+}
+
+async function loadPosts(kv) {
+  const raw = await kv.get(CLUB_KV_KEY);
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
@@ -55,113 +59,170 @@ export async function onRequestGet() {
   return json({ ok: false, error: '请先登录账号后再访问 SeeFlow Club' }, 401);
 }
 
-export async function onRequestPost({ request, env }) {
-  const { kv, name: kvBinding } = getKv(env);
-  if (!kv) return json({ ok: false, error: '未找到 Cloudflare KV 绑定，请检查 Pages Settings -> Bindings' }, 500);
-
-  let body;
+export async function onRequestPost(context) {
   try {
-    body = await request.json();
-  } catch {
-    return json({ ok: false, error: 'Invalid JSON' }, 400);
-  }
-
-  const normKey = String(body?.normKey || '').trim().toLowerCase();
-  const passwordHash = String(body?.passwordHash || '').trim();
-  if (!normKey || !passwordHash) {
-    return json({ ok: false, error: '请先登录账号后再操作' }, 401);
-  }
-
-  const actorKey = `acct:${normKey}`;
-  const isAdmin = getAdminSet(env).has(normKey);
-  const posts = await readPosts(kv);
-  const action = String(body?.action || '');
-
-  if (action === 'list') {
-    return json({ ok: true, posts, isAdmin, kvBinding });
-  }
-
-  if (action === 'create') {
-    const p = body.post || {};
-    const requestedSection = p.section === 'column' ? 'column' : 'discuss';
-    if (requestedSection === 'column' && !isAdmin) {
-      return json({ ok: false, error: '仅管理员可发布专栏' }, 403);
+    const env = context && context.env ? context.env : {};
+    const { kv, kvBinding } = resolveKv(env);
+    if (!kv) {
+      return json({ ok: false, error: '未检测到 KV 存储绑定（请绑定 LEXISLAB_KV）' }, 503);
     }
 
-    const maxBodyLen = requestedSection === 'column' ? 5000 : 800;
-    const title = String(p.title || '').trim().slice(0, 60);
-    const content = String(p.content || '').trim().slice(0, maxBodyLen);
-    if (!title || !content) return json({ ok: false, error: '标题和正文不能为空' }, 400);
-
-    const category = requestedSection === 'column'
-      ? ''
-      : (['study', 'feedback', 'chat'].includes(p.category) ? p.category : 'study');
-
-    const cleanPost = {
-      id: String(p.id || `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
-      section: requestedSection,
-      category,
-      title,
-      author: String(p.author || normKey).trim().slice(0, 40),
-      authorKey,
-      content,
-      createdAt: Number(p.createdAt) || Date.now(),
-      likes: [],
-      comments: []
-    };
-    posts.unshift(cleanPost);
-    if (posts.length > MAX_POSTS) posts.length = MAX_POSTS;
-  } else if (action === 'update') {
-    const post = posts.find(x => x.id === body.postId && x.authorKey === actorKey);
-    if (!post) return json({ ok: false, error: '只能修改自己发布的帖子' }, 403);
-
-    const requestedSection = body.section === 'column' ? 'column' : 'discuss';
-    if (requestedSection === 'column' && !isAdmin) {
-      return json({ ok: false, error: '仅管理员可发布或修改为专栏' }, 403);
+    let body;
+    try {
+      body = await context.request.json();
+    } catch {
+      return json({ ok: false, error: '请求格式错误（非合法 JSON）' }, 400);
     }
 
-    const maxBodyLen = requestedSection === 'column' ? 5000 : 800;
-    const title = String(body.title || '').trim().slice(0, 60);
-    const content = String(body.content || '').trim().slice(0, maxBodyLen);
-    if (!title || !content) return json({ ok: false, error: '标题和正文不能为空' }, 400);
-
-    post.section = requestedSection;
-    post.category = requestedSection === 'column'
-      ? ''
-      : (['study', 'feedback', 'chat'].includes(body.category) ? body.category : 'study');
-    post.title = title;
-    post.content = content;
-    post.updatedAt = Date.now();
-  } else if (action === 'like') {
-    const post = posts.find(x => x.id === body.postId);
-    if (post) {
-      if (!Array.isArray(post.likes)) post.likes = [];
-      const idx = post.likes.indexOf(actorKey);
-      if (idx >= 0) post.likes.splice(idx, 1);
-      else post.likes.push(actorKey);
+    const normKey = normalizeKey(body && body.normKey);
+    if (!normKey) {
+      return json({ ok: false, error: '请先登录账号后再操作' }, 401);
     }
-  } else if (action === 'comment') {
-    const post = posts.find(x => x.id === body.postId);
-    const c = body.comment || {};
-    const content = String(c.content || '').trim().slice(0, 300);
-    if (post && content) {
-      if (!Array.isArray(post.comments)) post.comments = [];
-      post.comments.push({
-        id: String(c.id || `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
-        author: String(c.author || normKey).trim().slice(0, 40),
-        authorKey,
+
+    const adminSet = getAdminSet(env);
+    const isAdmin = adminSet.has(normKey);
+    const action = String((body && body.action) || 'list').trim();
+    const posts = await loadPosts(kv);
+
+    if (action === 'list') {
+      return json({ ok: true, posts, isAdmin, kvBinding });
+    }
+
+    if (action === 'create') {
+      const p = (body && body.post && typeof body.post === 'object') ? body.post : body;
+      const requestedSection = p && p.section === 'column' ? 'column' : 'discussion';
+      if (requestedSection === 'column' && !isAdmin) {
+        return json({ ok: false, error: '仅管理员可在「专栏」发布内容' }, 403);
+      }
+
+      const section = requestedSection === 'column' ? 'column' : 'discussion';
+      const maxLen = section === 'column' ? 5000 : 800;
+      const title = String((p && p.title) || '').trim().slice(0, 60);
+      const content = String((p && p.content) || '').trim().slice(0, maxLen);
+      if (!title || !content) {
+        return json({ ok: false, error: '标题和正文不能为空' }, 400);
+      }
+
+      const rawCat = String((p && p.category) || '').trim();
+      const category = section === 'column'
+        ? ''
+        : (VALID_CATEGORIES.includes(rawCat) ? rawCat : '自由交流');
+
+      const postId = String((p && p.id) || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)));
+      const cleanPost = {
+        id: postId,
+        section,
+        category,
+        title,
+        author: String((p && p.author) || normKey).trim().slice(0, 40) || normKey,
+        authorKey: normKey,
         content,
-        createdAt: Number(c.createdAt) || Date.now()
-      });
-    }
-  } else if (action === 'delete') {
-    const idx = posts.findIndex(x => x.id === body.postId && (x.authorKey === actorKey || isAdmin));
-    if (idx < 0) return json({ ok: false, error: '无权删除该帖子' }, 403);
-    posts.splice(idx, 1);
-  } else {
-    return json({ ok: false, error: 'Unknown action' }, 400);
-  }
+        createdAt: Number(p && p.createdAt) || Date.now(),
+        likes: [],
+        comments: []
+      };
 
-  await kv.put(CLUB_KV_KEY, JSON.stringify(posts));
-  return json({ ok: true, posts, isAdmin, kvBinding });
+      const nextPosts = [cleanPost, ...posts.filter(item => item && item.id !== postId)].slice(0, 300);
+      await kv.put(CLUB_KV_KEY, JSON.stringify(nextPosts));
+      return json({ ok: true, posts: nextPosts, post: cleanPost, isAdmin, kvBinding });
+    }
+
+    if (action === 'update') {
+      const postId = String((body && body.postId) || '').trim();
+      const target = posts.find(item => item && item.id === postId);
+      if (!target) {
+        return json({ ok: false, error: '未找到要编辑的帖子' }, 404);
+      }
+      if (normalizeKey(target.authorKey) !== normKey && !isAdmin) {
+        return json({ ok: false, error: '无权编辑他人的帖子' }, 403);
+      }
+
+      const requestedSection = body.section === 'column' ? 'column' : 'discussion';
+      if (requestedSection === 'column' && !isAdmin) {
+        return json({ ok: false, error: '仅管理员可将帖子归入「专栏」' }, 403);
+      }
+
+      const section = requestedSection === 'column' ? 'column' : 'discussion';
+      const maxLen = section === 'column' ? 5000 : 800;
+      const title = String(body.title || '').trim().slice(0, 60);
+      const content = String(body.content || '').trim().slice(0, maxLen);
+      if (!title || !content) {
+        return json({ ok: false, error: '标题和正文不能为空' }, 400);
+      }
+
+      const rawCat = String(body.category || '').trim();
+      target.section = section;
+      target.category = section === 'column'
+        ? ''
+        : (VALID_CATEGORIES.includes(rawCat) ? rawCat : '自由交流');
+      target.title = title;
+      target.content = content;
+      target.updatedAt = Date.now();
+
+      await kv.put(CLUB_KV_KEY, JSON.stringify(posts));
+      return json({ ok: true, posts, isAdmin, kvBinding });
+    }
+
+    if (action === 'delete') {
+      const postId = String((body && body.postId) || '').trim();
+      const target = posts.find(item => item && item.id === postId);
+      if (!target) {
+        return json({ ok: true, posts, isAdmin, kvBinding });
+      }
+      if (normalizeKey(target.authorKey) !== normKey && !isAdmin) {
+        return json({ ok: false, error: '无权删除他人的帖子' }, 403);
+      }
+
+      const nextPosts = posts.filter(item => item && item.id !== postId);
+      await kv.put(CLUB_KV_KEY, JSON.stringify(nextPosts));
+      return json({ ok: true, posts: nextPosts, isAdmin, kvBinding });
+    }
+
+    if (action === 'like') {
+      const postId = String((body && body.postId) || '').trim();
+      const target = posts.find(item => item && item.id === postId);
+      if (target) {
+        if (!Array.isArray(target.likes)) target.likes = [];
+        const idx = target.likes.findIndex(k => normalizeKey(k) === normKey);
+        if (idx >= 0) target.likes.splice(idx, 1);
+        else target.likes.push(normKey);
+        await kv.put(CLUB_KV_KEY, JSON.stringify(posts));
+      }
+      return json({ ok: true, posts, isAdmin, kvBinding });
+    }
+
+    if (action === 'comment') {
+      const postId = String((body && body.postId) || '').trim();
+      const target = posts.find(item => item && item.id === postId);
+      if (!target) {
+        return json({ ok: false, error: '未找到要评论的帖子' }, 404);
+      }
+
+      const c = (body && body.comment && typeof body.comment === 'object') ? body.comment : body;
+      const content = String((c && c.content) || '').trim().slice(0, 500);
+      if (!content) {
+        return json({ ok: false, error: '评论内容不能为空' }, 400);
+      }
+
+      const cleanComment = {
+        id: String((c && c.id) || ('c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        author: String((c && c.author) || normKey).trim().slice(0, 40) || normKey,
+        authorKey: normKey,
+        content,
+        createdAt: Number(c && c.createdAt) || Date.now()
+      };
+
+      if (!Array.isArray(target.comments)) target.comments = [];
+      target.comments.push(cleanComment);
+      await kv.put(CLUB_KV_KEY, JSON.stringify(posts));
+      return json({ ok: true, posts, isAdmin, kvBinding });
+    }
+
+    return json({ ok: false, error: '不支持的操作类型: ' + action }, 400);
+  } catch (err) {
+    return json(
+      { ok: false, error: '云端函数异常: ' + (err && err.message ? err.message : String(err)) },
+      500
+    );
+  }
 }
