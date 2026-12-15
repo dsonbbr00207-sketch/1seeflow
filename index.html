@@ -32941,6 +32941,82 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       let clubEditingPostId = null;
       let clubPendingDeleteId = null;
       let clubDeleteConfirmTimer = null;
+      let clubLastSyncAt = 0;
+      const CLUB_KV_STALE_WINDOW_MS = 90000;
+      const KEY_CLUB_PENDING = 'seeflow_club_pending_kv_v1';
+
+      function loadClubPendingOps() {
+        try {
+          const raw = sessionStorage.getItem(KEY_CLUB_PENDING);
+          const parsed = raw ? JSON.parse(raw) : null;
+          const now = Date.now();
+          const upserts = {};
+          const deletes = {};
+          if (parsed && parsed.upserts) {
+            Object.entries(parsed.upserts).forEach(([id, entry]) => {
+              if (entry && now - entry.ts < CLUB_KV_STALE_WINDOW_MS) upserts[id] = entry;
+            });
+          }
+          if (parsed && parsed.deletes) {
+            Object.entries(parsed.deletes).forEach(([id, ts]) => {
+              if (now - ts < CLUB_KV_STALE_WINDOW_MS) deletes[id] = ts;
+            });
+          }
+          return { upserts, deletes };
+        } catch (e) {
+          return { upserts: {}, deletes: {} };
+        }
+      }
+
+      function saveClubPendingOps(ops) {
+        try {
+          sessionStorage.setItem(KEY_CLUB_PENDING, JSON.stringify(ops));
+        } catch (e) {}
+      }
+
+      function recordClubPendingUpsert(post) {
+        if (!post || !post.id) return;
+        const ops = loadClubPendingOps();
+        delete ops.deletes[post.id];
+        ops.upserts[post.id] = { ts: Date.now(), post: JSON.parse(JSON.stringify(post)) };
+        saveClubPendingOps(ops);
+      }
+
+      function recordClubPendingDelete(postId) {
+        if (!postId) return;
+        const ops = loadClubPendingOps();
+        delete ops.upserts[postId];
+        ops.deletes[postId] = Date.now();
+        saveClubPendingOps(ops);
+      }
+
+      // Merge remote KV list with recent local mutations (<90s) to shield against Cloudflare KV 60s eventual consistency
+      function mergeClubPostsWithPending(remotePosts) {
+        const ops = loadClubPendingOps();
+        const byId = new Map();
+        (Array.isArray(remotePosts) ? remotePosts : []).forEach(p => {
+          if (!p || !p.id) return;
+          if (ops.deletes[p.id]) return; // Still propagating deletion in KV
+          byId.set(p.id, p);
+        });
+        Object.entries(ops.upserts).forEach(([id, entry]) => {
+          const remote = byId.get(id);
+          const local = entry.post;
+          if (!remote) {
+            byId.set(id, local);
+          } else {
+            // Keep whichever version has newer edit/comment/like state
+            const rUpd = Number(remote.updatedAt || remote.createdAt || 0);
+            const lUpd = Number(local.updatedAt || local.createdAt || 0);
+            const rLen = (remote.comments ? remote.comments.length : 0);
+            const lLen = (local.comments ? local.comments.length : 0);
+            if (lUpd > rUpd || lLen > rLen) {
+              byId.set(id, local);
+            }
+          }
+        });
+        return Array.from(byId.values()).sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+      }
 
       function getClubAuth() {
         if (typeof window.getSeeFlowAuthSession === 'function') {
@@ -33359,7 +33435,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const resp = await clubApiRequest({ action: 'list' });
         if (resp && resp.ok && Array.isArray(resp.data.posts)) {
           clubCloudOnline = true;
-          clubPosts = resp.data.posts;
+          clubLastSyncAt = Date.now();
+          clubPosts = mergeClubPostsWithPending(resp.data.posts);
           saveLocalClubCache(clubPosts);
           updateClubSyncBadge('cloud');
           renderClubCurrentStage();
@@ -33388,7 +33465,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           clubPosts = loadLocalClubCache();
         }
         renderClubCurrentStage();
-        window.refreshClubFeed(false);
+        if (Date.now() - clubLastSyncAt > 15000) {
+          window.refreshClubFeed(false);
+        }
       };
 
       window.submitClubPost = async function() {
@@ -33439,9 +33518,11 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             title,
             content
           });
+          if (target) recordClubPendingUpsert(target);
           if (resp && resp.ok && Array.isArray(resp.data.posts)) {
             clubCloudOnline = true;
-            clubPosts = resp.data.posts;
+            clubLastSyncAt = Date.now();
+            clubPosts = mergeClubPostsWithPending(resp.data.posts);
             saveLocalClubCache(clubPosts);
             updateClubSyncBadge('cloud');
           } else if (resp && resp.error && !resp.unavailable) {
@@ -33473,10 +33554,12 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           comments: []
         };
 
+        recordClubPendingUpsert(newPost);
         const resp = await clubApiRequest({ action: 'create', post: newPost });
         if (resp && resp.ok && Array.isArray(resp.data.posts)) {
           clubCloudOnline = true;
-          clubPosts = resp.data.posts;
+          clubLastSyncAt = Date.now();
+          clubPosts = mergeClubPostsWithPending(resp.data.posts);
           saveLocalClubCache(clubPosts);
           updateClubSyncBadge('cloud');
         } else if (resp && resp.error && !resp.unavailable) {
@@ -33521,10 +33604,12 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         saveLocalClubCache(clubPosts);
         renderClubCurrentStage();
 
+        recordClubPendingUpsert(post);
         const resp = await clubApiRequest({ action: 'like', postId });
         if (resp && resp.ok && Array.isArray(resp.data.posts)) {
           clubCloudOnline = true;
-          clubPosts = resp.data.posts;
+          clubLastSyncAt = Date.now();
+          clubPosts = mergeClubPostsWithPending(resp.data.posts);
           saveLocalClubCache(clubPosts);
           updateClubSyncBadge('cloud');
           renderClubCurrentStage();
@@ -33552,10 +33637,12 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           renderClubCurrentStage();
         }
 
+        if (post) recordClubPendingUpsert(post);
         const resp = await clubApiRequest({ action: 'comment', postId, comment });
         if (resp && resp.ok && Array.isArray(resp.data.posts)) {
           clubCloudOnline = true;
-          clubPosts = resp.data.posts;
+          clubLastSyncAt = Date.now();
+          clubPosts = mergeClubPostsWithPending(resp.data.posts);
           saveLocalClubCache(clubPosts);
           updateClubSyncBadge('cloud');
           renderClubCurrentStage();
@@ -33595,10 +33682,12 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         renderClubCurrentStage();
         if (typeof showToast === 'function') showToast('已删除帖子');
 
+        recordClubPendingDelete(postId);
         const resp = await clubApiRequest({ action: 'delete', postId });
         if (resp && resp.ok && Array.isArray(resp.data.posts)) {
           clubCloudOnline = true;
-          clubPosts = resp.data.posts;
+          clubLastSyncAt = Date.now();
+          clubPosts = mergeClubPostsWithPending(resp.data.posts);
           saveLocalClubCache(clubPosts);
           updateClubSyncBadge('cloud');
           renderClubCurrentStage();
