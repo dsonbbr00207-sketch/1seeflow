@@ -13,15 +13,23 @@ function json(data, status = 200) {
   });
 }
 
+function isRealKv(val) {
+  return Boolean(
+    val &&
+    typeof val.get === 'function' &&
+    typeof val.put === 'function' &&
+    typeof val.getWithMetadata === 'function'
+  );
+}
+
 function getKv(env) {
-  if (env?.LEXISLAB_KV) return env.LEXISLAB_KV;
-  if (env?.SEEFLOW_KV) return env.SEEFLOW_KV;
-  if (env?.USERS_KV) return env.USERS_KV;
-  if (env?.KV) return env.KV;
-  for (const val of Object.values(env || {})) {
-    if (val && typeof val.get === 'function' && typeof val.put === 'function') return val;
+  for (const name of ['LEXISLAB_KV', 'SEEFLOW_KV', 'USERS_KV', 'KV']) {
+    if (isRealKv(env?.[name])) return { kv: env[name], name };
   }
-  return null;
+  for (const [name, val] of Object.entries(env || {})) {
+    if (isRealKv(val)) return { kv: val, name };
+  }
+  return { kv: null, name: '' };
 }
 
 function getAdminSet(env) {
@@ -33,7 +41,7 @@ function getAdminSet(env) {
 }
 
 async function readPosts(kv) {
-  const raw = await kv.get(CLUB_KV_KEY);
+  const raw = await kv.get(CLUB_KV_KEY, { type: 'text' });
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
@@ -48,8 +56,8 @@ export async function onRequestGet() {
 }
 
 export async function onRequestPost({ request, env }) {
-  const kv = getKv(env);
-  if (!kv) return json({ ok: false, error: 'KV binding not found' }, 500);
+  const { kv, name: kvBinding } = getKv(env);
+  if (!kv) return json({ ok: false, error: '未找到 Cloudflare KV 绑定，请检查 Pages Settings -> Bindings' }, 500);
 
   let body;
   try {
@@ -70,7 +78,7 @@ export async function onRequestPost({ request, env }) {
   const action = String(body?.action || '');
 
   if (action === 'list') {
-    return json({ ok: true, posts, isAdmin });
+    return json({ ok: true, posts, isAdmin, kvBinding });
   }
 
   if (action === 'create') {
@@ -155,5 +163,5 @@ export async function onRequestPost({ request, env }) {
   }
 
   await kv.put(CLUB_KV_KEY, JSON.stringify(posts));
-  return json({ ok: true, posts, isAdmin });
+  return json({ ok: true, posts, isAdmin, kvBinding });
 }
