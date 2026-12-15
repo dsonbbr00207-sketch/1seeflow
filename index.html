@@ -33145,11 +33145,19 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             normKey: auth.normKey,
             passwordHash: auth.passwordHash
           });
-          const res = await fetch('/api/club', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
-          });
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+          let res;
+          try {
+            res = await fetch('/api/club', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+              signal: ctrl ? ctrl.signal : undefined
+            });
+          } finally {
+            if (timer) clearTimeout(timer);
+          }
           const ct = res.headers.get('content-type') || '';
           if (!ct.includes('application/json')) {
             return { ok: false, status: res.status, unavailable: res.status === 404, error: `云端接口异常 (HTTP ${res.status})` };
@@ -33328,7 +33336,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
         if (heading) heading.textContent = auth.isAdmin ? '发起新帖子' : '发起新讨论';
         if (nextBtn) nextBtn.textContent = '下一步 · 写内容 →';
-        if (submitBtn) submitBtn.textContent = '发布帖子';
+        clubSubmitting = false;
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '发布帖子'; }
         if (hint) hint.textContent = auth.isAdmin ? `发布身份：${auth.name}（管理员）` : `发布身份：${auth.name}`;
         if (titleInp) titleInp.value = '';
         if (ta) ta.value = '';
@@ -33370,7 +33379,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
         if (heading) heading.textContent = '修改帖子';
         if (nextBtn) nextBtn.textContent = '下一步 · 改正文 →';
-        if (submitBtn) submitBtn.textContent = '保存修改';
+        clubSubmitting = false;
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '保存修改'; }
         if (hint) hint.textContent = auth.isAdmin ? `作者：${auth.name}（管理员）` : `作者：${auth.name}`;
         if (titleInp) titleInp.value = getPostTitle(post);
         if (ta) ta.value = String(post.content || '');
@@ -33432,6 +33442,11 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       window.closeClubComposeModal = function() {
         clubEditingPostId = null;
+        clubSubmitting = false;
+        const _sb = document.getElementById('club-submit-post-btn');
+        if (_sb) _sb.disabled = false;
+        const _ce = document.getElementById('club-compose-error');
+        if (_ce) { _ce.textContent = ''; _ce.classList.add('hidden'); }
         const modal = document.getElementById('modal-club-compose');
         if (modal) {
           modal.classList.add('hidden');
@@ -33508,6 +33523,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const titleInp = document.getElementById('club-compose-title');
         const ta = document.getElementById('club-compose-textarea');
         const btn = document.getElementById('club-submit-post-btn');
+        const errEl = document.getElementById('club-compose-error');
+        if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+
         const title = (titleInp ? titleInp.value : '').trim();
         const content = (ta ? ta.value : '').trim();
         if (!title) {
@@ -33525,104 +33543,108 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const category = section === 'column' ? '' : (CLUB_CAT_META[clubComposeCategory] ? clubComposeCategory : 'study');
         const editingId = clubEditingPostId;
 
-        const _errEl = document.getElementById('club-compose-error'); if (_errEl) { _errEl.textContent = ''; _errEl.classList.add('hidden'); }
         clubSubmitting = true;
         if (btn) { btn.disabled = true; btn.textContent = editingId ? '保存中...' : '发布中...'; }
 
-        if (editingId) {
-          const target = clubPosts.find(p => p.id === editingId && p.authorKey === auth.key);
-          if (target) {
-            target.section = section;
-            target.category = category;
-            target.title = title;
-            target.content = content;
-            target.updatedAt = Date.now();
+        try {
+          if (editingId) {
+            const target = clubPosts.find(p => p.id === editingId && p.authorKey === auth.key);
+            if (target) {
+              target.section = section;
+              target.category = category;
+              target.title = title;
+              target.content = content;
+              target.updatedAt = Date.now();
+            }
+            const resp = await clubApiRequest({
+              action: 'update',
+              postId: editingId,
+              section,
+              category,
+              title,
+              content
+            });
+            if (target) recordClubPendingUpsert(target);
+            if (resp && resp.ok && Array.isArray(resp.data.posts)) {
+              clubCloudOnline = true;
+              clubLastSyncAt = Date.now();
+              clubPosts = mergeClubPostsWithPending(resp.data.posts);
+              saveLocalClubCache(clubPosts);
+              updateClubSyncBadge('cloud');
+            } else if (resp && resp.error && !resp.unavailable) {
+              if (errEl) { errEl.textContent = resp.error; errEl.classList.remove('hidden'); }
+              if (typeof showToast === 'function') showToast(resp.error);
+              return;
+            } else {
+              saveLocalClubCache(clubPosts);
+              updateClubSyncBadge(clubCloudOnline ? 'cloud' : 'local');
+            }
+            closeClubComposeModal();
+            renderClubCurrentStage();
+            if (typeof showToast === 'function') {
+              showToast(clubCloudOnline ? '已保存修改并同步云端' : '已保存修改');
+            }
+            return;
           }
-          const resp = await clubApiRequest({
-            action: 'update',
-            postId: editingId,
+
+          const newPost = {
+            id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             section,
             category,
             title,
-            content
-          });
-          if (target) recordClubPendingUpsert(target);
+            author: auth.name,
+            authorKey: auth.key,
+            content,
+            createdAt: Date.now(),
+            likes: [],
+            comments: []
+          };
+
+          const resp = await clubApiRequest({ action: 'create', post: newPost });
+          let syncedToCloudNow = false;
           if (resp && resp.ok && Array.isArray(resp.data.posts)) {
+            syncedToCloudNow = true;
             clubCloudOnline = true;
             clubLastSyncAt = Date.now();
+            recordClubPendingUpsert(newPost);
             clubPosts = mergeClubPostsWithPending(resp.data.posts);
             saveLocalClubCache(clubPosts);
             updateClubSyncBadge('cloud');
-          } else if (resp && resp.error && !resp.unavailable) {
-            if (typeof showToast === 'function') showToast(resp.error);
+          } else if (location.protocol === 'https:') {
+            const errMsg = '发布失败：' + (resp?.error || '云端未响应，请重试');
+            if (errEl) { errEl.textContent = errMsg; errEl.classList.remove('hidden'); }
+            if (typeof showToast === 'function') showToast(errMsg);
+            return;
           } else {
+            clubPosts.unshift(newPost);
             saveLocalClubCache(clubPosts);
-            updateClubSyncBadge(clubCloudOnline ? 'cloud' : 'local');
+            updateClubSyncBadge('local');
           }
-          clubSubmitting = false;
-          if (btn) { btn.disabled = false; btn.textContent = '发布帖子'; }
+
+          if (titleInp) titleInp.value = '';
+          if (ta) ta.value = '';
+          updateClubTitleCount();
+          updateClubCharCount();
           closeClubComposeModal();
-          renderClubCurrentStage();
-          if (typeof showToast === 'function' && (!resp || resp.ok || resp.unavailable)) {
-            showToast(clubCloudOnline ? '已保存修改并同步云端' : '已保存修改');
+          clubActivePostId = null;
+          if (clubFilter !== 'all' && clubFilter !== section) {
+            clubFilter = section;
+            updateClubFilterButtons();
           }
-          return;
-        }
-
-        const newPost = {
-          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-          section,
-          category,
-          title,
-          author: auth.name,
-          authorKey: auth.key,
-          content,
-          createdAt: Date.now(),
-          likes: [],
-          comments: []
-        };
-
-        const resp = await clubApiRequest({ action: 'create', post: newPost });
-        let syncedToCloudNow = false;
-        if (resp && resp.ok && Array.isArray(resp.data.posts)) {
-          syncedToCloudNow = true;
-          clubCloudOnline = true;
-          clubLastSyncAt = Date.now();
-          recordClubPendingUpsert(newPost);
-          clubPosts = mergeClubPostsWithPending(resp.data.posts);
-          saveLocalClubCache(clubPosts);
-          updateClubSyncBadge('cloud');
-        } else if (location.protocol === 'https:') {
-          // On live HTTPS site, show exact error visibly inside modal + toast
+          renderClubCurrentStage();
+          if (typeof showToast === 'function') {
+            showToast(syncedToCloudNow ? '已发布并同步到云端' : '已发布（本地预览模式）');
+          }
+        } catch (err) {
+          const msg = '发布出错：' + (err && err.message ? err.message : '请刷新页面后重试');
+          if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+          if (typeof showToast === 'function') showToast(msg);
+        } finally {
           clubSubmitting = false;
-          if (btn) { btn.disabled = false; btn.textContent = '发布帖子'; }
-          const errMsg = '发布失败：' + (resp?.error || '云端未响应，请重试');
-          const errEl = document.getElementById('club-compose-error');
-          if (errEl) { errEl.textContent = errMsg; errEl.classList.remove('hidden'); }
-          if (typeof showToast === 'function') showToast(errMsg);
-          return;
-        } else {
-          // Local sandbox / file preview fallback
-          clubPosts.unshift(newPost);
-          saveLocalClubCache(clubPosts);
-          updateClubSyncBadge('local');
-        }
-
-        if (titleInp) titleInp.value = '';
-        if (ta) ta.value = '';
-        updateClubTitleCount();
-        updateClubCharCount();
-        clubSubmitting = false;
-        if (btn) { btn.disabled = false; btn.textContent = '发布帖子'; }
-        closeClubComposeModal();
-        clubActivePostId = null;
-        if (clubFilter !== 'all' && clubFilter !== section) {
-          clubFilter = section;
-          updateClubFilterButtons();
-        }
-        renderClubCurrentStage();
-        if (typeof showToast === 'function') {
-          showToast(syncedToCloudNow ? '已发布并同步到云端' : '已发布（本地预览模式）');
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = editingId ? '保存修改' : '发布帖子';
+          }
         }
       };
 
