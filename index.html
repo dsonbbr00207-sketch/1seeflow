@@ -2099,13 +2099,13 @@
             <textarea
               id="club-compose-textarea"
               rows="6"
-              maxlength="2000"
+              maxlength="800"
               oninput="updateClubCharCount()"
               placeholder="展开写写你的想法、细节或建议..."
               class="home-search-input w-full rounded-2xl px-3.5 py-3 text-[13.5px] leading-relaxed focus:outline-none resize-none"
             ></textarea>
             <div class="flex items-center justify-end text-[11px] text-obsidian-sage px-0.5">
-              <span id="club-compose-char-count" class="font-mono tabular-nums">0 / 2000</span>
+              <span id="club-compose-char-count" class="font-mono tabular-nums">0 / 800</span>
             </div>
           </div>
 
@@ -33154,6 +33154,11 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         });
       }
 
+      function getClubBodyMaxLen() {
+        const auth = getClubAuth();
+        return (auth.isAdmin && clubComposeSection === 'column') ? 5000 : 800;
+      }
+
       function updateClubComposeSectionUI() {
         const auth = getClubAuth();
         const secWrap = document.getElementById('club-compose-section-wrap');
@@ -33261,6 +33266,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           clubComposeSection = sec === 'column' ? 'column' : 'discuss';
         }
         updateClubComposeSectionUI();
+        updateClubCharCount();
       };
 
       window.selectClubComposeCategory = function(cat) {
@@ -33277,7 +33283,12 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       window.updateClubCharCount = function() {
         const ta = document.getElementById('club-compose-textarea');
         const el = document.getElementById('club-compose-char-count');
-        if (ta && el) el.textContent = `${ta.value.length} / 2000`;
+        const maxLen = getClubBodyMaxLen();
+        if (ta) {
+          ta.maxLength = maxLen;
+          if (ta.value.length > maxLen) ta.value = ta.value.slice(0, maxLen);
+        }
+        if (el) el.textContent = `${ta ? ta.value.length : 0} / ${maxLen}`;
       };
 
       window.openClubComposeModal = function() {
