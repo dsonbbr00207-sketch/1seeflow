@@ -1,7 +1,7 @@
-const KV_CACHE_PREFIX = 'tr_v4:';
+const KV_CACHE_PREFIX = 'tr_v5:';
 const KV_TTL_SECONDS = 60 * 60 * 24 * 90; // 90 days
 const EDGE_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
-const EDGE_CACHE_ORIGIN = 'https://seeflow-tr-cache.internal/v4/';
+const EDGE_CACHE_ORIGIN = 'https://seeflow-tr-cache.internal/v5/';
 const BROWSER_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 function json(data, status = 200) {
@@ -165,7 +165,7 @@ async function translateViaYoudao(text, to, attempts) {
         method: 'GET',
         headers: { 'User-Agent': BROWSER_UA, Accept: 'application/json' }
       },
-      2200
+      1500
     );
     if (!res.ok) {
       attempts.push(`youdao:${res.status}`);
@@ -177,12 +177,12 @@ async function translateViaYoudao(text, to, attempts) {
     const isSentence = wordCount >= 5 || /[.!?]$/.test(text.trim());
     let translated = '';
 
-    // 1. Full sentence NMT translation (always authoritative)
+    // 1. Full sentence NMT translation
     if (d && d.fanyi && d.fanyi.tran) {
       translated = cleanTranslation(d.fanyi.tran);
     }
 
-    // 2. Dictionary entry ONLY if not a full sentence AND headword strictly matches input
+    // 2. Dictionary entry ONLY if not a sentence AND headword strictly matches input
     if (!translated && !isSentence && d && d.ec && d.ec.word && Array.isArray(d.ec.word.trs) && d.ec.word.trs.length) {
       const headword = normalizeMatchText(d.ec.word['return-phrase'] || (d.simple && d.simple.query) || '');
       if (headword && headword === normInput) {
@@ -194,7 +194,7 @@ async function translateViaYoudao(text, to, attempts) {
       }
     }
 
-    // 3. Web phrase translation ONLY if not a full sentence AND key strictly matches input
+    // 3. Web phrase translation ONLY if not a sentence AND key strictly matches input
     if (!translated && !isSentence && d && d.web_trans && Array.isArray(d.web_trans['web-translation'])) {
       const exact = d.web_trans['web-translation'].find(
         item => item && normalizeMatchText(item.key) === normInput
@@ -216,55 +216,31 @@ async function translateViaYoudao(text, to, attempts) {
   }
 }
 
-async function translateViaGtx(text, to, attempts) {
-  const tl = String(to || 'zh-Hans').toLowerCase().startsWith('zh') ? 'zh-CN' : (to || 'zh-CN');
-  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
-  try {
-    const res = await fetchWithTimeout(
-      url,
-      {
-        method: 'GET',
-        headers: { 'User-Agent': BROWSER_UA, Accept: 'application/json' }
-      },
-      2000
-    );
-    if (!res.ok) {
-      attempts.push(`gtx:${res.status}`);
-      return null;
-    }
-    const data = await res.json();
-    if (!Array.isArray(data) || !Array.isArray(data[0])) {
-      attempts.push('gtx:badjson');
-      return null;
-    }
-    const joined = data[0].map(seg => (Array.isArray(seg) ? seg[0] : '')).join('');
-    const translated = cleanTranslation(joined);
-    if (!translated || translated.toLowerCase() === text.toLowerCase()) {
-      attempts.push('gtx:empty');
-      return null;
-    }
-    return { translation: translated, engine: 'google-gtx' };
-  } catch (e) {
-    attempts.push('gtx:' + (e && e.name === 'AbortError' ? 'timeout' : 'err'));
-    return null;
-  }
-}
-
 async function translateViaGemini(env, text, to, attempts) {
   const apiKey = resolveGeminiKey(env);
   if (!apiKey) {
     attempts.push('gemini:nokey');
     return null;
   }
-  const targetLang = String(to || 'zh-Hans').toLowerCase().startsWith('zh') ? 'Simplified Chinese' : to;
+  const targetLang = String(to || 'zh-Hans').toLowerCase().startsWith('zh') ? '自然地道的简体中文' : to;
   const models = [
-    env.GEMINI_TRANSLATE_MODEL || 'gemini-2.5-flash-lite',
-    'gemini-2.0-flash-lite'
+    env.GEMINI_TRANSLATE_MODEL,
+    'gemini-flash-lite-latest',
+    'gemini-2.5-flash',
+    'gemini-2.0-flash'
   ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
   for (const model of models) {
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const genCfg = {
+        temperature: 0.1,
+        maxOutputTokens: 120
+      };
+      // Disable thinking tokens on 2.5 models for sub-second translation latency
+      if (model.includes('2.5') || model.includes('latest')) {
+        genCfg.thinkingConfig = { thinkingBudget: 0 };
+      }
       const res = await fetchWithTimeout(
         url,
         {
@@ -273,9 +249,9 @@ async function translateViaGemini(env, text, to, attempts) {
           body: JSON.stringify({
             contents: [{
               role: 'user',
-              parts: [{ text: `Translate into concise, natural ${targetLang}. Output ONLY the translation:\n${text}` }]
+              parts: [{ text: `请把下面英文翻译成简洁、${targetLang}。只输出译文，不要引号和解释：\n${text}` }]
             }],
-            generationConfig: { temperature: 0.1, maxOutputTokens: 120 }
+            generationConfig: genCfg
           })
         },
         3200
@@ -287,39 +263,13 @@ async function translateViaGemini(env, text, to, attempts) {
       const data = await res.json();
       const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
       const translated = cleanTranslation(raw);
-      if (translated) return { translation: translated, engine: 'gemini-lite' };
+      if (translated) return { translation: translated, engine: 'gemini-ai' };
       attempts.push(`gemini(${model}):empty`);
     } catch (e) {
       attempts.push(`gemini(${model}):` + (e && e.name === 'AbortError' ? 'timeout' : 'err'));
     }
   }
   return null;
-}
-
-async function translateViaMyMemory(text, to, attempts) {
-  const tl = String(to || 'zh-Hans').toLowerCase().startsWith('zh') ? 'zh-CN' : (to || 'zh-CN');
-  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${encodeURIComponent(tl)}`;
-  try {
-    const res = await fetchWithTimeout(
-      url,
-      { method: 'GET', headers: { 'User-Agent': BROWSER_UA } },
-      2000
-    );
-    if (!res.ok) {
-      attempts.push(`mymemory:${res.status}`);
-      return null;
-    }
-    const data = await res.json();
-    const translated = cleanTranslation(data?.responseData?.translatedText);
-    if (!translated || translated.toLowerCase() === text.toLowerCase()) {
-      attempts.push('mymemory:empty');
-      return null;
-    }
-    return { translation: translated, engine: 'mymemory' };
-  } catch (e) {
-    attempts.push('mymemory:' + (e && e.name === 'AbortError' ? 'timeout' : 'err'));
-    return null;
-  }
 }
 
 function firstValid(promises) {
@@ -379,7 +329,7 @@ export async function onRequestPost(context) {
     const kv = resolveKv(env);
     const cacheId = await makeCacheId(to, text);
 
-    // Tier 1: Cloudflare Edge Memory Cache (~5-15ms)
+    // Tier 1 & 2: Edge Memory Cache (5-15ms) -> KV Global Cache (30-60ms)
     if (!force) {
       const edgeHit = await readEdgeCache(edgeCache, cacheId);
       if (edgeHit && edgeHit.translation) {
@@ -392,7 +342,6 @@ export async function onRequestPost(context) {
         });
       }
 
-      // Tier 2: Cloudflare KV Global Cache (~30-60ms) + backfill Edge Cache
       if (kv) {
         try {
           const kvRaw = await kv.get(KV_CACHE_PREFIX + cacheId);
@@ -413,20 +362,29 @@ export async function onRequestPost(context) {
       }
     }
 
-    // Tier 3: Parallel Speed Race (Azure if configured + Youdao + Google GTX) — fastest valid wins!
     const attempts = [];
-    const racers = [
-      translateViaYoudao(text, to, attempts),
-      translateViaGtx(text, to, attempts)
-    ];
-    if (env && env.AZURE_TRANSLATOR_KEY) {
-      racers.unshift(translateViaAzure(env, text, to, attempts));
-    }
-    let result = await firstValid(racers);
+    let result = null;
 
-    // Tier 4: Fallback if all fast racers failed
-    if (!result) result = await translateViaGemini(env, text, to, attempts);
-    if (!result) result = await translateViaMyMemory(text, to, attempts);
+    if (force) {
+      // User explicitly clicked 「↻ 重新翻译」: go straight to Gemini AI for a high-quality fresh translation
+      result = await translateViaGemini(env, text, to, attempts);
+      if (!result && env && env.AZURE_TRANSLATOR_KEY) {
+        result = await translateViaAzure(env, text, to, attempts);
+      }
+      if (!result) {
+        result = await translateViaYoudao(text, to, attempts);
+      }
+    } else {
+      // Normal fast path: race Azure (if configured) + Youdao (77ms for words/idioms) + Gemini (thinkingBudget=0)
+      const racers = [
+        translateViaYoudao(text, to, attempts),
+        translateViaGemini(env, text, to, attempts)
+      ];
+      if (env && env.AZURE_TRANSLATOR_KEY) {
+        racers.unshift(translateViaAzure(env, text, to, attempts));
+      }
+      result = await firstValid(racers);
+    }
 
     if (!result || !result.translation) {
       return json({
@@ -437,7 +395,6 @@ export async function onRequestPost(context) {
       }, 502);
     }
 
-    // Non-blocking dual cache write (Edge + KV)
     const cachePayload = { translation: result.translation, engine: result.engine };
     writeEdgeCache(context, edgeCache, cacheId, cachePayload);
     writeKvCache(context, kv, cacheId, cachePayload);
