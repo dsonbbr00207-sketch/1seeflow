@@ -226,21 +226,12 @@ async function translateViaGemini(env, text, to, attempts) {
   const models = [
     env.GEMINI_TRANSLATE_MODEL,
     'gemini-flash-lite-latest',
-    'gemini-2.5-flash',
-    'gemini-2.0-flash'
+    'gemini-flash-latest'
   ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
   for (const model of models) {
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const genCfg = {
-        temperature: 0.1,
-        maxOutputTokens: 120
-      };
-      // Disable thinking tokens on 2.5 models for sub-second translation latency
-      if (model.includes('2.5') || model.includes('latest')) {
-        genCfg.thinkingConfig = { thinkingBudget: 0 };
-      }
       const res = await fetchWithTimeout(
         url,
         {
@@ -251,7 +242,10 @@ async function translateViaGemini(env, text, to, attempts) {
               role: 'user',
               parts: [{ text: `请把下面英文翻译成简洁、${targetLang}。只输出译文，不要引号和解释：\n${text}` }]
             }],
-            generationConfig: genCfg
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: 120
+            }
           })
         },
         3200
@@ -375,7 +369,7 @@ export async function onRequestPost(context) {
         result = await translateViaYoudao(text, to, attempts);
       }
     } else {
-      // Normal fast path: race Azure (if configured) + Youdao (77ms for words/idioms) + Gemini (thinkingBudget=0)
+      // Normal fast path: race Azure (if configured) + Youdao + Gemini Flash-Lite
       const racers = [
         translateViaYoudao(text, to, attempts),
         translateViaGemini(env, text, to, attempts)
