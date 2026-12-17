@@ -20019,19 +20019,24 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           if (scState.evalLoading) {
             evalBoxHtml = `
               <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs font-bold text-amber-700 dark:text-amber-300">
-                ⏳ 正在评估你的意图清楚度与地道度…
+                ⏳ 正在评估你的意图清楚度、完成度与地道度…
               </div>
             `;
           } else if (scState.evalResult) {
             const r = scState.evalResult;
             const pass = r.intentClarity >= 80;
+            const compVal = typeof r.completeness === 'number' ? `${r.completeness}%` : '--';
             evalBoxHtml = `
-              <div class="p-4 rounded-2xl ${pass ? 'bg-emerald-500/10 border border-emerald-400/40' : 'bg-amber-500/10 border border-amber-400/40'} space-y-2 text-xs">
+              <div class="p-4 rounded-2xl ${pass ? 'bg-emerald-500/10 border border-emerald-400/40' : 'bg-amber-500/10 border border-amber-400/40'} space-y-2.5 text-xs">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <span class="font-extrabold ${pass ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}">
-                    意图清楚度：${r.intentClarity}% ${pass ? '· ✅ 已掌握' : '· 再练一次'}
+                    ${pass ? '✅ 已掌握' : '再练一次'}
                   </span>
-                  <span class="font-mono font-bold text-obsidian-sage">地道度：${r.naturalness}%</span>
+                  <div class="flex items-center gap-3 flex-wrap font-mono font-bold text-[11.5px]">
+                    <span class="${pass ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}">意图清楚度：${r.intentClarity}%</span>
+                    <span class="text-sky-700 dark:text-sky-300">完成度：${compVal}</span>
+                    <span class="text-obsidian-sage">地道度：${r.naturalness}%</span>
+                  </div>
                 </div>
                 <div class="text-obsidian-ink leading-relaxed">${escHtml(r.reason)}</div>
                 ${r.betterVersion ? `
@@ -20083,7 +20088,6 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                   <button type="button" onclick="speakScDemo(${JSON.stringify(plainDemo(item.demo)).replace(/"/g, '&quot;')})" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 cursor-pointer">🔊 听示范</button>
                 </div>
                 <div class="text-[15.5px] font-semibold text-obsidian-ink leading-relaxed">${renderBoldDemo(item.demo)}</div>
-                <div class="text-xs text-obsidian-sage pt-1">${escHtml(item.zh)}</div>
               </div>
 
               <div class="flex items-center gap-2 pt-1">
