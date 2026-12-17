@@ -2163,6 +2163,15 @@
           </div>
         </div>
 
+        <button
+          id="btn-manual-cloud-sync"
+          type="button"
+          onclick="manualCloudBidirectionalSync()"
+          class="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-extrabold text-obsidian-ink transition"
+        >
+          ☁️ 立即双向同步（合并手机与电脑数据）
+        </button>
+
         <div class="space-y-2">
           <div class="text-[11px] font-bold text-obsidian-sage">数据备份与跨设备迁移</div>
           <div class="grid grid-cols-2 gap-2">
@@ -3896,11 +3905,16 @@
         return { unavailable: true };
       }
       try {
-        const res = await fetch(endpoint, {
+        const bodyStr = JSON.stringify(payload);
+        const fetchOpts = {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+          body: bodyStr
+        };
+        if (endpoint === '/api/sync' && bodyStr.length < 58000) {
+          fetchOpts.keepalive = true;
+        }
+        const res = await fetch(endpoint, fetchOpts);
         const ct = res.headers.get('content-type') || '';
         if (!ct.includes('application/json')) {
           return { unavailable: true };
@@ -4040,32 +4054,253 @@
       return { cleanFsrs, needsPushBack, mergedCorpusCount: mergedCorpus.length, mergedNounsCount: mergedNouns.length, mergedSsPoolCount: mergedSsPool.length };
     }
 
-    function scheduleCloudKvSync() {
-      if (!currentUserAccount || !currentAuthPasswordHash) return;
-      clearTimeout(cloudSyncDebounce);
-      cloudSyncDebounce = setTimeout(async () => {
-        const normKey = currentUserAccount.trim().toLowerCase();
-        const syncFsrs = (fsrsRecords && typeof fsrsRecords === 'object') ? { ...fsrsRecords } : {};
-        const aiCorpus = readLocalAiList(KEY_AI_CORPUS_CHUNKS);
-        const aiNouns = readLocalAiList(KEY_AI_NOUN_CHUNKS);
-        const ssAiPool = readLocalAiList(KEY_SS_AI_POOL);
-        const voFamiliar = readLocalVoFamiliarList();
-        if (aiCorpus.length) syncFsrs._lexislab_ai_corpus_v1 = aiCorpus;
-        if (aiNouns.length) syncFsrs._lexislab_ai_nouns_v1 = aiNouns;
-        if (ssAiPool.length) syncFsrs._lexislab_ss_ai_pool_v1 = ssAiPool;
-        syncFsrs._lexislab_vo_speedrun_familiar_v1 = voFamiliar;
-        syncFsrs._lexislab_an_speedrun_familiar_v1 = readLocalAnFamiliarList();
+    let cloudSyncRetryTimer = null;
+    let cloudSyncRetryCount = 0;
+    let lastCloudPullAt = 0;
 
-        const resp = await apiCloudRequest('/api/sync', {
-          normKey,
-          passwordHash: currentAuthPasswordHash,
-          chunks: rawChunks,
-          fsrs: syncFsrs
-        });
-        if (resp && resp.ok) {
-          isCloudBacked = true;
+    function getAccountPendingSyncKey(normKey) {
+      return `lexislab_pending_sync_v1_${encodeURIComponent(String(normKey || '').trim().toLowerCase())}`;
+    }
+
+    function getAccountDeletedChunksKey(normKey) {
+      return `lexislab_deleted_chunks_v1_${encodeURIComponent(String(normKey || '').trim().toLowerCase())}`;
+    }
+
+    function readDeletedChunkKeys(normKey) {
+      try {
+        const raw = localStorage.getItem(getAccountDeletedChunksKey(normKey));
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr.map(s => String(s).trim().toLowerCase()).filter(Boolean) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function recordDeletedChunkKey(normKey, chunkText) {
+      if (!normKey || !chunkText) return;
+      try {
+        const set = readDeletedChunkKeys(normKey);
+        set.add(String(chunkText).trim().toLowerCase());
+        const arr = Array.from(set).slice(-500);
+        localStorage.setItem(getAccountDeletedChunksKey(normKey), JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function clearDeletedChunkKeys(normKey) {
+      if (!normKey) return;
+      try { localStorage.removeItem(getAccountDeletedChunksKey(normKey)); } catch (e) {}
+    }
+
+    function getResolvedPasswordHash() {
+      let pwdHash = String(currentAuthPasswordHash || '').trim();
+      if (pwdHash) return pwdHash;
+      try {
+        const rawSess = localStorage.getItem(KEY_ACTIVE_SESSION);
+        if (rawSess) {
+          const parsed = JSON.parse(rawSess);
+          if (parsed && parsed.passwordHash) {
+            pwdHash = String(parsed.passwordHash).trim();
+          }
         }
-      }, 150);
+      } catch (e) {}
+      if (!pwdHash && currentUserAccount) {
+        try {
+          const normKey = currentUserAccount.trim().toLowerCase();
+          const reg = loadAccountsRegistry();
+          if (reg && reg[normKey] && reg[normKey].passwordHash) {
+            pwdHash = String(reg[normKey].passwordHash).trim();
+          }
+        } catch (e) {}
+      }
+      if (pwdHash) currentAuthPasswordHash = pwdHash;
+      return pwdHash;
+    }
+
+    function setSyncBadgeText(text) {
+      const modalBadge = document.getElementById('modal-sync-badge');
+      if (modalBadge) modalBadge.textContent = text;
+    }
+
+    function mergeRawChunkLists(localList, remoteList, deletedKeysSet) {
+      const map = new Map();
+      const deleted = deletedKeysSet instanceof Set ? deletedKeysSet : new Set();
+      let deletedRemovedFromRemote = false;
+      let localHasExtra = false;
+
+      const keyOf = (item) => {
+        const c = String(item && item.chunk ? item.chunk : '').trim().toLowerCase();
+        return c || (item && item.id ? `id:${item.id}` : '');
+      };
+
+      (Array.isArray(remoteList) ? remoteList : []).forEach(rawItem => {
+        const item = normalizeRawItem(rawItem);
+        const k = keyOf(item);
+        if (!k) return;
+        if (deleted.has(k)) {
+          deletedRemovedFromRemote = true;
+          return;
+        }
+        map.set(k, item);
+      });
+
+      (Array.isArray(localList) ? localList : []).forEach(rawItem => {
+        const item = normalizeRawItem(rawItem);
+        const k = keyOf(item);
+        if (!k || deleted.has(k)) return;
+        if (!map.has(k)) {
+          map.set(k, item);
+          localHasExtra = true;
+        } else {
+          const existing = map.get(k);
+          const localTs = Number(item.updatedAt || item.createdAt || 0);
+          const remoteTs = Number(existing.updatedAt || existing.createdAt || 0);
+          const localRicher = (item.meaning && !existing.meaning) || (item.example && !existing.example);
+          if (localTs > remoteTs || (localTs === remoteTs && localRicher)) {
+            map.set(k, item);
+            localHasExtra = true;
+          }
+        }
+      });
+
+      const merged = Array.from(map.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      return { merged, needsPushBack: localHasExtra || deletedRemovedFromRemote };
+    }
+
+    async function flushCloudKvSyncNow() {
+      if (!currentUserAccount) return false;
+      const pwdHash = getResolvedPasswordHash();
+      if (!pwdHash) return false;
+      const normKey = currentUserAccount.trim().toLowerCase();
+      try { localStorage.setItem(getAccountPendingSyncKey(normKey), '1'); } catch (e) {}
+      setSyncBadgeText('⏳ 正在同步到云端…');
+
+      const syncFsrs = (fsrsRecords && typeof fsrsRecords === 'object') ? { ...fsrsRecords } : {};
+      const aiCorpus = readLocalAiList(KEY_AI_CORPUS_CHUNKS);
+      const aiNouns = readLocalAiList(KEY_AI_NOUN_CHUNKS);
+      const ssAiPool = readLocalAiList(KEY_SS_AI_POOL);
+      const voFamiliar = readLocalVoFamiliarList();
+      if (aiCorpus.length) syncFsrs._lexislab_ai_corpus_v1 = aiCorpus;
+      if (aiNouns.length) syncFsrs._lexislab_ai_nouns_v1 = aiNouns;
+      if (ssAiPool.length) syncFsrs._lexislab_ss_ai_pool_v1 = ssAiPool;
+      syncFsrs._lexislab_vo_speedrun_familiar_v1 = voFamiliar;
+      syncFsrs._lexislab_an_speedrun_familiar_v1 = readLocalAnFamiliarList();
+
+      const resp = await apiCloudRequest('/api/sync', {
+        normKey,
+        passwordHash: pwdHash,
+        chunks: rawChunks,
+        fsrs: syncFsrs
+      });
+      if (resp && resp.ok) {
+        isCloudBacked = true;
+        cloudSyncRetryCount = 0;
+        clearTimeout(cloudSyncRetryTimer);
+        try { localStorage.removeItem(getAccountPendingSyncKey(normKey)); } catch (e) {}
+        clearDeletedChunkKeys(normKey);
+        setSyncBadgeText('☁️ Cloudflare KV 已同步');
+        return true;
+      }
+
+      setSyncBadgeText('⚠️ 待补传（联网后自动同步）');
+      if (cloudSyncRetryCount < 3) {
+        const delays = [3000, 10000, 30000];
+        const waitMs = delays[cloudSyncRetryCount] || 15000;
+        cloudSyncRetryCount += 1;
+        clearTimeout(cloudSyncRetryTimer);
+        cloudSyncRetryTimer = setTimeout(() => { flushCloudKvSyncNow(); }, waitMs);
+      }
+      return false;
+    }
+
+    function scheduleCloudKvSync() {
+      if (!currentUserAccount) return;
+      const pwdHash = getResolvedPasswordHash();
+      if (!pwdHash) return;
+      const normKey = currentUserAccount.trim().toLowerCase();
+      try { localStorage.setItem(getAccountPendingSyncKey(normKey), '1'); } catch (e) {}
+      clearTimeout(cloudSyncDebounce);
+      cloudSyncDebounce = setTimeout(() => { flushCloudKvSyncNow(); }, 150);
+    }
+
+    async function pullAndMergeCloudAccount({ silent = true } = {}) {
+      if (!currentUserAccount) return { ok: false, reason: 'not_logged_in' };
+      const pwdHash = getResolvedPasswordHash();
+      if (!pwdHash) {
+        if (!silent) showToast('⚠️ 当前为旧版离线登录态，请先退出并重新输入密码登录以开启云同步');
+        return { ok: false, reason: 'no_password_hash' };
+      }
+      const normKey = normalizeAccountKey(currentUserAccount);
+      const hasPending = (() => {
+        try { return localStorage.getItem(getAccountPendingSyncKey(normKey)) === '1'; } catch (e) { return false; }
+      })();
+
+      const cloudLogin = await apiCloudRequest('/api/login', {
+        normKey,
+        passwordHash: pwdHash
+      });
+      if (cloudLogin.unavailable || !cloudLogin.ok) {
+        setSyncBadgeText('⚠️ 离线模式（联网后自动同步）');
+        if (!silent) showToast('⚠️ 暂时连不上云端服务器，请检查网络后重试');
+        return { ok: false, reason: 'network_unavailable' };
+      }
+
+      lastCloudPullAt = Date.now();
+      isCloudBacked = true;
+      const remoteChunks = Array.isArray(cloudLogin.data.chunks) ? cloudLogin.data.chunks.map(normalizeRawItem) : [];
+      const localChunks = Array.isArray(rawChunks) ? rawChunks : [];
+      const deletedKeys = readDeletedChunkKeys(normKey);
+      const { merged: mergedChunks, needsPushBack: chunksNeedPush } = mergeRawChunkLists(localChunks, remoteChunks, deletedKeys);
+
+      const rawRemoteFsrs = (cloudLogin.data.fsrs && typeof cloudLogin.data.fsrs === 'object') ? cloudLogin.data.fsrs : {};
+      const { cleanFsrs, needsPushBack: aiNeedsPush } = extractAndSyncRemoteAiData(rawRemoteFsrs);
+      const mergedFsrs = { ...cleanFsrs, ...(fsrsRecords && typeof fsrsRecords === 'object' ? fsrsRecords : {}) };
+
+      try {
+        localStorage.setItem(getAccountRawChunksKey(normKey), JSON.stringify(mergedChunks));
+        localStorage.setItem(getAccountFsrsKey(normKey), JSON.stringify(mergedFsrs));
+      } catch (e) {}
+
+      loadRawChunks();
+      loadFsrsRecords();
+
+      const rawView = document.getElementById('view-raw-book');
+      if (rawView && !rawView.classList.contains('hidden')) {
+        renderRawChunkList();
+      }
+      if (!document.getElementById('view-topic-select').classList.contains('hidden')) {
+        openTopicSelectView();
+      } else if (!document.getElementById('view-zone-subcategories').classList.contains('hidden')) {
+        openZoneSubcategories(activeZoneType);
+      }
+      const countEl = document.getElementById('modal-raw-count');
+      if (countEl) countEl.textContent = `${rawChunks.length} 条语块`;
+
+      if (chunksNeedPush || aiNeedsPush || hasPending) {
+        const pushed = await flushCloudKvSyncNow();
+        if (!silent) {
+          showToast(pushed ? `☁️ 双向同步完成，共 ${rawChunks.length} 条语块` : '⚠️ 拉取成功，但回传云端失败，联网后将自动补传');
+        }
+      } else {
+        setSyncBadgeText('☁️ Cloudflare KV 已同步');
+        if (!silent) showToast(`☁️ 已是最新云端数据，共 ${rawChunks.length} 条语块`);
+      }
+      return { ok: true, count: rawChunks.length };
+    }
+
+    async function manualCloudBidirectionalSync() {
+      const btn = document.getElementById('btn-manual-cloud-sync');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 正在双向同步…';
+      }
+      try {
+        await pullAndMergeCloudAccount({ silent: false });
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '☁️ 立即双向同步（合并手机与电脑数据）';
+        }
+      }
     }
 
     window.getSeeFlowAuthSession = function() {
@@ -4318,8 +4553,17 @@
             isCloudBacked = true;
             const displayUser = cloudLogin.data.username || rawUsername;
             const remoteChunks = Array.isArray(cloudLogin.data.chunks) ? cloudLogin.data.chunks.map(normalizeRawItem) : [];
+            let existingLocalChunks = [];
+            try {
+              const rawLocal = localStorage.getItem(getAccountRawChunksKey(normKey));
+              if (rawLocal) {
+                const parsedLocal = JSON.parse(rawLocal);
+                if (Array.isArray(parsedLocal)) existingLocalChunks = parsedLocal.map(normalizeRawItem);
+              }
+            } catch (e) {}
+            const { merged: mergedChunks, needsPushBack: chunksNeedPush } = mergeRawChunkLists(existingLocalChunks, remoteChunks, readDeletedChunkKeys(normKey));
             const rawRemoteFsrs = (cloudLogin.data.fsrs && typeof cloudLogin.data.fsrs === 'object') ? cloudLogin.data.fsrs : {};
-            const { cleanFsrs, needsPushBack } = extractAndSyncRemoteAiData(rawRemoteFsrs);
+            const { cleanFsrs, needsPushBack: aiNeedsPush } = extractAndSyncRemoteAiData(rawRemoteFsrs);
 
             reg[normKey] = {
               username: displayUser,
@@ -4328,18 +4572,22 @@
             };
             saveAccountsRegistry(reg);
             try {
-              localStorage.setItem(getAccountRawChunksKey(normKey), JSON.stringify(remoteChunks));
+              localStorage.setItem(getAccountRawChunksKey(normKey), JSON.stringify(mergedChunks));
               localStorage.setItem(getAccountFsrsKey(normKey), JSON.stringify(cleanFsrs));
             } catch (e) {}
 
             completeAccountLogin(displayUser, pwdHash);
-            if (needsPushBack) scheduleCloudKvSync();
-            showToast(`☁️ 云端登录成功，已同步 ${remoteChunks.length} 条生语块`);
+            if (chunksNeedPush || aiNeedsPush) scheduleCloudKvSync();
+            showToast(`☁️ 云端登录成功，已同步 ${mergedChunks.length} 条生语块`);
           } else {
             isCloudBacked = false;
             const acct = reg[normKey];
             if (!acct) {
-              showAuthError(`未找到账号「${rawUsername}」，请先点击上方「注册新账号」`);
+              if (location.protocol === 'https:') {
+                showAuthError('无法连接云端服务器，请检查网络或切换网络后重试');
+              } else {
+                showAuthError(`未找到账号「${rawUsername}」，请先点击上方「注册新账号」`);
+              }
               return;
             }
             if (acct.passwordHash !== pwdHash) {
@@ -4864,6 +5112,10 @@
     }
 
     function deleteRawChunk(id) {
+      const target = rawChunks.find(c => c.id === id);
+      if (target && currentUserAccount) {
+        recordDeletedChunkKey(currentUserAccount.trim().toLowerCase(), target.chunk);
+      }
       rawChunks = rawChunks.filter(c => c.id !== id);
       if (editingRawId === id) editingRawId = null;
       persistRawChunks();
@@ -8120,6 +8372,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       saveEditedRawChunk,
       deleteRawChunk,
       exportRawChunksBackup,
+      manualCloudBidirectionalSync,
       triggerImportRawChunks,
       handleImportRawChunks,
       setRawFilter,
@@ -8245,35 +8498,32 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       isCloudBacked = !!saved.isCloud;
       completeAccountLogin(saved.username, saved.passwordHash || '');
-
-      if (saved.passwordHash) {
-        const normKey = normalizeAccountKey(saved.username);
-        const cloudLogin = await apiCloudRequest('/api/login', {
-          normKey,
-          passwordHash: saved.passwordHash
-        });
-        if (!cloudLogin.unavailable && cloudLogin.ok && currentUserAccount) {
-          isCloudBacked = true;
-          const remoteChunks = Array.isArray(cloudLogin.data.chunks) ? cloudLogin.data.chunks.map(normalizeRawItem) : [];
-          const rawRemoteFsrs = (cloudLogin.data.fsrs && typeof cloudLogin.data.fsrs === 'object') ? cloudLogin.data.fsrs : {};
-          const { cleanFsrs, needsPushBack } = extractAndSyncRemoteAiData(rawRemoteFsrs);
-          try {
-            localStorage.setItem(getAccountRawChunksKey(normKey), JSON.stringify(remoteChunks));
-            localStorage.setItem(getAccountFsrsKey(normKey), JSON.stringify(cleanFsrs));
-          } catch (e) {}
-          loadRawChunks();
-          loadFsrsRecords();
-          if (needsPushBack) scheduleCloudKvSync();
-          if (!document.getElementById('view-topic-select').classList.contains('hidden')) {
-            openTopicSelectView();
-          } else if (!document.getElementById('view-zone-subcategories').classList.contains('hidden')) {
-            openZoneSubcategories(activeZoneType);
-          }
-          const modalBadge = document.getElementById('modal-sync-badge');
-          if (modalBadge) modalBadge.textContent = '☁️ Cloudflare KV 云端永久保存';
-        }
-      }
+      await pullAndMergeCloudAccount({ silent: true });
     }
+
+    window.addEventListener('online', () => {
+      if (!currentUserAccount) return;
+      const normKey = currentUserAccount.trim().toLowerCase();
+      let hasPending = false;
+      try { hasPending = localStorage.getItem(getAccountPendingSyncKey(normKey)) === '1'; } catch (e) {}
+      if (hasPending) {
+        flushCloudKvSyncNow();
+      } else {
+        pullAndMergeCloudAccount({ silent: true });
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || !currentUserAccount) return;
+      const normKey = currentUserAccount.trim().toLowerCase();
+      let hasPending = false;
+      try { hasPending = localStorage.getItem(getAccountPendingSyncKey(normKey)) === '1'; } catch (e) {}
+      if (hasPending) {
+        flushCloudKvSyncNow();
+      } else if (Date.now() - lastCloudPullAt > 25000) {
+        pullAndMergeCloudAccount({ silent: true });
+      }
+    });
 
     initAppTheme();
     initPwaCapabilities();
