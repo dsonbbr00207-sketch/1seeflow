@@ -16849,6 +16849,15 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     <div class="flex items-center gap-2">
       <button
         type="button"
+        id="global-lookup-retry-btn"
+        onclick="retranslateGlobalLookup()"
+        class="shrink-0 py-2 px-3 rounded-xl text-xs font-bold bg-black/[0.06] hover:bg-black/[0.11] dark:bg-white/[0.08] dark:hover:bg-white/[0.15] text-obsidian-ink transition cursor-pointer"
+        title="清除本地与云端缓存并重新翻译"
+      >
+        ↻ 重新翻译
+      </button>
+      <button
+        type="button"
         id="global-lookup-add-btn"
         onclick="addGlobalLookupToRawBook()"
         class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-white shadow-sm transition cursor-pointer"
@@ -17080,36 +17089,43 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }
 
       const lookupInFlight = new Map();
-      window.lookupEnglishMeaning = async function(term) {
+      window.lookupEnglishMeaning = async function(term, opts = {}) {
         const clean = String(term || '').trim();
         const key = clean.toLowerCase();
+        const force = Boolean(opts && opts.force);
         if (!clean) return { meaning: '', phonetic: '', pos: '', found: false };
 
-        if (lookupCache[key] && lookupCache[key].meaning) {
+        if (force) {
+          delete lookupCache[key];
+          saveCache();
+        } else if (lookupCache[key] && lookupCache[key].meaning) {
           return lookupCache[key];
         }
 
-        const localHit = findLocalBuiltInMeaning(clean);
-        if (localHit) {
-          lookupCache[key] = localHit;
-          saveCache();
-          return localHit;
-        }
-
-        // 0ms Static Dictionary (/dict.json cached in IndexedDB) for single words
         const isSingleWord = /^[A-Za-z]+(?:[-'][A-Za-z]+)?$/.test(clean);
-        if (isSingleWord) {
-          if (!staticDictData) await ensureStaticDictLoaded();
-          const dictHit = lookupInStaticDict(clean);
-          if (dictHit) {
-            lookupCache[key] = dictHit;
+        if (!force) {
+          const localHit = findLocalBuiltInMeaning(clean);
+          if (localHit) {
+            lookupCache[key] = localHit;
             saveCache();
-            return dictHit;
+            return localHit;
+          }
+
+          // 0ms Static Dictionary (/dict.json cached in IndexedDB) for single words
+          if (isSingleWord) {
+            if (!staticDictData) await ensureStaticDictLoaded();
+            const dictHit = lookupInStaticDict(clean);
+            if (dictHit) {
+              lookupCache[key] = dictHit;
+              saveCache();
+              return dictHit;
+            }
           }
         }
 
-        if (lookupInFlight.has(key)) {
-          return lookupInFlight.get(key);
+        const flightKey = force ? ('force:' + key) : key;
+        if (lookupInFlight.has(flightKey)) {
+          return lookupInFlight.get(flightKey);
         }
 
         const job = (async () => {
@@ -17146,7 +17162,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                 {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ text: clean, to: 'zh-Hans' })
+                  body: JSON.stringify(force ? { text: clean, to: 'zh-Hans', force: true } : { text: clean, to: 'zh-Hans' })
                 },
                 4200
               );
@@ -17218,11 +17234,11 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           return result;
         })();
 
-        lookupInFlight.set(key, job);
+        lookupInFlight.set(flightKey, job);
         try {
           return await job;
         } finally {
-          lookupInFlight.delete(key);
+          lookupInFlight.delete(flightKey);
         }
       };
 
@@ -17266,6 +17282,40 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         pop.style.left = `${Math.round(left)}px`;
         pop.style.top = `${Math.round(top)}px`;
       }
+
+      window.retranslateGlobalLookup = async function() {
+        if (!currentTerm) return;
+        const meaningEl = document.getElementById('global-lookup-meaning');
+        const metaEl = document.getElementById('global-lookup-meta');
+        const retryBtn = document.getElementById('global-lookup-retry-btn');
+        const reqToken = ++currentReqToken;
+        if (meaningEl) meaningEl.textContent = '⏳ 正在重新翻译...';
+        if (retryBtn) {
+          retryBtn.disabled = true;
+          retryBtn.textContent = '重译中...';
+        }
+        try {
+          const res = await window.lookupEnglishMeaning(currentTerm, { force: true });
+          if (reqToken !== currentReqToken) return;
+          currentMeaning = res.found ? res.meaning : '';
+          if (meaningEl) meaningEl.textContent = res.meaning;
+          const metaStr = [res.phonetic, res.pos].filter(Boolean).join(' · ');
+          if (metaEl) {
+            if (metaStr) {
+              metaEl.textContent = metaStr;
+              metaEl.classList.remove('hidden');
+            } else {
+              metaEl.textContent = '';
+              metaEl.classList.add('hidden');
+            }
+          }
+        } finally {
+          if (retryBtn) {
+            retryBtn.disabled = false;
+            retryBtn.textContent = '↻ 重新翻译';
+          }
+        }
+      };
 
       window.closeGlobalLookupPopover = function() {
         const pop = document.getElementById('global-lookup-popover');
