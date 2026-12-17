@@ -4015,15 +4015,24 @@
       }
       try {
         const bodyStr = JSON.stringify(payload);
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
         const fetchOpts = {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: bodyStr
+          body: bodyStr,
+          priority: 'high'
         };
+        if (ctrl) fetchOpts.signal = ctrl.signal;
         if (endpoint === '/api/sync' && bodyStr.length < 58000) {
           fetchOpts.keepalive = true;
         }
-        const res = await fetch(endpoint, fetchOpts);
+        let res;
+        try {
+          res = await fetch(endpoint, fetchOpts);
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
         const ct = res.headers.get('content-type') || '';
         if (!ct.includes('application/json')) {
           return { unavailable: true };
@@ -17399,8 +17408,12 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         return staticDictPromise;
       }
 
-      // Warm up /dict.json silently 1.5s after page load so first lookup is 0ms
-      setTimeout(() => { ensureStaticDictLoaded(); }, 1500);
+      // Warm up /dict.json silently 8s after page load only when past the login gate (avoids competing with /api/login)
+      setTimeout(() => {
+        const gate = document.getElementById('view-auth-gate');
+        if (gate && !gate.classList.contains('hidden')) return;
+        ensureStaticDictLoaded();
+      }, 8000);
 
       function formatStaticDictEntry(rawEntry, baseNote) {
         if (!rawEntry) return null;

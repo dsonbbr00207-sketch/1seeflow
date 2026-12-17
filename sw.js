@@ -1,7 +1,6 @@
-const CACHE_NAME = 'seeflow-offline-v2';
+const CACHE_NAME = 'seeflow-offline-v3';
 const CORE_ASSETS = [
-  '/',
-  '/corpus.json'
+  '/'
 ];
 
 // 去除 Cloudflare Pages 重定向标记，避免浏览器报 "Response served by service worker has redirections"
@@ -59,32 +58,35 @@ self.addEventListener('fetch', (event) => {
   // 所有后端接口（登录、云同步、翻译、Club）永远直连网络，绝不缓存
   if (url.pathname.startsWith('/api/')) return;
 
-  // 1. 主页面（HTML）：统一走 '/'（避免 Cloudflare Pages 对 /index.html 返回 308 重定向）
+  // 1. 主页面（HTML）：缓存秒开 + 延迟 6 秒后台更新，避免开机瞬间与登录接口抢带宽
   const isNav = req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html';
   if (isNav) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match('/');
 
-        const bgUpdate = fetch(new Request('/', { cache: 'no-cache' }))
-          .then(async (res) => {
-            if (res && res.ok) {
-              const clean = await toCleanResponse(res);
-              if (clean) {
-                await cache.put('/', clean.clone());
-                return clean;
+        const doUpdate = () =>
+          fetch(new Request('/', { cache: 'no-cache' }))
+            .then(async (res) => {
+              if (res && res.ok) {
+                const clean = await toCleanResponse(res);
+                if (clean) {
+                  await cache.put('/', clean.clone());
+                  return clean;
+                }
               }
-            }
-            return null;
-          })
-          .catch(() => null);
+              return null;
+            })
+            .catch(() => null);
 
         if (cached && !cached.redirected) {
-          event.waitUntil(bgUpdate);
+          event.waitUntil(
+            new Promise((resolve) => setTimeout(resolve, 6000)).then(doUpdate)
+          );
           return cached;
         }
 
-        const fresh = await bgUpdate;
+        const fresh = await doUpdate();
         if (fresh) return fresh;
         if (cached) return (await toCleanResponse(cached)) || new Response('Offline', { status: 503 });
         return new Response('Offline', { status: 503 });
@@ -93,7 +95,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. 静态资源（corpus.json、dict.json 等）：缓存优先，未命中再联网并写入缓存
+  // 2. 静态资源（corpus.json、dict.json 等）：按完整 URL 缓存优先，不抢占首次安装带宽
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
       const cached = await cache.match(req, { ignoreSearch: false });
