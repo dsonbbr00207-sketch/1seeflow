@@ -1,5 +1,6 @@
 const CLUB_KV_KEY = 'seeflow_club_posts_v1';
 const DEFAULT_ADMINS = ['guowei0213'];
+const ADMIN_ONLY_SECTIONS = ['announcement', 'column'];
 const VALID_CATEGORIES = ['study', 'feedback', 'chat'];
 const CATEGORY_ALIAS = {
   '学习感想': 'study',
@@ -26,6 +27,13 @@ function toAccountKey(v) {
   return k ? 'acct:' + k : '';
 }
 
+function normalizeSection(raw) {
+  const s = String(raw || '').trim();
+  if (s === 'announcement' || s === '公告') return 'announcement';
+  if (s === 'column' || s === '专栏') return 'column';
+  return 'discuss';
+}
+
 function normalizeCategory(raw) {
   const s = String(raw || '').trim();
   if (VALID_CATEGORIES.includes(s)) return s;
@@ -35,7 +43,7 @@ function normalizeCategory(raw) {
 
 function normalizePostRecord(post) {
   if (!post || typeof post !== 'object') return null;
-  const section = post.section === 'column' ? 'column' : 'discuss';
+  const section = normalizeSection(post.section);
   const likes = Array.isArray(post.likes)
     ? Array.from(new Set(post.likes.map(toAccountKey).filter(Boolean)))
     : [];
@@ -50,7 +58,7 @@ function normalizePostRecord(post) {
   return {
     ...post,
     section,
-    category: section === 'column' ? '' : normalizeCategory(post.category),
+    category: section === 'discuss' ? normalizeCategory(post.category) : '',
     authorKey: toAccountKey(post.authorKey || post.author),
     likes,
     comments
@@ -133,20 +141,20 @@ export async function onRequestPost(context) {
 
     if (action === 'create') {
       const p = (body && body.post && typeof body.post === 'object') ? body.post : body;
-      const requestedSection = p && p.section === 'column' ? 'column' : 'discuss';
-      if (requestedSection === 'column' && !isAdmin) {
-        return json({ ok: false, error: '仅管理员可在「专栏」发布内容' }, 403);
+      const section = normalizeSection(p && p.section);
+      if (ADMIN_ONLY_SECTIONS.includes(section) && !isAdmin) {
+        const label = section === 'announcement' ? '公告' : '专栏';
+        return json({ ok: false, error: `仅管理员可在「${label}」发布内容` }, 403);
       }
 
-      const section = requestedSection === 'column' ? 'column' : 'discuss';
-      const maxLen = section === 'column' ? 5000 : 800;
+      const maxLen = ADMIN_ONLY_SECTIONS.includes(section) ? 5000 : 800;
       const title = String((p && p.title) || '').trim().slice(0, 60);
       const content = String((p && p.content) || '').trim().slice(0, maxLen);
       if (!title || !content) {
         return json({ ok: false, error: '标题和正文不能为空' }, 400);
       }
 
-      const category = section === 'column' ? '' : normalizeCategory(p && p.category);
+      const category = section === 'discuss' ? normalizeCategory(p && p.category) : '';
       const postId = String((p && p.id) || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)));
       const cleanPost = {
         id: postId,
@@ -176,13 +184,13 @@ export async function onRequestPost(context) {
         return json({ ok: false, error: '无权编辑他人的帖子' }, 403);
       }
 
-      const requestedSection = body.section === 'column' ? 'column' : 'discuss';
-      if (requestedSection === 'column' && !isAdmin) {
-        return json({ ok: false, error: '仅管理员可将帖子归入「专栏」' }, 403);
+      const section = normalizeSection(body.section);
+      if (ADMIN_ONLY_SECTIONS.includes(section) && !isAdmin) {
+        const label = section === 'announcement' ? '公告' : '专栏';
+        return json({ ok: false, error: `仅管理员可将帖子归入「${label}」` }, 403);
       }
 
-      const section = requestedSection === 'column' ? 'column' : 'discuss';
-      const maxLen = section === 'column' ? 5000 : 800;
+      const maxLen = ADMIN_ONLY_SECTIONS.includes(section) ? 5000 : 800;
       const title = String(body.title || '').trim().slice(0, 60);
       const content = String(body.content || '').trim().slice(0, maxLen);
       if (!title || !content) {
@@ -190,7 +198,7 @@ export async function onRequestPost(context) {
       }
 
       target.section = section;
-      target.category = section === 'column' ? '' : normalizeCategory(body.category);
+      target.category = section === 'discuss' ? normalizeCategory(body.category) : '';
       target.title = title;
       target.content = content;
       target.updatedAt = Date.now();
