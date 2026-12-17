@@ -1,7 +1,7 @@
-const KV_CACHE_PREFIX = 'tr_v3:';
+const KV_CACHE_PREFIX = 'tr_v4:';
 const KV_TTL_SECONDS = 60 * 60 * 24 * 90; // 90 days
 const EDGE_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
-const EDGE_CACHE_ORIGIN = 'https://seeflow-tr-cache.internal/v3/';
+const EDGE_CACHE_ORIGIN = 'https://seeflow-tr-cache.internal/v4/';
 const BROWSER_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 function json(data, status = 200) {
@@ -64,6 +64,14 @@ function cleanTranslation(raw) {
     .trim()
     .replace(/^["'“”「」『』]+|["'“”「」『』]+$/g, '')
     .replace(/^翻译[:：]\s*/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normalizeMatchText(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[.,!?;:"'()]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -164,31 +172,41 @@ async function translateViaYoudao(text, to, attempts) {
       return null;
     }
     const d = await res.json();
+    const normInput = normalizeMatchText(text);
+    const wordCount = normInput ? normInput.split(' ').length : 0;
+    const isSentence = wordCount >= 5 || /[.!?]$/.test(text.trim());
     let translated = '';
 
-    // 1. Full sentence NMT translation
+    // 1. Full sentence NMT translation (always authoritative)
     if (d && d.fanyi && d.fanyi.tran) {
       translated = cleanTranslation(d.fanyi.tran);
     }
-    // 2. Dictionary entry (words / idioms)
-    if (!translated && d && d.ec && d.ec.word && Array.isArray(d.ec.word.trs) && d.ec.word.trs.length) {
-      const parts = d.ec.word.trs
-        .slice(0, 2)
-        .map(t => `${t.pos ? t.pos + ' ' : ''}${t.tran || ''}`.trim())
-        .filter(Boolean);
-      translated = cleanTranslation(parts.join('；'));
+
+    // 2. Dictionary entry ONLY if not a full sentence AND headword strictly matches input
+    if (!translated && !isSentence && d && d.ec && d.ec.word && Array.isArray(d.ec.word.trs) && d.ec.word.trs.length) {
+      const headword = normalizeMatchText(d.ec.word['return-phrase'] || (d.simple && d.simple.query) || '');
+      if (headword && headword === normInput) {
+        const parts = d.ec.word.trs
+          .slice(0, 2)
+          .map(t => `${t.pos ? t.pos + ' ' : ''}${t.tran || ''}`.trim())
+          .filter(Boolean);
+        translated = cleanTranslation(parts.join('；'));
+      }
     }
-    // 3. Web phrase translation (idioms / collocations)
-    if (!translated && d && d.web_trans && Array.isArray(d.web_trans['web-translation'])) {
-      const first = d.web_trans['web-translation'][0];
-      const vals = Array.isArray(first && first.trans)
-        ? first.trans.slice(0, 2).map(x => x && x.value).filter(Boolean)
-        : [];
-      translated = cleanTranslation(vals.join(' / '));
+
+    // 3. Web phrase translation ONLY if not a full sentence AND key strictly matches input
+    if (!translated && !isSentence && d && d.web_trans && Array.isArray(d.web_trans['web-translation'])) {
+      const exact = d.web_trans['web-translation'].find(
+        item => item && normalizeMatchText(item.key) === normInput
+      );
+      if (exact && Array.isArray(exact.trans)) {
+        const vals = exact.trans.slice(0, 2).map(x => x && x.value).filter(Boolean);
+        translated = cleanTranslation(vals.join(' / '));
+      }
     }
 
     if (!translated || translated.toLowerCase() === text.toLowerCase()) {
-      attempts.push('youdao:empty');
+      attempts.push('youdao:nomatch');
       return null;
     }
     return { translation: translated, engine: 'youdao' };
@@ -352,6 +370,7 @@ export async function onRequestPost(context) {
 
     const text = String((body && body.text) || '').trim().slice(0, 600);
     const to = String((body && body.to) || 'zh-Hans').trim() || 'zh-Hans';
+    const force = Boolean(body && body.force);
     if (!text) {
       return json({ ok: false, error: '待翻译文本不能为空' }, 400);
     }
@@ -361,35 +380,37 @@ export async function onRequestPost(context) {
     const cacheId = await makeCacheId(to, text);
 
     // Tier 1: Cloudflare Edge Memory Cache (~5-15ms)
-    const edgeHit = await readEdgeCache(edgeCache, cacheId);
-    if (edgeHit && edgeHit.translation) {
-      return json({
-        ok: true,
-        translation: edgeHit.translation,
-        engine: edgeHit.engine || 'cache',
-        cached: 'edge',
-        ms: Date.now() - startedAt
-      });
-    }
+    if (!force) {
+      const edgeHit = await readEdgeCache(edgeCache, cacheId);
+      if (edgeHit && edgeHit.translation) {
+        return json({
+          ok: true,
+          translation: edgeHit.translation,
+          engine: edgeHit.engine || 'cache',
+          cached: 'edge',
+          ms: Date.now() - startedAt
+        });
+      }
 
-    // Tier 2: Cloudflare KV Global Cache (~30-60ms) + backfill Edge Cache
-    if (kv) {
-      try {
-        const kvRaw = await kv.get(KV_CACHE_PREFIX + cacheId);
-        if (kvRaw) {
-          const parsed = JSON.parse(kvRaw);
-          if (parsed && parsed.translation) {
-            writeEdgeCache(context, edgeCache, cacheId, parsed);
-            return json({
-              ok: true,
-              translation: parsed.translation,
-              engine: parsed.engine || 'cache',
-              cached: 'kv',
-              ms: Date.now() - startedAt
-            });
+      // Tier 2: Cloudflare KV Global Cache (~30-60ms) + backfill Edge Cache
+      if (kv) {
+        try {
+          const kvRaw = await kv.get(KV_CACHE_PREFIX + cacheId);
+          if (kvRaw) {
+            const parsed = JSON.parse(kvRaw);
+            if (parsed && parsed.translation) {
+              writeEdgeCache(context, edgeCache, cacheId, parsed);
+              return json({
+                ok: true,
+                translation: parsed.translation,
+                engine: parsed.engine || 'cache',
+                cached: 'kv',
+                ms: Date.now() - startedAt
+              });
+            }
           }
-        }
-      } catch {}
+        } catch {}
+      }
     }
 
     // Tier 3: Parallel Speed Race (Azure if configured + Youdao + Google GTX) — fastest valid wins!
