@@ -1146,9 +1146,10 @@
           </div>
         </header>
 
-        <!-- Section Filter Pills: 全部 / 专栏 / 讨论 -->
+        <!-- Section Filter Pills: 全部 / 公告 / 专栏 / 讨论 -->
         <div id="club-filter-bar" class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar">
           <button type="button" data-club-filter="all" onclick="setClubFilter('all')" class="club-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer shrink-0">全部</button>
+          <button type="button" data-club-filter="announcement" onclick="setClubFilter('announcement')" class="club-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer shrink-0">公告</button>
           <button type="button" data-club-filter="column" onclick="setClubFilter('column')" class="club-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer shrink-0">专栏</button>
           <button type="button" data-club-filter="discuss" onclick="setClubFilter('discuss')" class="club-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer shrink-0">讨论</button>
         </div>
@@ -1635,6 +1636,19 @@
           </button>
         </div>
 
+        <!-- 反应速度分区标准 -->
+        <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bento-glass text-[11px] font-extrabold">
+          <span class="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+            <span style="width:8px;height:8px;border-radius:9999px;background:#10B981;display:inline-block;flex-shrink:0;"></span>2秒为熟悉
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+            <span style="width:8px;height:8px;border-radius:9999px;background:#F59E0B;display:inline-block;flex-shrink:0;"></span>3秒为半熟
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
+            <span style="width:8px;height:8px;border-radius:9999px;background:#F43F5E;display:inline-block;flex-shrink:0;"></span>4秒没掌握
+          </span>
+        </div>
+
         <!-- 1. 全库速刷 (Topmost!) -->
         <button
           type="button"
@@ -1682,15 +1696,16 @@
           <p class="text-xs text-obsidian-sage leading-relaxed">
             800 条高频纯动宾搭配。看中文意图快速反射英文表达，支持划词查义与云端同步。
           </p>
-          <div class="space-y-1.5 pt-0.5">
-            <div class="flex items-center justify-between text-[11.5px] font-extrabold">
-              <span class="text-emerald-600 dark:text-emerald-400">
-                总量 800 / 已熟悉 <span id="vo-hub-familiar-count">0</span>
-              </span>
-              <span id="vo-hub-familiar-pct" class="font-mono text-obsidian-sage">0%</span>
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
+              总量 800 / 已熟悉 <span id="vo-hub-familiar-count">0</span>
             </div>
-            <div class="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-              <div id="vo-hub-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] transition-all duration-300" style="width: 0%;"></div>
+            <div class="relative shrink-0" style="width: 52px; height: 52px;">
+              <svg viewBox="0 0 48 48" style="width: 52px; height: 52px; transform: rotate(-90deg);">
+                <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(16, 185, 129, 0.18)" stroke-width="4.5"></circle>
+                <circle id="vo-hub-progress-ring" cx="24" cy="24" r="19" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38" style="transition: stroke-dashoffset 0.35s ease, opacity 0.2s ease; opacity: 0;"></circle>
+              </svg>
+              <span id="vo-hub-familiar-pct" class="font-mono font-extrabold text-emerald-600 dark:text-emerald-400" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1;">0%</span>
             </div>
           </div>
         </button>
@@ -1718,15 +1733,53 @@
           <p class="text-xs text-obsidian-sage leading-relaxed">
             500 条高频定语+名词强绑定搭配。改掉中式形容词直译，刷出地道母语质感。
           </p>
-          <div class="space-y-1.5 pt-0.5">
-            <div class="flex items-center justify-between text-[11.5px] font-extrabold">
-              <span class="text-sky-600 dark:text-sky-400">
-                总量 500 / 已熟悉 <span id="an-hub-familiar-count">0</span>
-              </span>
-              <span id="an-hub-familiar-pct" class="font-mono text-obsidian-sage">0%</span>
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <div class="text-xs font-extrabold text-sky-600 dark:text-sky-400">
+              总量 500 / 已熟悉 <span id="an-hub-familiar-count">0</span>
             </div>
-            <div class="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-              <div id="an-hub-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] transition-all duration-300" style="width: 0%;"></div>
+            <div class="relative shrink-0" style="width: 52px; height: 52px;">
+              <svg viewBox="0 0 48 48" style="width: 52px; height: 52px; transform: rotate(-90deg);">
+                <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(16, 185, 129, 0.18)" stroke-width="4.5"></circle>
+                <circle id="an-hub-progress-ring" cx="24" cy="24" r="19" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38" style="transition: stroke-dashoffset 0.35s ease, opacity 0.2s ease; opacity: 0;"></circle>
+              </svg>
+              <span id="an-hub-familiar-pct" class="font-mono font-extrabold text-emerald-600 dark:text-emerald-400" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1;">0%</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- 4. 情景速刷 (L1 40 条 · 最小语篇终极检验) -->
+        <button
+          type="button"
+          onclick="openScenarioL1Speedrun()"
+          class="w-full text-left bento-glass rounded-[26px] p-5 border border-amber-400/45 hover:border-amber-400/75 transition group space-y-3 cursor-pointer"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+                🎙️
+              </div>
+              <div class="min-w-0">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">SCENARIO SPEEDRUN · L1 日常终极检验</span>
+                <h3 class="text-base font-extrabold text-obsidian-ink tracking-tight group-hover:text-amber-600 transition">
+                  情景速刷
+                </h3>
+              </div>
+            </div>
+            <span class="shrink-0 text-sm font-extrabold text-obsidian-sage group-hover:text-amber-600 group-hover:translate-x-0.5 transition mt-1">→</span>
+          </div>
+          <p class="text-xs text-obsidian-sage leading-relaxed">
+            看情景、骨架与提示语块直接开口语音输入，揭晓答案同时自动给出 AI 意图清楚度（≥80% 过关）与地道度评测。
+          </p>
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400">
+              总量 40 / 已掌握 <span id="sc-hub-mastered-count">0</span>
+            </div>
+            <div class="relative shrink-0" style="width: 52px; height: 52px;">
+              <svg viewBox="0 0 48 48" style="width: 52px; height: 52px; transform: rotate(-90deg);">
+                <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(16, 185, 129, 0.18)" stroke-width="4.5"></circle>
+                <circle id="sc-hub-progress-ring" cx="24" cy="24" r="19" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38" style="transition: stroke-dashoffset 0.35s ease, opacity 0.2s ease; opacity: 0;"></circle>
+              </svg>
+              <span id="sc-hub-mastered-pct" class="font-mono font-extrabold text-emerald-600 dark:text-emerald-400" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1;">0%</span>
             </div>
           </div>
         </button>
@@ -1880,7 +1933,52 @@
       </div>
 
       <!-- SUB-VIEW 5G: 形名搭配 Speedrun (500 Pure Modifier-Noun Collocations) -->
-      <div id="practice-an-speedrun-panel" class="hidden flex-col flex-1 space-y-3.5 pb-24 page-enter">
+            <!-- SUB-VIEW 5H: 情景速刷 L1 (40 Everyday Scenarios + Voice Input + Auto AI Eval) -->
+      <div id="practice-sc-speedrun-panel" class="hidden flex-col flex-1 space-y-3.5 pb-24 page-enter">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <button
+            type="button"
+            onclick="exitScenarioL1Speedrun()"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-obsidian-sage hover:text-obsidian-ink bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] px-3 py-1.5 rounded-full transition cursor-pointer"
+          >
+            <span>←</span>
+            <span>返回每日速刷</span>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-600 dark:text-amber-400">
+              L1 已掌握 <span id="sc-top-mastered-count">0</span> / 40
+            </span>
+            <button
+              id="sc-audio-toggle-btn"
+              type="button"
+              onclick="toggleScAutoAudio()"
+              class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 transition cursor-pointer"
+            >
+              🔊 自动读
+            </button>
+          </div>
+        </div>
+
+        <div class="bento-glass rounded-[22px] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="sc-filter-unmastered" type="button" onclick="setScFilter('unmastered')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer">待掌握</button>
+              <button id="sc-filter-all" type="button" onclick="setScFilter('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer">全部 40</button>
+              <button id="sc-filter-mastered" type="button" onclick="setScFilter('mastered')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer">已掌握</button>
+            </div>
+            <button id="sc-order-btn" type="button" onclick="toggleScShuffle()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-black/10 dark:border-white/15 bg-white/50 dark:bg-white/[0.05] text-obsidian-sage hover:text-obsidian-ink transition cursor-pointer">
+              ↕ 顺序
+            </button>
+          </div>
+          <div class="flex items-center justify-end gap-2 text-[10.5px] font-bold text-obsidian-sage">
+            <span class="font-mono text-emerald-600 dark:text-emerald-400"><span id="sc-panel-pct">0%</span></span>
+          </div>
+        </div>
+
+        <div id="sc-flashcard-stage" class="flex-1 flex flex-col space-y-3"></div>
+      </div>
+
+<div id="practice-an-speedrun-panel" class="hidden flex-col flex-1 space-y-3.5 pb-24 page-enter">
         <!-- Top Bar -->
         <div class="flex items-center justify-between gap-2">
           <button
@@ -1987,10 +2085,11 @@
             <button type="button" onclick="closeClubComposeModal()" class="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-obsidian-sage hover:text-obsidian-ink flex items-center justify-center text-xs transition cursor-pointer">✕</button>
           </div>
 
-          <!-- Section Selector: 专栏 vs 讨论 (Only shown for Admin accounts) -->
+          <!-- Section Selector: 公告 / 专栏 / 讨论 (Only shown for Admin accounts) -->
           <div id="club-compose-section-wrap" class="space-y-1.5">
             <div class="text-[11px] font-medium text-obsidian-sage">选择分区</div>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-club-section="announcement" onclick="selectClubComposeSection('announcement')" class="club-cat-btn py-2 rounded-2xl text-xs font-medium transition cursor-pointer text-center">公告</button>
               <button type="button" data-club-section="column" onclick="selectClubComposeSection('column')" class="club-cat-btn py-2 rounded-2xl text-xs font-medium transition cursor-pointer text-center">专栏</button>
               <button type="button" data-club-section="discuss" onclick="selectClubComposeSection('discuss')" class="club-cat-btn py-2 rounded-2xl text-xs font-medium transition cursor-pointer text-center">讨论</button>
             </div>
@@ -2678,6 +2777,7 @@
       clearTimeout(audioWatchdog);
       clearTimeout(webAudioWatchdog);
       clearTimeout(ttsSafetyTimer);
+      clearTimeout(iosStartWatchdog);
       clearInterval(chromeKeepAliveTimer);
       clearSpeakerBtnHighlight();
       if (activeWebAudioFetchCtrl) {
@@ -2703,14 +2803,23 @@
         } catch (e) {}
         activeStreamAudio = null;
       }
+      if (sharedStreamAudio) {
+        try {
+          sharedStreamAudio.onplaying = null;
+          sharedStreamAudio.onended = null;
+          sharedStreamAudio.onerror = null;
+          sharedStreamAudio.pause();
+          sharedStreamAudio.muted = false;
+          try { sharedStreamAudio.currentTime = 0; } catch (e) {}
+        } catch (e) {}
+      }
       if (!skipSpeechCancel && 'speechSynthesis' in window) {
         try {
-          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-            window.speechSynthesis.cancel();
-          }
+          window.speechSynthesis.cancel();
         } catch (e) {}
       }
     }
+    window.stopAllAudio = stopAllAudio;
 
     let iosStartWatchdog = null;
     let iosSilentHintShown = false;
@@ -6065,6 +6174,12 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       if (abPanel) { abPanel.classList.add('hidden'); abPanel.classList.remove('flex'); }
       const voPanel = document.getElementById('practice-vo-speedrun-panel');
       if (voPanel) { voPanel.classList.add('hidden'); voPanel.classList.remove('flex'); }
+      const anPanel = document.getElementById('practice-an-speedrun-panel');
+      if (anPanel) { anPanel.classList.add('hidden'); anPanel.classList.remove('flex'); }
+      const scPanel = document.getElementById('practice-sc-speedrun-panel');
+      if (scPanel) { scPanel.classList.add('hidden'); scPanel.classList.remove('flex'); }
+      if (typeof window.stopScVoiceAndTimer === 'function') window.stopScVoiceAndTimer();
+      if (typeof window.updateScenarioL1StatsUI === 'function') window.updateScenarioL1StatsUI();
       if (typeof updateVoSpeedrunStatsUI === 'function') updateVoSpeedrunStatsUI();
       if (sentencePanel) { sentencePanel.classList.add('hidden'); sentencePanel.classList.remove('flex'); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -10652,6 +10767,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         clearInterval(sfState.cardTimerId);
         sfState.cardTimerId = null;
       }
+      if (typeof window.__stopSpeedrunCountupBar === 'function') {
+        window.__stopSpeedrunCountupBar('sf');
+      }
     }
 
     function getSeeFlowCardLimitSec(item) {
@@ -10663,34 +10781,64 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       return 6;
     }
 
-    function startSeeFlowCardPaceTimer(limitSec = 6) {
-      stopSeeFlowCardPaceTimer();
-      const sec = Number(limitSec) > 0 ? Number(limitSec) : 6;
-      sfState.cardLimitSec = sec;
-      sfState.cardSecondsLeft = sec;
-      sfState.cardTimedOut = false;
-      sfState.cardTimerId = setInterval(() => {
-        if (!sfState.active || sfState.phase !== 'cards' || sfState.revealed) {
-          stopSeeFlowCardPaceTimer();
+    window.__speedrunCountupTimers = window.__speedrunCountupTimers || {};
+    window.__stopSpeedrunCountupBar = function(key) {
+      if (window.__speedrunCountupTimers && window.__speedrunCountupTimers[key]) {
+        clearInterval(window.__speedrunCountupTimers[key]);
+        delete window.__speedrunCountupTimers[key];
+      }
+    };
+    window.__startSpeedrunCountupBar = function(key, barId, textId, wrapId, isAliveFn) {
+      window.__stopSpeedrunCountupBar(key);
+      const startedAt = Date.now();
+      const renderTick = () => {
+        if (typeof isAliveFn === 'function' && !isAliveFn()) {
+          window.__stopSpeedrunCountupBar(key);
           return;
         }
-        sfState.cardSecondsLeft = Math.max(0, sfState.cardSecondsLeft - 1);
-        const txt = document.getElementById('sf-pace-text');
-        const bar = document.getElementById('sf-pace-bar');
-        const wrap = document.getElementById('sf-pace-wrap');
-        if (txt) txt.textContent = `${sfState.cardSecondsLeft}s`;
-        if (wrap) {
-          wrap.className = `text-[11px] font-mono font-extrabold shrink-0 ${sfState.cardSecondsLeft <= 2 ? 'text-rose-400' : 'text-obsidian-ink'}`;
+        const elapsed = (Date.now() - startedAt) / 1000;
+        const pct = Math.min(100, (elapsed / 4) * 100);
+        const bar = document.getElementById(barId);
+        const txt = document.getElementById(textId);
+        const wrap = document.getElementById(wrapId);
+        if (!bar && !txt) {
+          window.__stopSpeedrunCountupBar(key);
+          return;
+        }
+        let bgStyle = 'linear-gradient(90deg, #10B981, #34D399)';
+        let colorStyle = '#059669';
+        let zoneTag = '熟悉';
+        if (elapsed > 3.0) {
+          bgStyle = 'linear-gradient(90deg, #F43F5E, #EF4444)';
+          colorStyle = '#E11D48';
+          zoneTag = '没掌握';
+        } else if (elapsed > 2.0) {
+          bgStyle = 'linear-gradient(90deg, #F59E0B, #FBBF24)';
+          colorStyle = '#D97706';
+          zoneTag = '半熟';
         }
         if (bar) {
-          bar.style.width = `${(sfState.cardSecondsLeft / (sfState.cardLimitSec || 6)) * 100}%`;
-          bar.className = `h-full ${sfState.cardSecondsLeft <= 2 ? 'bg-gradient-to-r from-rose-500 to-amber-500' : 'bg-gradient-to-r from-emerald-400 to-teal-400'} transition-all duration-500`;
+          bar.style.width = `${pct.toFixed(1)}%`;
+          bar.style.background = bgStyle;
         }
-        if (sfState.cardSecondsLeft === 0) {
-          stopSeeFlowCardPaceTimer();
-          revealSeeFlowCard(true);
-        }
-      }, 1000);
+        if (txt) txt.textContent = `${elapsed.toFixed(1)}s · ${zoneTag}`;
+        if (wrap) wrap.style.color = colorStyle;
+      };
+      renderTick();
+      window.__speedrunCountupTimers[key] = setInterval(renderTick, 100);
+    };
+
+    function startSeeFlowCardPaceTimer() {
+      stopSeeFlowCardPaceTimer();
+      sfState.cardElapsedSec = 0;
+      sfState.cardTimedOut = false;
+      window.__startSpeedrunCountupBar(
+        'sf',
+        'sf-pace-bar',
+        'sf-pace-text',
+        'sf-pace-wrap',
+        () => sfState.active && sfState.phase === 'cards' && !sfState.revealed
+      );
     }
 
     function revealSeeFlowCard(timedOut = false) {
@@ -10878,7 +11026,6 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         const pureChineseCue = sanitizeSeeFlowChineseCue(item.meaning, item.chunk);
 
         if (!sfState.revealed) {
-          startSeeFlowCardPaceTimer(getSeeFlowCardLimitSec(item));
           stage.innerHTML = `
             <div onclick="revealSeeFlowCard(false)" class="bento-glass rounded-[28px] p-6 min-h-[320px] flex flex-col justify-between cursor-pointer page-enter">
               <div class="space-y-2.5">
@@ -10890,12 +11037,14 @@ function highlightChunkInSentence(sentence, chunkText, options) {
                     ${zonePillHtml}
                     ${topicPathBtnHtml}
                   </div>
-                  <span id="sf-pace-wrap" class="text-[11px] font-mono font-extrabold shrink-0 text-obsidian-ink">
-                    ${sfState.cursor + 1} / ${total} · ⏱ <span id="sf-pace-text">${sfState.cardSecondsLeft}s</span>
+                  <span id="sf-pace-wrap" class="text-[11px] font-mono font-extrabold shrink-0" style="color:#059669;">
+                    ${sfState.cursor + 1} / ${total} · ⏱ <span id="sf-pace-text">0.0s · 熟悉</span>
                   </span>
                 </div>
-                <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-                  <div id="sf-pace-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-500" style="width:${(sfState.cardSecondsLeft / (sfState.cardLimitSec || 6)) * 100}%"></div>
+                <div class="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden relative">
+                  <div id="sf-pace-bar" class="h-full rounded-full" style="width:0%;background:linear-gradient(90deg,#10B981,#34D399);transition:width 0.1s linear,background 0.2s ease;"></div>
+                  <div style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(255,255,255,0.5);pointer-events:none;"></div>
+                  <div style="position:absolute;top:0;bottom:0;left:75%;width:1px;background:rgba(255,255,255,0.5);pointer-events:none;"></div>
                 </div>
               </div>
 
@@ -10911,6 +11060,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
               </div>
             </div>
           `;
+          startSeeFlowCardPaceTimer();
         } else {
           stage.innerHTML = `
             <div class="bento-glass rounded-[28px] p-5 space-y-4 page-enter">
@@ -16601,10 +16751,15 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       const hubCnt = document.getElementById('vo-hub-familiar-count');
       const hubPct = document.getElementById('vo-hub-familiar-pct');
-      const hubBar = document.getElementById('vo-hub-progress-bar');
+      const hubRing = document.getElementById('vo-hub-progress-ring');
       if (hubCnt) hubCnt.textContent = String(done);
       if (hubPct) hubPct.textContent = pct + '%';
-      if (hubBar) hubBar.style.width = pct + '%';
+      if (hubRing) {
+        const C = 119.38;
+        const visualPct = done > 0 ? Math.min(100, Math.max(2, pct)) : 0;
+        hubRing.style.strokeDashoffset = String(C * (1 - visualPct / 100));
+        hubRing.style.opacity = done > 0 ? '1' : '0';
+      }
 
       const topCnt = document.getElementById('vo-top-familiar-count');
       const panelTxt = document.getElementById('vo-panel-familiar-text');
@@ -16698,6 +16853,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     }
 
     function setVoFilter(filter) {
+      if (typeof window.stopAllAudio === 'function') window.stopAllAudio(); else if (typeof stopAllAudio === 'function') stopAllAudio(); else if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
       voState.filter = filter;
       voState.cursor = 0;
       voState.revealed = false;
@@ -16707,6 +16863,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     }
 
     function toggleVoShuffle() {
+      if (typeof window.stopAllAudio === 'function') window.stopAllAudio(); else if (typeof stopAllAudio === 'function') stopAllAudio(); else if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
       voState.shuffled = !voState.shuffled;
       voState.cursor = 0;
       voState.revealed = false;
@@ -16779,13 +16936,25 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             onclick="revealVoCard()"
             class="bento-glass rounded-[28px] p-6 sm:p-8 border border-emerald-400/30 hover:border-emerald-400/60 transition cursor-pointer flex-1 flex flex-col justify-between min-h-[300px] select-none"
           >
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-mono font-extrabold px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-obsidian-sage">
-                #${String(item.id).padStart(3, '0')} · 队列 ${posText}
-              </span>
-              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${isFam ? 'bg-emerald-500/15 border border-emerald-400/40 text-emerald-600 dark:text-emerald-400' : 'bg-amber-400/15 border border-amber-400/35 text-amber-600 dark:text-amber-400'}">
-                ${isFam ? '✓ 已熟悉' : '待熟悉'}
-              </span>
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-mono font-extrabold px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-obsidian-sage">
+                  #${String(item.id).padStart(3, '0')} · 队列 ${posText}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <span id="vo-pace-wrap" class="text-[11px] font-mono font-extrabold" style="color:#059669;">
+                    ⏱ <span id="vo-pace-text">0.0s · 熟悉</span>
+                  </span>
+                  <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${isFam ? 'bg-emerald-500/15 border border-emerald-400/40 text-emerald-600 dark:text-emerald-400' : 'bg-amber-400/15 border border-amber-400/35 text-amber-600 dark:text-amber-400'}">
+                    ${isFam ? '✓ 已熟悉' : '待熟悉'}
+                  </span>
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden relative">
+                <div id="vo-pace-bar" class="h-full rounded-full" style="width:0%;background:linear-gradient(90deg,#10B981,#34D399);transition:width 0.1s linear,background 0.2s ease;"></div>
+                <div style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(255,255,255,0.5);pointer-events:none;"></div>
+                <div style="position:absolute;top:0;bottom:0;left:75%;width:1px;background:rgba(255,255,255,0.5);pointer-events:none;"></div>
+              </div>
             </div>
 
             <div class="py-8 text-center space-y-3">
@@ -16824,6 +16993,15 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             </button>
           </div>
         `;
+        if (typeof window.__startSpeedrunCountupBar === 'function') {
+          window.__startSpeedrunCountupBar(
+            'vo',
+            'vo-pace-bar',
+            'vo-pace-text',
+            'vo-pace-wrap',
+            () => voState.viewMode === 'flash' && !voState.revealed
+          );
+        }
       } else {
         stage.innerHTML = `
           <div class="bento-glass rounded-[28px] p-6 sm:p-7 border border-emerald-400/40 flex-1 flex flex-col justify-between min-h-[300px] space-y-5">
@@ -16903,6 +17081,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
     function revealVoCard() {
       if (voState.revealed || !voState.queue.length) return;
+      if (typeof window.__stopSpeedrunCountupBar === 'function') window.__stopSpeedrunCountupBar('vo');
       voState.revealed = true;
       renderVoFlashcard();
       const item = voState.queue[voState.cursor];
@@ -16913,12 +17092,14 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
     function stepVoCard(delta) {
       if (!voState.queue.length) return;
+      if (typeof window.stopAllAudio === 'function') window.stopAllAudio(); else if (typeof stopAllAudio === 'function') stopAllAudio(); else if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
       voState.cursor = (voState.cursor + delta + voState.queue.length) % voState.queue.length;
       voState.revealed = false;
       renderVoFlashcard();
     }
 
     function toggleVoFamiliar(id, autoAdvanceInFlash = false) {
+      if (voState.viewMode === 'flash' && autoAdvanceInFlash) { if (typeof window.stopAllAudio === 'function') window.stopAllAudio(); else if (typeof stopAllAudio === 'function') stopAllAudio(); else if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
       const wasFam = voState.familiarSet.has(id);
       if (wasFam) {
         voState.familiarSet.delete(id);
@@ -17804,7 +17985,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             v.classList.add('flex');
           }
           // Show practice hub panel and hide sub-panels
-          ['practice-ab-panel', 'practice-vo-speedrun-panel', 'practice-an-speedrun-panel'].forEach(pid => {
+          ['practice-ab-panel', 'practice-vo-speedrun-panel', 'practice-an-speedrun-panel', 'practice-sc-speedrun-panel'].forEach(pid => {
             const p = document.getElementById(pid);
             if (p) { p.classList.add('hidden'); p.classList.remove('flex'); }
           });
@@ -17812,6 +17993,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           if (hub) { hub.classList.remove('hidden'); hub.classList.add('flex'); }
           if (typeof updateVoSpeedrunStatsUI === 'function') updateVoSpeedrunStatsUI();
           if (typeof updateAnSpeedrunStatsUI === 'function') updateAnSpeedrunStatsUI();
+          if (typeof window.updateScenarioL1StatsUI === 'function') window.updateScenarioL1StatsUI();
         } else if (tabName === 'club') {
           const v = document.getElementById('view-club-placeholder');
           if (v) {
@@ -17917,10 +18099,15 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       const hubCount = document.getElementById('an-hub-familiar-count');
       const hubPct = document.getElementById('an-hub-familiar-pct');
-      const hubBar = document.getElementById('an-hub-progress-bar');
+      const hubRing = document.getElementById('an-hub-progress-ring');
       if (hubCount) hubCount.textContent = String(done);
       if (hubPct) hubPct.textContent = pct + '%';
-      if (hubBar) hubBar.style.width = pct + '%';
+      if (hubRing) {
+        const C = 119.38;
+        const visualPct = done > 0 ? Math.min(100, Math.max(2, pct)) : 0;
+        hubRing.style.strokeDashoffset = String(C * (1 - visualPct / 100));
+        hubRing.style.opacity = done > 0 ? '1' : '0';
+      }
 
       const topCount = document.getElementById('an-top-familiar-count');
       const panelText = document.getElementById('an-panel-familiar-text');
@@ -18012,6 +18199,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
     };
 
     window.exitAnSpeedrun = function() {
+      if (typeof window.stopAllAudio === 'function') window.stopAllAudio(); else if (typeof stopAllAudio === 'function') stopAllAudio(); else if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
       const anPanel = document.getElementById('practice-an-speedrun-panel');
       const hub = document.getElementById('practice-hub-panel');
       if (anPanel) { anPanel.classList.add('hidden'); anPanel.classList.remove('flex'); }
@@ -18064,6 +18252,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
     window.revealAnCard = function() {
       if (anState.revealed) return;
+      if (typeof window.__stopSpeedrunCountupBar === 'function') window.__stopSpeedrunCountupBar('an');
       anState.revealed = true;
       renderAnFlashcard();
       const item = anState.queue[anState.cursor];
@@ -18074,12 +18263,14 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
     window.moveAnCard = function(delta) {
       if (!anState.queue.length) return;
+      if (typeof window.stopAllAudio === 'function') window.stopAllAudio(); else if (typeof stopAllAudio === 'function') stopAllAudio(); else if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
       anState.cursor = (anState.cursor + delta + anState.queue.length) % anState.queue.length;
       anState.revealed = false;
       renderAnFlashcard();
     };
 
     window.toggleAnFamiliar = function(id, advanceIfFlash) {
+      if (anState.viewMode === 'flash' && advanceIfFlash) { if (typeof window.stopAllAudio === 'function') window.stopAllAudio(); else if (typeof stopAllAudio === 'function') stopAllAudio(); else if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
       const numId = Number(id);
       const wasFamiliar = anState.familiarSet.has(numId);
       if (wasFamiliar) {
@@ -18165,11 +18356,23 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             onclick="revealAnCard()"
             class="bento-glass rounded-[28px] p-6 sm:p-8 border border-sky-400/30 hover:border-sky-400/60 transition cursor-pointer flex-1 flex flex-col justify-between min-h-[290px]"
           >
-            <div class="flex items-center justify-between text-[11px] font-bold text-obsidian-sage">
-              <span class="font-mono">#${String(item.id).padStart(3, '0')} · 队列 ${posLabel}</span>
-              <span class="px-2.5 py-0.5 rounded-full ${isFam ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/35' : 'bg-amber-400/15 text-amber-600 dark:text-amber-300 border border-amber-400/30'}">
-                ${isFam ? '✓ 已熟悉' : '待熟悉'}
-              </span>
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-obsidian-sage">
+                <span class="font-mono">#${String(item.id).padStart(3, '0')} · 队列 ${posLabel}</span>
+                <div class="flex items-center gap-1.5">
+                  <span id="an-pace-wrap" class="text-[11px] font-mono font-extrabold" style="color:#059669;">
+                    ⏱ <span id="an-pace-text">0.0s · 熟悉</span>
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full ${isFam ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/35' : 'bg-amber-400/15 text-amber-600 dark:text-amber-300 border border-amber-400/30'}">
+                    ${isFam ? '✓ 已熟悉' : '待熟悉'}
+                  </span>
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden relative">
+                <div id="an-pace-bar" class="h-full rounded-full" style="width:0%;background:linear-gradient(90deg,#10B981,#34D399);transition:width 0.1s linear,background 0.2s ease;"></div>
+                <div style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(255,255,255,0.5);pointer-events:none;"></div>
+                <div style="position:absolute;top:0;bottom:0;left:75%;width:1px;background:rgba(255,255,255,0.5);pointer-events:none;"></div>
+              </div>
             </div>
 
             <div class="my-auto py-8 text-center space-y-3">
@@ -18219,6 +18422,15 @@ function highlightChunkInSentence(sentence, chunkText, options) {
             </button>
           </div>
         `;
+        if (typeof window.__startSpeedrunCountupBar === 'function') {
+          window.__startSpeedrunCountupBar(
+            'an',
+            'an-pace-bar',
+            'an-pace-text',
+            'an-pace-wrap',
+            () => anState.viewMode === 'flash' && !anState.revealed
+          );
+        }
       } else {
         container.innerHTML = `
           <div class="bento-glass rounded-[28px] p-6 sm:p-7 border border-sky-400/40 flex-1 flex flex-col justify-between min-h-[290px] space-y-5">
@@ -18377,9 +18589,10 @@ function highlightChunkInSentence(sentence, chunkText, options) {
   <script>
     (function() {
       const KEY_CLUB_CACHE = 'seeflow_club_posts_v1';
-      // 管理员账号列表（不区分大小写），仅管理员可发布/修改「专栏」帖及管理社区内容
+      // 管理员账号列表（不区分大小写），仅管理员可发布/修改「公告」「专栏」帖及管理社区内容
       const CLUB_ADMIN_ACCOUNTS = ['guowei0213'];
       const CLUB_SECTION_META = {
+        announcement: { label: '公告', cls: 'bg-amber-500/14 text-amber-700 dark:text-amber-300 border-amber-500/25' },
         column: { label: '专栏', cls: 'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/22' },
         discuss: { label: '讨论', cls: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/22' }
       };
@@ -18390,8 +18603,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       };
 
       let clubPosts = [];
-      let clubFilter = 'all'; // 'all' | 'column' | 'discuss'
-      let clubComposeSection = 'discuss'; // 'column' | 'discuss'
+      let clubFilter = 'all'; // 'all' | 'announcement' | 'column' | 'discuss'
+      let clubComposeSection = 'discuss'; // 'announcement' | 'column' | 'discuss'
       let clubComposeCategory = 'study';
       let clubActivePostId = null;
       let clubCloudOnline = false;
@@ -18513,7 +18726,9 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }
 
       function getPostSection(post) {
-        return post && post.section === 'column' ? 'column' : 'discuss';
+        if (post && post.section === 'announcement') return 'announcement';
+        if (post && post.section === 'column') return 'column';
+        return 'discuss';
       }
 
       function getPostTitle(post) {
@@ -18627,7 +18842,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
 
       function getClubBodyMaxLen() {
         const auth = getClubAuth();
-        return (auth.isAdmin && clubComposeSection === 'column') ? 5000 : 800;
+        return (auth.isAdmin && (clubComposeSection === 'announcement' || clubComposeSection === 'column')) ? 5000 : 800;
       }
 
       function updateClubComposeSectionUI() {
@@ -18644,7 +18859,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         });
         const catWrap = document.getElementById('club-compose-cat-wrap');
         if (catWrap) {
-          if (clubComposeSection === 'column') catWrap.classList.add('hidden');
+          if (clubComposeSection === 'announcement' || clubComposeSection === 'column') catWrap.classList.add('hidden');
           else catWrap.classList.remove('hidden');
         }
         updateClubComposeCatButtons();
@@ -18723,18 +18938,18 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }
 
       window.setClubFilter = function(filter) {
-        clubFilter = ['all', 'column', 'discuss'].includes(filter) ? filter : 'all';
+        clubFilter = ['all', 'announcement', 'column', 'discuss'].includes(filter) ? filter : 'all';
         updateClubFilterButtons();
         renderClubFeed();
       };
 
       window.selectClubComposeSection = function(sec) {
         const auth = getClubAuth();
-        if (sec === 'column' && !auth.isAdmin) {
-          if (typeof showToast === 'function') showToast('仅管理员可发布专栏');
+        if ((sec === 'announcement' || sec === 'column') && !auth.isAdmin) {
+          if (typeof showToast === 'function') showToast(sec === 'announcement' ? '仅管理员可发布公告' : '仅管理员可发布专栏');
           clubComposeSection = 'discuss';
         } else {
-          clubComposeSection = sec === 'column' ? 'column' : 'discuss';
+          clubComposeSection = (sec === 'announcement' || sec === 'column') ? sec : 'discuss';
         }
         updateClubComposeSectionUI();
         updateClubCharCount();
@@ -18787,7 +19002,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
         if (hint) hint.textContent = auth.isAdmin ? `发布身份：${auth.name}（管理员）` : `发布身份：${auth.name}`;
         if (titleInp) titleInp.value = '';
         if (ta) ta.value = '';
-        if (auth.isAdmin && (clubFilter === 'column' || clubFilter === 'discuss')) {
+        if (auth.isAdmin && (clubFilter === 'announcement' || clubFilter === 'column' || clubFilter === 'discuss')) {
           clubComposeSection = clubFilter;
         } else {
           clubComposeSection = 'discuss';
@@ -18851,7 +19066,7 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           if (titleInp) titleInp.focus();
           return;
         }
-        const effectiveSection = (auth.isAdmin && clubComposeSection === 'column') ? 'column' : 'discuss';
+        const effectiveSection = (auth.isAdmin && (clubComposeSection === 'announcement' || clubComposeSection === 'column')) ? clubComposeSection : 'discuss';
         const secMeta = CLUB_SECTION_META[effectiveSection];
         const badge = document.getElementById('club-step2-section-badge');
         const prev = document.getElementById('club-step2-title-preview');
@@ -18985,8 +19200,8 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           return;
         }
 
-        const section = (auth.isAdmin && clubComposeSection === 'column') ? 'column' : 'discuss';
-        const category = section === 'column' ? '' : (CLUB_CAT_META[clubComposeCategory] ? clubComposeCategory : 'study');
+        const section = (auth.isAdmin && (clubComposeSection === 'announcement' || clubComposeSection === 'column')) ? clubComposeSection : 'discuss';
+        const category = section !== 'discuss' ? '' : (CLUB_CAT_META[clubComposeCategory] ? clubComposeCategory : 'study');
         const editingId = clubEditingPostId;
 
         clubSubmitting = true;
@@ -19206,12 +19421,14 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           : clubPosts.filter(p => getPostSection(p) === clubFilter);
 
         if (!visible.length) {
-          const emptyHint = clubFilter === 'column'
-            ? (auth.isAdmin ? '专栏区还没有文章，点右上角「+」发布第一篇专栏。' : '专栏内容即将更新，敬请期待。')
-            : (clubFilter === 'discuss'
-              ? '讨论区还没有帖子，点右上角「+」发起第一个讨论。'
-              : '点右上角「+」发布第一篇帖子。');
-          const canEmptyPost = !(clubFilter === 'column' && !auth.isAdmin);
+          const emptyHint = clubFilter === 'announcement'
+            ? (auth.isAdmin ? '公告区还没有内容，点右上角「+」发布第一条公告。' : '暂无新公告。')
+            : (clubFilter === 'column'
+              ? (auth.isAdmin ? '专栏区还没有文章，点右上角「+」发布第一篇专栏。' : '专栏内容即将更新，敬请期待。')
+              : (clubFilter === 'discuss'
+                ? '讨论区还没有帖子，点右上角「+」发起第一个讨论。'
+                : '点右上角「+」发布第一篇帖子。'));
+          const canEmptyPost = !((clubFilter === 'announcement' || clubFilter === 'column') && !auth.isAdmin);
           container.innerHTML = `
             <div class="bento-glass rounded-[26px] p-8 text-center space-y-2.5 border border-black/[0.06] dark:border-white/10 mt-2">
               <div class="text-sm font-extrabold text-obsidian-ink">还没有帖子</div>
@@ -19393,6 +19610,668 @@ function highlightChunkInSentence(sentence, chunkText, options) {
           </section>
         `;
       }
+    })();
+  </script>
+  <script>
+    (function() {
+      const SC_STORAGE_KEY = 'lexislab_sc_l1_mastered_v1';
+      const SC_L1_CORPUS = [
+        // 切面 A：吃喝与点单
+        { id: 'A1', cat: '吃喝与点单', scenario: '忙了一整天特别累，实在不想做饭，打算今晚直接点外卖', skeleton: '决定 + 原因', hints: ['VO #167 order takeout', 'AN #395 long day', 'VO #168 cook a meal'], demo: "I'm just gonna **order takeout** tonight. I've had a **long day** and really don't want to **cook a meal**.", zh: '今晚我直接点外卖算了。忙了一整天，实在不想做饭。' },
+        { id: 'A2', cat: '吃喝与点单', scenario: '家里冰箱空了，回家路上打算顺便买点菜，先列个清单免得漏买', skeleton: '现状 + 动作', hints: ['VO #715 pick up groceries', 'VO #707 make a grocery list'], demo: "We're out of food, so I'll **pick up groceries** on the way home. Let me **make a grocery list** first so I don't forget anything.", zh: '家里没吃的了，回家路上我顺便买点菜。先列个购物清单，免得漏买。' },
+        { id: 'A3', cat: '吃喝与点单', scenario: '午饭吃得太清淡有点饿了，下午想先去买杯咖啡提神，再吃点零食垫肚子', skeleton: '需求 + 原因', hints: ['VO #166 grab a coffee', 'VO #157 have a snack', 'AN #201 light meal'], demo: "I need to **grab a coffee** before I lose focus. Maybe I'll **have a snack** too since I only had a **light meal** earlier.", zh: '趁还没走神我得去买杯咖啡。顺便吃点东西垫垫，刚才午饭吃得太清淡了。' },
+        { id: 'A4', cat: '吃喝与点单', scenario: '今天日程排得太满了没空坐下来吃饭，打算在附近随便垫一口', skeleton: '决定 + 原因', hints: ['VO #165 grab a bite', 'AN #393 packed day'], demo: "I'm just gonna **grab a bite** somewhere nearby. I've had a **packed day** and don't have time for a sit-down lunch.", zh: '我打算就在附近随便垫一口。今天排得太满了，没时间坐下来慢慢吃午饭。' },
+        { id: 'A5', cat: '吃喝与点单', scenario: '早起实在受不了喝淡如水的咖啡，出门前打算自己在家冲一杯', skeleton: '动作 + 偏好', hints: ['VO #316 brew coffee', 'AN #039 weak coffee'], demo: "Let me **brew some coffee** at home before I leave. I can't stand drinking **weak coffee** in the morning.", zh: '出门前我在家先冲杯咖啡。早上我真受不了喝那种淡如水的咖啡。' },
+        { id: 'A6', cat: '吃喝与点单', scenario: '周日下午打算提前备好几顿饭，这样工作日带午饭能省心很多', skeleton: '计划 + 好处', hints: ['VO #320 prep a meal', 'VO #321 pack lunch'], demo: "I'm going to **prep a few meals** on Sunday afternoon. It's way easier to **pack lunch** during the week.", zh: '我打算周日下午提前把饭备好。这样工作日带午饭省心多了。' },
+        { id: 'A7', cat: '吃喝与点单', scenario: '最近垃圾食品吃太多了，今晚真想坐下来好好吃一顿像样的正餐', skeleton: '现状 + 想法', hints: ['AN #036 junk food', 'AN #203 square meal'], demo: "I've been eating way too much **junk food** lately. Tonight I really need to sit down for a **square meal**.", zh: '最近垃圾食品吃得实在太多了。今晚真得好好吃一顿像样的正餐。' },
+
+        // 切面 B：精力与作息
+        { id: 'B1', cat: '精力与作息', scenario: '昨晚没睡踏实、觉没睡够，打算待会儿小睡一会儿缓一缓', skeleton: '状态 + 原因', hints: ['VO #342 get enough sleep', 'AN #242 restless night', 'VO #117 take a nap'], demo: "I didn't **get enough sleep** because I had a **restless night**. I might **take a nap** later just to reset.", zh: '我昨晚没睡踏实，觉没睡够。待会儿可能小睡一会儿缓一缓。' },
+        { id: 'B2', cat: '精力与作息', scenario: '今天社交电量完全见底了，今晚不出门，只想在家好好歇着', skeleton: '现状 + 决定', hints: ['AN #303 social battery', 'VO #043 get some rest'], demo: "My **social battery** is completely drained right now. I'm staying in to **get some rest** tonight.", zh: '我现在的社交电量完全见底了。今晚就不出门了，在家好好歇着。' },
+        { id: 'B3', cat: '精力与作息', scenario: '在屋里待久了脑子发胀，打算出去走走、呼吸新鲜空气清清脑子', skeleton: '动作 + 原因', hints: ['VO #118 take a walk', "VO #261 clear one's head"], demo: "I'm going to **take a walk** outside for a bit. I need some fresh air to **clear my head**.", zh: '我打算出去走走。得呼吸点新鲜空气清清脑子。' },
+        { id: 'B4', cat: '精力与作息', scenario: '盯了一阵子屏幕有点闷，打算先歇十分钟离开桌子清醒一下', skeleton: '动作 + 原因', hints: ['VO #017 take a break', "VO #521 clear one's mind"], demo: "I'm going to **take a break** for ten minutes. Stepping away helps me **clear my mind**.", zh: '我打算先歇十分钟。离开屏幕一小会，脑子能清醒点。' },
+        { id: 'B5', cat: '精力与作息', scenario: '平时周四都会去健身房，但今天提不起劲，打算跳过这一次锻炼', skeleton: '决定 + 原因', hints: ['VO #340 hit the gym', 'VO #341 skip a workout'], demo: "I usually **hit the gym** on Thursdays, but I'm going to **skip the workout** today. I'm just not feeling it right now.", zh: '我平时周四都会去健身房，但今天打算跳过一次了。现在实在提不起劲。' },
+        { id: 'B6', cat: '精力与作息', scenario: '盯了一整天屏幕有点头疼，打算洗个澡早点休息', skeleton: '状态 + 动作', hints: ['VO #159 have a headache', 'VO #116 take a shower'], demo: "I **have a headache** from staring at the screen all day. I'm gonna **take a shower** and call it a night early.", zh: '盯了一整天屏幕，我现在有点头疼。打算洗个澡早点睡了。' },
+        { id: 'B7', cat: '精力与作息', scenario: '今天难得特别清闲，晚上打算关掉闹钟好好睡一觉', skeleton: '现状 + 计划', hints: ['AN #394 slow day', "AN #243 good night's sleep"], demo: "Today turned out to be a pretty **slow day**. I can finally turn off my alarm and get a **good night's sleep**.", zh: '今天居然挺清闲的。终于可以把闹钟关掉，好好睡一觉了。' },
+
+        // 切面 C：物品、家务与设备
+        { id: 'C1', cat: '物品、家务与设备', scenario: '出门前得赶紧给手机充电，免得待会儿在外面直接关机', skeleton: '动作 + 原因', hints: ['VO #178 charge a phone', 'AN #044 dead battery'], demo: "I need to **charge my phone** before I leave. I don't want to end up with a **dead battery** outside.", zh: '出门前我得先给手机充点电。免得待会儿在外面直接关机。' },
+        { id: 'C2', cat: '物品、家务与设备', scenario: '电脑又卡死不动了，打算先重启一下看看能不能恢复', skeleton: '现状 + 动作', hints: ['VO #381 restart a computer'], demo: "My laptop is freezing up again. Let me **restart the computer** and see if that fixes it.", zh: '我电脑又卡住了。我先重启一下，看能不能恢复。' },
+        { id: 'C3', cat: '物品、家务与设备', scenario: '打算今晚就把衣服洗了不拖到周末，这样周日能省下不少时间', skeleton: '决定 + 好处', hints: ['VO #151 do the laundry', 'VO #095 save time'], demo: "I should **do the laundry** tonight instead of pushing it to the weekend. That'll **save time** on Sunday.", zh: '今晚干脆先把衣服洗了，别拖到周末。这样周日还能省点时间。' },
+        { id: 'C4', cat: '物品、家务与设备', scenario: '一直开着定位太费电了，打算打开省电模式保住电量', skeleton: '动作 + 原因', hints: ['VO #722 save battery', 'VO #721 drain a battery'], demo: "I'm going to turn on low-power mode to **save battery**. Leaving GPS on all day really **drains the battery**.", zh: '我开一下省电模式省点电。定位全天开着实在太费电了。' },
+        { id: 'C5', cat: '物品、家务与设备', scenario: '起床后习惯先顺手把床铺好，趁天还没热再出去遛狗', skeleton: '习惯 + 感受', hints: ['VO #174 make the bed', 'VO #172 walk the dog'], demo: "I always **make the bed** right after getting up. Then I'll **walk the dog** before it gets too warm.", zh: '我一般起床就顺手把床铺好。然后趁天还没热出去遛狗。' },
+        { id: 'C6', cat: '物品、家务与设备', scenario: '刚才忙忘了时间，洗完的衣服还堆在椅子上，今晚得先叠起来', skeleton: '现状 + 决定', hints: ['VO #304 fold the laundry', 'VO #096 lose track of time'], demo: "I still need to **fold the laundry** sitting on the chair. I totally **lost track of time** earlier and forgot about it.", zh: '椅子上堆的衣服我还没叠呢。刚才一不小心忙忘了时间，全抛脑后了。' },
+        { id: 'C7', cat: '物品、家务与设备', scenario: '厨房水槽下面有点漏水，已经打电话找师傅了，正在等回电', skeleton: '现状 + 动作', hints: ['VO #310 fix a leak', 'VO #190 return a call'], demo: "I called someone to **fix a leak** under the kitchen sink. I'm just waiting for them to **return my call**.", zh: '我打电话找人修厨房水槽漏水了。现在正等他们回电话呢。' },
+
+        // 切面 D：天气与出行
+        { id: 'D1', cat: '天气与出行', scenario: '出门前幸好先看了眼天气预报，发现外面这会儿正下着大雨', skeleton: '庆幸 + 现状', hints: ['VO #186 check the weather', 'AN #011 heavy rain'], demo: "Good thing I decided to **check the weather** first. There's **heavy rain** outside right now.", zh: '幸好我出门前先看了眼天气预报。外面这会儿正下着大雨呢。' },
+        { id: 'D2', cat: '天气与出行', scenario: '不想堵在晚高峰车流里，提议早点出发避开堵车', skeleton: '提议 + 原因', hints: ['VO #183 beat traffic', 'AN #001 heavy traffic'], demo: "Let's leave a bit early so we can **beat traffic**. I really don't want to get stuck in **heavy traffic**.", zh: '咱们早点出发，好避开堵车。我真不想堵在晚高峰里。' },
+        { id: 'D3', cat: '天气与出行', scenario: '就差一分钟没赶上这趟车，怕迟到打算干脆直接打车过去', skeleton: '现状 + 决定', hints: ['VO #181 miss a train', 'VO #736 book a ride'], demo: "I just managed to **miss the train** by a minute. I'll just **book a ride** so I'm not late.", zh: '我就差一分钟没赶上这趟车。干脆直接打车吧，免得迟到。' },
+        { id: 'D4', cat: '天气与出行', scenario: '今天天气终于温和宜人了，正好有点空闲，打算下午待在户外', skeleton: '评价 + 计划', hints: ['AN #213 mild weather', 'AN #043 spare time'], demo: "We're finally getting some **mild weather** today. Since I have some **spare time**, I might spend the afternoon outside.", zh: '今天天气终于温和宜人了。正好我有点空闲，下午打算在外面待着。' },
+        { id: 'D5', cat: '天气与出行', scenario: '外面正飘着小雨，去赶公交之前还是顺手带把伞', skeleton: '现状 + 动作', hints: ['AN #012 light rain', 'VO #179 catch a bus'], demo: "There's just a **light rain** out there right now. I'll still grab an umbrella before I go **catch the bus**.", zh: '外面这会儿正下着小雨。去赶公交之前我还是顺手带把伞吧。' },
+        { id: 'D6', cat: '天气与出行', scenario: '周末市中心一直很难找车位，打算早点出发别再碰上堵车', skeleton: '现状 + 计划', hints: ['VO #184 find parking', 'VO #182 hit traffic'], demo: "It's always tough to **find parking** downtown on weekends. Let's head out early before we **hit traffic**.", zh: '周末市中心一直很难找车位。咱们早点出门，别碰上堵车。' },
+        { id: 'D7', cat: '天气与出行', scenario: '打算下周末出去旅游一趟，想买到时间合适的车票得趁早订', skeleton: '计划 + 原因', hints: ['VO #125 take a trip', 'VO #180 catch a train'], demo: "I'm thinking of **taking a trip** next weekend. I should book early if I want to **catch the train** at a decent time.", zh: '我打算下周末出去转一趟。想买个时间合适的火车票，得趁早订。' },
+
+        // 切面 E：花钱与决定
+        { id: 'E1', cat: '花钱与决定', scenario: '买大件前习惯先比价，因为这是最容易捡到划算好价的办法', skeleton: '习惯 + 原因', hints: ['VO #363 compare prices', 'AN #146 good deal'], demo: "I always **compare prices** before buying anything big. It's the easiest way to spot a **good deal**.", zh: '买大件之前我一般会先比价。这样最容易挑到划算的。' },
+        { id: 'E2', cat: '花钱与决定', scenario: '买回来的东西尺码不合适，打算明天去退货直接拿退款', skeleton: '决定 + 原因', hints: ['VO #233 return an item', 'VO #044 get a refund'], demo: "I'm going to **return this item** tomorrow. It didn't fit right, so I'd rather just **get a refund**.", zh: '这东西我打算明天去退了。尺码不太合适，干脆退款算了。' },
+        { id: 'E3', cat: '花钱与决定', scenario: '有个几乎不用的订阅服务，打算赶紧取消掉顺便省点钱', skeleton: '决定 + 原因', hints: ['VO #372 cancel a subscription', 'VO #212 save money'], demo: "I need to **cancel this subscription** soon. I barely use it, and it's an easy way to **save money**.", zh: '这个订阅我得赶紧取消掉。平时根本用不上，停掉还能顺手省点钱。' },
+        { id: 'E4', cat: '花钱与决定', scenario: '刚交完房租和几笔账单，决定下个月老老实实定个预算', skeleton: '现状 + 计划', hints: ['VO #350 pay rent', 'VO #351 set a budget'], demo: "I just finished **paying rent** and a few other bills. Next month I really need to **set a budget** and stick to it.", zh: '刚交完房租和几笔账单。下个月真得老老实实定个预算了。' },
+        { id: 'E5', cat: '花钱与决定', scenario: '刚抢到一双打折的跑鞋，低于八十刀觉得价格非常公道', skeleton: '评价 + 原因', hints: ['VO #742 score a deal', 'AN #144 fair price'], demo: "I managed to **score a deal** on these running shoes. Honestly, anything under eighty bucks feels like a **fair price**.", zh: '这双跑鞋我刚好抢到好价。说实话，八十刀以内都觉得挺公道的。' },
+        { id: 'E6', cat: '花钱与决定', scenario: '觉得那样东西性价比不高、价格偏贵，不想为此大破费', skeleton: '判断 + 原因', hints: ['AN #145 steep price', 'VO #744 break the bank'], demo: "That's a pretty **steep price** for what you get. I'm definitely not looking to **break the bank** on it.", zh: '就这点东西来说价格确实偏高了。我可不想为这个大破费。' },
+
+        // 切面 F：日常评价与随感
+        { id: 'F1', cat: '日常评价与随感', scenario: '刚去了一家新店，环境特别温馨舒服，菜品也是治愈系家常味', skeleton: '评价 + 细节', hints: ['AN #246 cozy spot', 'AN #037 comfort food'], demo: "That new place is such a **cozy spot**. They serve great **comfort food**, too.", zh: '那家新店环境真挺舒服的。菜品也是那种特别治愈的家常味。' },
+        { id: 'F2', cat: '日常评价与随感', scenario: '晚饭吃什么一直拿不定主意，其实最想吃顿简单的家常饭', skeleton: '纠结 + 偏好', hints: ["VO #258 make up one's mind", 'AN #206 home-cooked meal'], demo: "I can't **make up my mind** about dinner. Honestly, I'm just craving a simple **home-cooked meal**.", zh: '晚饭吃啥我一直拿不定主意。说实话，我就想吃顿简单的家常饭。' },
+        { id: 'F3', cat: '日常评价与随感', scenario: '打算顺手把最后这点小事收尾，弄完今晚剩下的时间就能彻底踏实', skeleton: '动作 + 结果', hints: ['VO #091 wrap up a task', 'AN #122 peace of mind'], demo: "Let me just **wrap up this task** real quick. Once it's done, I'll have some **peace of mind** for the rest of the night.", zh: '我顺手先把这点小事收个尾吧。弄完之后，今晚剩下的时间就能踏实待着了。' },
+        { id: 'F4', cat: '日常评价与随感', scenario: '临时改变主意不想晚上出门了，只想舒舒服服待在家点外卖', skeleton: '决定 + 原因', hints: ["VO #257 change one's mind", 'VO #167 order takeout'], demo: "I think I'm going to **change my mind** about going out tonight. Let's just stay cozy and **order takeout**.", zh: '今晚出门这事我还是改主意吧。干脆舒舒服服待在家里点外卖。' },
+        { id: 'F5', cat: '日常评价与随感', scenario: '突然想起半夜前还有一笔账单要交，刚才彻底忘脑后了', skeleton: '现状 + 补救', hints: ["VO #260 slip one's mind", 'VO #205 pay a bill'], demo: "Oh, that completely **slipped my mind**! I still need to **pay the bill** before midnight.", zh: '哎呀，这事我给彻底忘了！半夜之前我还有个账单得交。' },
+        { id: 'F6', cat: '日常评价与随感', scenario: '骑手送得特别快，专门留了小费，晚点也打算顺手给个好评', skeleton: '评价 + 动作', hints: ['VO #236 leave a tip', 'VO #370 leave a rating'], demo: "The driver was super quick, so I made sure to **leave a tip**. I'll probably **leave a rating** later too.", zh: '骑手送得特别快，我专门留了小费。晚点我也打算顺手给个好评。' }
+      ];
+
+      const scState = {
+        masteredSet: new Set(),
+        filter: 'unmastered',
+        shuffled: false,
+        autoAudio: true,
+        queue: [],
+        cursor: 0,
+        revealed: false,
+        userText: '',
+        listening: false,
+        recognition: null,
+        timerId: null,
+        evalResult: null,
+        evalLoading: false,
+        evalError: '',
+        evalReqToken: 0
+      };
+
+      function escHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderBoldDemo(text) {
+        return escHtml(text).replace(/\*\*([^*]+)\*\*/g, '<strong class="text-emerald-600 dark:text-emerald-400 font-extrabold">$1</strong>');
+      }
+
+      function plainDemo(text) {
+        return String(text || '').replace(/\*\*/g, '');
+      }
+
+      function loadScMastered() {
+        try {
+          const raw = localStorage.getItem(SC_STORAGE_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          scState.masteredSet = new Set(Array.isArray(arr) ? arr.map(String) : []);
+        } catch (e) {
+          scState.masteredSet = new Set();
+        }
+      }
+
+      function saveScMastered() {
+        try {
+          localStorage.setItem(SC_STORAGE_KEY, JSON.stringify(Array.from(scState.masteredSet)));
+        } catch (e) {}
+      }
+
+      function stopScTimer() {
+        if (scState.timerId) {
+          clearInterval(scState.timerId);
+          scState.timerId = null;
+        }
+      }
+
+      function startScTimer() {
+        stopScTimer();
+        const startedAt = Date.now();
+        scState.cardStartedAt = startedAt;
+        const LIMIT_SEC = 20;
+        const tick = () => {
+          if (scState.revealed) { stopScTimer(); return; }
+          const bar = document.getElementById('sc-pace-bar');
+          const txt = document.getElementById('sc-pace-text');
+          const wrap = document.getElementById('sc-pace-wrap');
+          if (!bar && !txt) { stopScTimer(); return; }
+          const elapsed = (Date.now() - startedAt) / 1000;
+          const pct = Math.min(100, (elapsed / LIMIT_SEC) * 100);
+          let bg = 'linear-gradient(90deg, #10B981, #34D399)';
+          let color = '#059669';
+          let tag = '绿区';
+          if (elapsed >= 16.0) {
+            bg = 'linear-gradient(90deg, #F43F5E, #EF4444)';
+            color = '#E11D48';
+            tag = '即将翻页';
+          } else if (elapsed >= 12.0) {
+            bg = 'linear-gradient(90deg, #F59E0B, #FBBF24)';
+            color = '#D97706';
+            tag = '黄区';
+          }
+          if (bar) { bar.style.width = `${pct.toFixed(1)}%`; bar.style.background = bg; }
+          if (txt) txt.textContent = `${Math.min(LIMIT_SEC, elapsed).toFixed(1)}s / 20s · ${tag}`;
+          if (wrap) wrap.style.color = color;
+          if (elapsed >= LIMIT_SEC) {
+            stopScTimer();
+            window.revealScCard();
+          }
+        };
+        tick();
+        scState.timerId = setInterval(tick, 100);
+      }
+
+      function stopScVoice() {
+        if (scState.recognition) {
+          try { scState.recognition.onresult = null; scState.recognition.onend = null; scState.recognition.onerror = null; scState.recognition.stop(); } catch (e) {}
+          scState.recognition = null;
+        }
+        scState.listening = false;
+      }
+
+      window.stopScVoiceAndTimer = function() {
+        stopScVoice();
+        stopScTimer();
+        if (typeof window.stopAllAudio === 'function') window.stopAllAudio(); else if (typeof stopAllAudio === 'function') stopAllAudio(); else if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      };
+
+      function speakScText(text) {
+        const clean = plainDemo(text);
+        if (!clean) return;
+        if (typeof window.speakRawChunk === 'function') {
+          window.speakRawChunk(clean);
+          return;
+        }
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(clean);
+            u.lang = 'en-US';
+            u.rate = 0.95;
+            window.speechSynthesis.speak(u);
+          }
+        } catch (e) {}
+      }
+
+      window.updateScenarioL1StatsUI = function() {
+        const total = SC_L1_CORPUS.length;
+        const done = scState.masteredSet.size;
+        const unmastered = total - done;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        const hubCnt = document.getElementById('sc-hub-mastered-count');
+        const hubPct = document.getElementById('sc-hub-mastered-pct');
+        const hubRing = document.getElementById('sc-hub-progress-ring');
+        if (hubCnt) hubCnt.textContent = String(done);
+        if (hubPct) hubPct.textContent = pct + '%';
+        if (hubRing) {
+          const C = 119.38;
+          const visualPct = done > 0 ? Math.min(100, Math.max(2, pct)) : 0;
+          hubRing.style.strokeDashoffset = String(C * (1 - visualPct / 100));
+          hubRing.style.opacity = done > 0 ? '1' : '0';
+        }
+
+        const topCnt = document.getElementById('sc-top-mastered-count');
+        const panelPct = document.getElementById('sc-panel-pct');
+        if (topCnt) topCnt.textContent = String(done);
+        if (panelPct) panelPct.textContent = pct + '%';
+
+        const fUn = document.getElementById('sc-filter-unmastered');
+        const fAll = document.getElementById('sc-filter-all');
+        const fMa = document.getElementById('sc-filter-mastered');
+        if (fUn) fUn.textContent = `待掌握 ${unmastered}`;
+        if (fAll) fAll.textContent = `全部 ${total}`;
+        if (fMa) fMa.textContent = `已掌握 ${done}`;
+        [[fUn, 'unmastered'], [fAll, 'all'], [fMa, 'mastered']].forEach(([el, key]) => {
+          if (!el) return;
+          const active = scState.filter === key;
+          el.className = active
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold border border-amber-400/60 bg-amber-500/20 text-amber-700 dark:text-amber-300 transition cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold border border-black/10 dark:border-white/15 bg-white/50 dark:bg-white/[0.05] text-obsidian-sage hover:text-obsidian-ink transition cursor-pointer';
+        });
+
+        const orderBtn = document.getElementById('sc-order-btn');
+        if (orderBtn) orderBtn.textContent = scState.shuffled ? '🔀 乱序' : '↕ 顺序';
+
+        const audioBtn = document.getElementById('sc-audio-toggle-btn');
+        if (audioBtn) {
+          audioBtn.textContent = scState.autoAudio ? '🔊 自动读' : '🔇 静音';
+          audioBtn.className = scState.autoAudio
+            ? 'px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 transition cursor-pointer'
+            : 'px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/[0.06] border border-black/10 dark:border-white/15 text-[11px] font-bold text-obsidian-sage transition cursor-pointer';
+        }
+      };
+
+      function buildScQueue(resetCursor = true) {
+        let list = SC_L1_CORPUS.filter(it => {
+          const isDone = scState.masteredSet.has(it.id);
+          if (scState.filter === 'unmastered') return !isDone;
+          if (scState.filter === 'mastered') return isDone;
+          return true;
+        });
+        if (scState.shuffled) {
+          list = [...list];
+          for (let i = list.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [list[i], list[j]] = [list[j], list[i]];
+          }
+        }
+        scState.queue = list;
+        if (resetCursor || scState.cursor >= list.length) scState.cursor = 0;
+        scState.revealed = false;
+        scState.userText = '';
+        scState.evalResult = null;
+        scState.evalLoading = false;
+        scState.evalError = '';
+      }
+
+      async function runScAiEval(item, userText) {
+        const token = ++scState.evalReqToken;
+        if (!userText || !userText.trim()) {
+          scState.evalLoading = false;
+          scState.evalResult = null;
+          scState.evalError = '';
+          renderScStage();
+          return;
+        }
+        scState.evalLoading = true;
+        scState.evalResult = null;
+        scState.evalError = '';
+        renderScStage();
+
+        try {
+          const res = await fetch('/api/eval-scenario', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              scenario: item.scenario,
+              skeleton: item.skeleton,
+              hints: item.hints,
+              reference: plainDemo(item.demo),
+              userText: userText.trim()
+            })
+          });
+          if (token !== scState.evalReqToken) return;
+          const ct = res.headers.get('content-type') || '';
+          if (!ct.includes('application/json')) {
+            scState.evalLoading = false;
+            scState.evalError = '尚未检测到 /api/eval-scenario 接口，请先将 eval-scenario.js 上传到仓库 functions/api/ 目录。';
+            renderScStage();
+            return;
+          }
+          const data = await res.json();
+          if (!res.ok || !data || data.ok === false) {
+            scState.evalLoading = false;
+            scState.evalError = (data && data.error) ? data.error : 'AI 评测暂时不可用，可直接对照下方示范自评。';
+            renderScStage();
+            return;
+          }
+          scState.evalLoading = false;
+          scState.evalResult = data;
+          if (data.intentClarity >= 80 && !scState.masteredSet.has(item.id)) {
+            scState.masteredSet.add(item.id);
+            saveScMastered();
+            window.updateScenarioL1StatsUI();
+          }
+          renderScStage();
+        } catch (e) {
+          if (token !== scState.evalReqToken) return;
+          scState.evalLoading = false;
+          scState.evalError = '网络连接失败，暂时无法获取 AI 评测。';
+          renderScStage();
+        }
+      }
+
+      function renderScStage() {
+        const stage = document.getElementById('sc-flashcard-stage');
+        if (!stage) return;
+
+        if (!scState.queue.length) {
+          stopScTimer();
+          stopScVoice();
+          const allDone = scState.filter === 'unmastered' && scState.masteredSet.size === SC_L1_CORPUS.length;
+          stage.innerHTML = `
+            <div class="bento-glass rounded-[28px] p-8 text-center space-y-4 border border-amber-400/35">
+              <div class="text-4xl">${allDone ? '🏆' : '📭'}</div>
+              <h3 class="text-base font-extrabold text-obsidian-ink">
+                ${allDone ? 'L1 全部 40 个日常情景已掌握！' : '当前筛选下暂无情景卡'}
+              </h3>
+              <p class="text-xs text-obsidian-sage">
+                ${allDone ? '可以切到「全部 40」开启乱序复刷，把 2 句输出练成条件反射。' : '切换到「待掌握」或「全部 40」继续吧。'}
+              </p>
+              <button type="button" onclick="setScFilter('all')" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-xs font-extrabold cursor-pointer">
+                查看全部 40 条
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        const item = scState.queue[scState.cursor] || scState.queue[0];
+        const isDone = scState.masteredSet.has(item.id);
+        const posText = `${scState.cursor + 1} / ${scState.queue.length}`;
+        const hintsHtml = item.hints.map(h =>
+          `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 border border-emerald-400/30 text-emerald-700 dark:text-emerald-300">${escHtml(h)}</span>`
+        ).join('');
+
+        if (!scState.revealed) {
+          stage.innerHTML = `
+            <div class="bento-glass rounded-[28px] p-5 sm:p-6 border border-amber-400/35 space-y-4">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+                  <span class="font-mono px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/30">${escHtml(item.id)} · ${escHtml(item.cat)} · ${posText}</span>
+                  <span id="sc-pace-wrap" class="font-mono font-extrabold" style="color:#059669;">⏱ <span id="sc-pace-text">0.0s / 20s · 绿区</span></span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden relative">
+                  <div id="sc-pace-bar" class="h-full rounded-full" style="width:0%;background:linear-gradient(90deg,#10B981,#34D399);transition:width 0.1s linear,background 0.2s ease;"></div>
+                  <div style="position:absolute;top:0;bottom:0;left:60%;width:1px;background:rgba(255,255,255,0.55);pointer-events:none;"></div>
+                  <div style="position:absolute;top:0;bottom:0;left:80%;width:1px;background:rgba(255,255,255,0.55);pointer-events:none;"></div>
+                </div>
+              </div>
+
+              <div class="space-y-2 pt-1">
+                <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-obsidian-sage">① 情景</div>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-obsidian-ink leading-snug">${escHtml(item.scenario)}</h3>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10.5px] font-extrabold text-obsidian-sage">② 骨架</span>
+                <span class="px-3 py-1 rounded-xl bg-sky-500/15 border border-sky-400/35 text-xs font-extrabold text-sky-700 dark:text-sky-300">${escHtml(item.skeleton)}</span>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="text-[10.5px] font-extrabold text-obsidian-sage">③ 提示语块（尽量自然用上）</div>
+                <div class="flex flex-wrap gap-1.5">${hintsHtml}</div>
+              </div>
+
+              <div class="space-y-2.5 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+                <button
+                  id="sc-voice-btn"
+                  type="button"
+                  onclick="toggleScVoiceInput()"
+                  class="w-full py-3 px-4 rounded-2xl text-xs font-extrabold border transition cursor-pointer flex items-center justify-center gap-2 ${scState.listening ? 'bg-rose-500/20 border-rose-400 text-rose-600 dark:text-rose-300 animate-pulse' : 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/45 text-amber-700 dark:text-amber-300'}"
+                >
+                  <span>${scState.listening ? '⏹ 正在听你说话… 点此结束' : '🎙️ 点击开口说英文（语音实时转写）'}</span>
+                </button>
+                <textarea
+                  id="sc-user-input"
+                  rows="2"
+                  placeholder="语音转写会自动填入这里，也可以直接用手机键盘语音或打字…"
+                  oninput="window.onScUserInput(this.value)"
+                  class="w-full rounded-2xl px-3.5 py-2.5 text-sm bg-white/75 dark:bg-black/30 border border-black/10 dark:border-white/15 text-obsidian-ink focus:outline-none focus:border-amber-400 resize-none"
+                >${escHtml(scState.userText)}</textarea>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <button type="button" onclick="stepScCard(-1)" class="px-3.5 py-3 rounded-2xl bento-glass text-xs font-bold text-obsidian-sage hover:text-obsidian-ink transition cursor-pointer">←</button>
+                <button
+                  type="button"
+                  onclick="revealScCard()"
+                  class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-xs font-extrabold shadow-md shadow-emerald-500/20 transition cursor-pointer"
+                >
+                  完成 · 揭晓答案 &amp; AI 评测 →
+                </button>
+                <button type="button" onclick="stepScCard(1)" class="px-3.5 py-3 rounded-2xl bento-glass text-xs font-bold text-obsidian-sage hover:text-obsidian-ink transition cursor-pointer">→</button>
+              </div>
+            </div>
+          `;
+          if (!scState.timerId && !scState.revealed) startScTimer();
+        } else {
+          let evalBoxHtml = '';
+          if (scState.evalLoading) {
+            evalBoxHtml = `
+              <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs font-bold text-amber-700 dark:text-amber-300">
+                ⏳ 正在评估你的意图清楚度与地道度…
+              </div>
+            `;
+          } else if (scState.evalResult) {
+            const r = scState.evalResult;
+            const pass = r.intentClarity >= 80;
+            evalBoxHtml = `
+              <div class="p-4 rounded-2xl ${pass ? 'bg-emerald-500/10 border border-emerald-400/40' : 'bg-amber-500/10 border border-amber-400/40'} space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="font-extrabold ${pass ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}">
+                    意图清楚度：${r.intentClarity}% ${pass ? '· ✅ 已掌握' : '· 再练一次'}
+                  </span>
+                  <span class="font-mono font-bold text-obsidian-sage">地道度：${r.naturalness}%</span>
+                </div>
+                <div class="text-obsidian-ink leading-relaxed">${escHtml(r.reason)}</div>
+                ${r.betterVersion ? `
+                  <div class="pt-1.5 border-t border-black/[0.06] dark:border-white/[0.08] flex items-start justify-between gap-2">
+                    <div class="text-obsidian-ink">
+                      <span class="text-[10.5px] font-bold text-obsidian-sage block mb-0.5">更顺口说法</span>
+                      <span class="font-semibold">${escHtml(r.betterVersion)}</span>
+                    </div>
+                    <button type="button" onclick="speakScDemo(${JSON.stringify(r.betterVersion).replace(/"/g, '&quot;')})" class="px-2.5 py-1 rounded-xl bg-white/70 dark:bg-white/10 text-xs font-bold shrink-0 cursor-pointer">🔊</button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          } else if (scState.evalError) {
+            evalBoxHtml = `
+              <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-400/30 text-[11.5px] font-semibold text-rose-600 dark:text-rose-300">
+                ${escHtml(scState.evalError)}
+              </div>
+            `;
+          } else if (!scState.userText.trim()) {
+            evalBoxHtml = `
+              <div class="p-3 rounded-2xl bg-black/[0.04] dark:bg-white/[0.05] text-[11.5px] text-obsidian-sage">
+                未检测到语音/文字输入，已直接展开示范；下次先开口说一句就能自动出 AI 评测。
+              </div>
+            `;
+          }
+
+          stage.innerHTML = `
+            <div class="bento-glass rounded-[28px] p-5 sm:p-6 border border-emerald-400/40 space-y-4">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+                <span class="font-mono text-obsidian-sage">${escHtml(item.id)} · ${escHtml(item.skeleton)} · ${posText}</span>
+                <span class="px-2.5 py-0.5 rounded-full ${isDone ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/35' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/30'}">${isDone ? '✓ 已掌握' : '待掌握'}</span>
+              </div>
+
+              <div class="text-sm font-bold text-obsidian-ink">${escHtml(item.scenario)}</div>
+
+              ${scState.userText.trim() ? `
+                <div class="p-3 rounded-2xl bg-black/[0.04] dark:bg-white/[0.05] space-y-1">
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-obsidian-sage">你刚才说的</div>
+                  <div class="text-sm text-obsidian-ink font-medium leading-relaxed">${escHtml(scState.userText)}</div>
+                </div>
+              ` : ''}
+
+              ${evalBoxHtml}
+
+              <div class="p-4 rounded-2xl bg-white/70 dark:bg-white/[0.05] border border-emerald-400/25 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">地道美式示范</span>
+                  <button type="button" onclick="speakScDemo(${JSON.stringify(plainDemo(item.demo)).replace(/"/g, '&quot;')})" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 cursor-pointer">🔊 听示范</button>
+                </div>
+                <div class="text-[15.5px] font-semibold text-obsidian-ink leading-relaxed">${renderBoldDemo(item.demo)}</div>
+                <div class="text-xs text-obsidian-sage pt-1">${escHtml(item.zh)}</div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <button type="button" onclick="retryScCard()" class="px-3.5 py-2.5 rounded-2xl bento-glass text-xs font-bold text-obsidian-sage hover:text-obsidian-ink transition cursor-pointer">重说</button>
+                <button type="button" onclick="markScCardResult(false)" class="flex-1 py-2.5 px-3 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-extrabold text-amber-700 dark:text-amber-300 transition cursor-pointer">卡壳了（再刷）</button>
+                <button type="button" onclick="markScCardResult(true)" class="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#0D9488] text-white text-xs font-extrabold shadow-md shadow-emerald-500/20 transition cursor-pointer">✓ 已掌握（下一题）</button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      window.openScenarioL1Speedrun = function() {
+        if (typeof stopAllAudio === 'function') stopAllAudio();
+        loadScMastered();
+        ['practice-hub-panel', 'practice-ab-panel', 'practice-vo-speedrun-panel', 'practice-an-speedrun-panel'].forEach(pid => {
+          const el = document.getElementById(pid);
+          if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+        });
+        const scPanel = document.getElementById('practice-sc-speedrun-panel');
+        if (scPanel) { scPanel.classList.remove('hidden'); scPanel.classList.add('flex'); }
+        buildScQueue(true);
+        window.updateScenarioL1StatsUI();
+        renderScStage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.exitScenarioL1Speedrun = function() {
+        window.stopScVoiceAndTimer();
+        if (typeof window.showPracticeHub === 'function') {
+          window.showPracticeHub();
+        } else {
+          const scPanel = document.getElementById('practice-sc-speedrun-panel');
+          const hub = document.getElementById('practice-hub-panel');
+          if (scPanel) { scPanel.classList.add('hidden'); scPanel.classList.remove('flex'); }
+          if (hub) { hub.classList.remove('hidden'); hub.classList.add('flex'); }
+        }
+        window.updateScenarioL1StatsUI();
+      };
+
+      window.setScFilter = function(f) {
+        window.stopScVoiceAndTimer();
+        scState.filter = f;
+        buildScQueue(true);
+        window.updateScenarioL1StatsUI();
+        renderScStage();
+      };
+
+      window.toggleScShuffle = function() {
+        window.stopScVoiceAndTimer();
+        scState.shuffled = !scState.shuffled;
+        buildScQueue(true);
+        window.updateScenarioL1StatsUI();
+        renderScStage();
+      };
+
+      window.toggleScAutoAudio = function() {
+        scState.autoAudio = !scState.autoAudio;
+        window.updateScenarioL1StatsUI();
+      };
+
+      window.onScUserInput = function(val) {
+        scState.userText = String(val || '');
+      };
+
+      window.toggleScVoiceInput = function() {
+        if (scState.listening) {
+          stopScVoice();
+          renderScStage();
+          return;
+        }
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          if (typeof showToast === 'function') showToast('当前浏览器不支持原生语音识别，可直接点文本框用键盘语音输入');
+          return;
+        }
+        try {
+          const rec = new SR();
+          rec.lang = 'en-US';
+          rec.interimResults = true;
+          rec.continuous = true;
+          const basePrefix = scState.userText.trim() ? scState.userText.trim() + ' ' : '';
+          rec.onresult = (event) => {
+            let transcript = '';
+            for (let i = 0; i < event.results.length; i++) {
+              transcript += event.results[i][0].transcript;
+            }
+            scState.userText = (basePrefix + transcript).trim();
+            const inp = document.getElementById('sc-user-input');
+            if (inp) inp.value = scState.userText;
+          };
+          rec.onerror = () => {
+            scState.listening = false;
+            renderScStage();
+          };
+          rec.onend = () => {
+            scState.listening = false;
+            const btn = document.getElementById('sc-voice-btn');
+            if (btn) {
+              btn.className = 'w-full py-3 px-4 rounded-2xl text-xs font-extrabold border transition cursor-pointer flex items-center justify-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/45 text-amber-700 dark:text-amber-300';
+              btn.innerHTML = '<span>🎙️ 点击开口说英文（语音实时转写）</span>';
+            }
+          };
+          scState.recognition = rec;
+          scState.listening = true;
+          rec.start();
+          renderScStage();
+        } catch (e) {
+          scState.listening = false;
+          renderScStage();
+        }
+      };
+
+      window.revealScCard = function() {
+        const inp = document.getElementById('sc-user-input');
+        if (inp) scState.userText = inp.value;
+        window.stopScVoiceAndTimer();
+        const item = scState.queue[scState.cursor];
+        if (!item) return;
+        scState.revealed = true;
+        renderScStage();
+        if (scState.autoAudio) speakScText(item.demo);
+        if (scState.userText.trim()) runScAiEval(item, scState.userText);
+      };
+
+      window.retryScCard = function() {
+        window.stopScVoiceAndTimer();
+        scState.evalReqToken += 1;
+        scState.revealed = false;
+        scState.userText = '';
+        scState.evalResult = null;
+        scState.evalLoading = false;
+        scState.evalError = '';
+        renderScStage();
+      };
+
+      window.stepScCard = function(delta) {
+        if (!scState.queue.length) return;
+        window.stopScVoiceAndTimer();
+        scState.evalReqToken += 1;
+        scState.cursor = (scState.cursor + delta + scState.queue.length) % scState.queue.length;
+        scState.revealed = false;
+        scState.userText = '';
+        scState.evalResult = null;
+        scState.evalLoading = false;
+        scState.evalError = '';
+        renderScStage();
+      };
+
+      window.markScCardResult = function(isMastered) {
+        const item = scState.queue[scState.cursor];
+        if (!item) return;
+        window.stopScVoiceAndTimer();
+        scState.evalReqToken += 1;
+        if (isMastered) {
+          scState.masteredSet.add(item.id);
+        } else {
+          scState.masteredSet.delete(item.id);
+        }
+        saveScMastered();
+        window.updateScenarioL1StatsUI();
+        if (scState.filter === 'unmastered' && isMastered) {
+          scState.queue = scState.queue.filter(x => x.id !== item.id);
+          if (scState.cursor >= scState.queue.length) scState.cursor = 0;
+          scState.revealed = false;
+          scState.userText = '';
+          scState.evalResult = null;
+          scState.evalLoading = false;
+          scState.evalError = '';
+          renderScStage();
+        } else if (scState.filter === 'mastered' && !isMastered) {
+          scState.queue = scState.queue.filter(x => x.id !== item.id);
+          if (scState.cursor >= scState.queue.length) scState.cursor = 0;
+          scState.revealed = false;
+          scState.userText = '';
+          scState.evalResult = null;
+          scState.evalLoading = false;
+          scState.evalError = '';
+          renderScStage();
+        } else {
+          window.stepScCard(1);
+        }
+      };
+
+      window.speakScDemo = speakScText;
+
+      loadScMastered();
+      window.updateScenarioL1StatsUI();
     })();
   </script>
 </body>
