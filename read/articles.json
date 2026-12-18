@@ -1,0 +1,298 @@
+[
+  {
+    "id": "psy-procrastination-emotion",
+    "category": "psychology",
+    "categoryLabel": "心理学",
+    "title": "Why We Put Off Things We Actually Want to Do",
+    "subtitle": "拖延往往不是因为懒，而是大脑在逃避不舒服的情绪。",
+    "readMinutes": 3,
+    "date": "2026-12-18",
+    "paragraphs": [
+      "Most of us treat procrastination as a time-management flaw. We download another planner, promise to be more disciplined tomorrow, and still end up scrolling on our phones instead of starting. Yet psychologists have found that we rarely put off tasks simply because we are lazy. More often, procrastination is an emotional coping habit: when a task triggers boredom, self-doubt, or fear of doing it poorly, the brain reaches for instant relief.",
+      "That quick escape feels harmless in the moment, but it forces us to pay a hidden cost. Putting something off does not remove the worry; it quietly adds guilt on top of it. The next day, the task feels even heavier, which can easily trigger a cycle of avoidance and stress that drains far more energy than the work itself ever would.",
+      "Perfectionism makes this trap even tighter. When young people set the bar too high—expecting a first draft to read like a finished masterpiece—simply opening the document feels like stepping onto a stage. Ironically, the more you care about a goal, the harder it becomes to begin.",
+      "The good news is that you do not need a burst of motivation to break the pattern. Researchers suggest shrinking the first step until it feels almost laughably easy, like writing two rough sentences or reading one page. Once you get the ball rolling, the brain stops treating the task as a threat. Lowering the starting hurdle can ease the pressure and turn avoidance into quiet momentum."
+    ],
+    "chunks": [
+      {
+        "chunk": "put off",
+        "meaning": "推迟、拖延",
+        "zone": "spoken",
+        "note": "美式日常最高频的“拖延”表达，比 procrastinate 更口语自然。",
+        "example": "I keep putting off my dentist appointment."
+      },
+      {
+        "chunk": "pay a hidden cost",
+        "meaning": "付出隐性代价",
+        "zone": "written",
+        "note": "讨论习惯、选择利弊时的地道高级搭配。",
+        "example": "Staying up late every night makes you pay a hidden cost."
+      },
+      {
+        "chunk": "trigger a cycle of",
+        "meaning": "引发……的循环",
+        "zone": "written",
+        "note": "心理学和社科文章里描述恶性/良性循环的黄金骨架。",
+        "example": "Poor sleep can trigger a cycle of low energy and anxiety."
+      },
+      {
+        "chunk": "set the bar too high",
+        "meaning": "把标准定得太高",
+        "zone": "spoken",
+        "note": "表达完美主义或期待过高时非常地道。",
+        "example": "Don't set the bar too high for your very first draft."
+      },
+      {
+        "chunk": "get the ball rolling",
+        "meaning": "先启动起来、开个头",
+        "zone": "spoken",
+        "note": "职场和日常里高频使用，指打破僵局开始行动。",
+        "example": "Writing just one paragraph is enough to get the ball rolling."
+      },
+      {
+        "chunk": "ease the pressure",
+        "meaning": "缓解压力",
+        "zone": "spoken",
+        "note": "比 reduce stress 更具体、更有画面感。",
+        "example": "Breaking the project into small steps really eases the pressure."
+      }
+    ],
+    "quiz": {
+      "question": "According to the passage, what is the main reason people procrastinate?",
+      "options": [
+        "They lack proper planning apps and schedules.",
+        "They are trying to avoid uncomfortable emotions tied to the task.",
+        "They do not care enough about the final result.",
+        "They have too little physical energy during the day."
+      ],
+      "answerIndex": 1,
+      "explanation": "第一段明确指出，拖延很少是因为懒或不会管时间，而是大脑在逃避无聊、自我怀疑或怕做不好的负面情绪（emotional coping habit）。"
+    },
+    "speakPrompt": {
+      "scenario": "朋友说自己总拖延写简历，你安慰他别把标准定太高，先写两行开个头就能缓解压力。",
+      "targetChunks": ["set the bar too high", "get the ball rolling", "ease the pressure"]
+    }
+  },
+  {
+    "id": "neuro-sleep-cleaning",
+    "category": "neuroscience",
+    "categoryLabel": "神经科学",
+    "title": "What Your Brain Is Really Doing While You Sleep",
+    "subtitle": "睡着并不是关机，而是大脑启动“夜间清扫与整理”的黄金窗口。",
+    "readMinutes": 3,
+    "date": "2026-12-17",
+    "paragraphs": [
+      "When life gets busy, sleep is usually the first thing young adults sacrifice. Many people treat a five-hour night like a badge of productivity, even when they spend the next morning trying to run on empty. Neuroscience, however, shows that a sleeping brain is anything but idle—it is running one of the most active maintenance programs in the human body.",
+      "During deep sleep, tiny channels between brain cells widen, allowing fluid to wash through neural tissue and clear out metabolic waste that builds up while you are awake. Scientists compare this system to a night-shift cleaning crew that can only do its job once daytime traffic slows down. At the same time, the brain replays fragile memories from the day, strengthening useful connections and trimming away noise.",
+      "Skipping this reset might seem manageable for a few days, but chronic short sleep quietly begins to take a toll on mood, focus, and decision-making. Brain scans show that tired minds react more strongly to small frustrations while struggling to keep emotions steady. Over time, late-night scrolling can even wire the brain to stay alert right when it needs to rest.",
+      "Even if you occasionally fall short of a full eight hours, protecting a consistent sleep schedule can still pay off in the long run. Going to bed and waking up around the same time helps your internal clock coordinate deep repair far more smoothly than weekend catch-up naps ever can."
+    ],
+    "chunks": [
+      {
+        "chunk": "run on empty",
+        "meaning": "精疲力竭硬撑、透支运转",
+        "zone": "spoken",
+        "note": "原指车没油还在开，美式口语里常用来形容没睡够硬扛。",
+        "example": "I only slept four hours, so I'm running on empty today."
+      },
+      {
+        "chunk": "clear out",
+        "meaning": "清理掉、排空",
+        "zone": "spoken",
+        "note": "日常收拾房间、清内存、神经科学清代谢废物都能用。",
+        "example": "Deep sleep helps the brain clear out daily waste."
+      },
+      {
+        "chunk": "take a toll on",
+        "meaning": "对……造成消耗/损害",
+        "zone": "written",
+        "note": "极高复用的书面与口语跨界搭配，描述长期负面影响。",
+        "example": "Constant stress will eventually take a toll on your health."
+      },
+      {
+        "chunk": "wire the brain to",
+        "meaning": "把大脑塑造成……（的习惯模式）",
+        "zone": "written",
+        "note": "科普与心理学文章高频表达，生动描述神经可塑性。",
+        "example": "Checking notifications late at night wires the brain to stay alert."
+      },
+      {
+        "chunk": "fall short of",
+        "meaning": "没达到、差一点够不着",
+        "zone": "written",
+        "note": "比 not reach 更地道自然，适用于目标、时长、预期。",
+        "example": "Most busy students fall short of eight hours of sleep."
+      },
+      {
+        "chunk": "pay off in the long run",
+        "meaning": "从长远来看会有回报",
+        "zone": "spoken",
+        "note": "表达坚持好习惯的价值时极其好用。",
+        "example": "Keeping a steady routine really pays off in the long run."
+      }
+    ],
+    "quiz": {
+      "question": "Why does the author compare deep sleep to a 'night-shift cleaning crew'?",
+      "options": [
+        "Because the brain shuts down completely at night.",
+        "Because fluid clears metabolic waste more effectively when the brain is asleep.",
+        "Because people only remember dreams during deep sleep.",
+        "Because weekend naps can replace weekday sleep."
+      ],
+      "answerIndex": 1,
+      "explanation": "第二段说明深度睡眠时脑细胞间隙变宽，脑脊液得以冲刷并清理清醒时堆积的代谢废物，就像车流减少后的夜班清洁队。"
+    },
+    "speakPrompt": {
+      "scenario": "你最近熬夜太猛白天硬撑，决定从今晚起早点睡，因为长期缺觉太伤精力了。",
+      "targetChunks": ["run on empty", "take a toll on", "pay off in the long run"]
+    }
+  },
+  {
+    "id": "soc-third-places",
+    "category": "social",
+    "categoryLabel": "社会科学",
+    "title": "Why Casual Cafés Matter More Than We Think",
+    "subtitle": "除了家和公司，年轻人为什么越来越需要一个“不用预约的第三空间”？",
+    "readMinutes": 3,
+    "date": "2026-12-16",
+    "paragraphs": [
+      "Think about the last time you chatted with someone who was neither a close friend nor a coworker. For many young people living in big cities, those casual moments have become surprisingly rare. Sociologists use the term 'third places'—spots like neighborhood cafés, bookstores, parks, or local gyms—to describe everyday spaces outside home and work where people can simply exist together.",
+      "In the past, these hangouts tended to blend into the background of daily life, so people were quick to take them for granted. Today, remote work, food delivery, and endless online entertainment make it easy to stay indoors for days. Yet convenience comes with a quiet trade-off: when every social interaction requires scheduling a formal dinner weeks in advance, spontaneous connection slowly disappears.",
+      "Research in social science shows that 'weak ties'—friendly nods from a barista or brief small talk with a regular at the library—play a much bigger role in well-being than we expect. You do not have to share your deepest secrets to benefit. Simply being able to strike up a conversation with a familiar face can lift your mood and bridge the gap between solitude and isolation.",
+      "Reclaiming this warmth does not require becoming an extrovert overnight. Visiting the same corner coffee shop or community park once a week is enough. When you keep showing up in the same neighborhood spot, small routines gradually build a sense of belonging that no group chat can fully replace."
+    ],
+    "chunks": [
+      {
+        "chunk": "blend into the background",
+        "meaning": "融入背景、习以为常到注意不到",
+        "zone": "written",
+        "note": "形容平时存在感低但其实很重要的日常事物。",
+        "example": "Good neighborhood spaces often blend into the background of daily life."
+      },
+      {
+        "chunk": "take them for granted",
+        "meaning": "把它们视为理所当然",
+        "zone": "spoken",
+        "note": "核心原型 take sth for granted，口语书面通吃。",
+        "example": "We often take quiet local parks for granted until they close."
+      },
+      {
+        "chunk": "strike up a conversation",
+        "meaning": "随口搭话、聊起来",
+        "zone": "spoken",
+        "note": "比 start talking 更地道，特指和陌生人或熟面孔自然聊开。",
+        "example": "It's easy to strike up a conversation with regulars at a small café."
+      },
+      {
+        "chunk": "bridge the gap",
+        "meaning": "弥合差距、架起桥梁",
+        "zone": "written",
+        "note": "社科与观点表达里的高频利器。",
+        "example": "Casual chats can bridge the gap between solitude and loneliness."
+      },
+      {
+        "chunk": "keep showing up",
+        "meaning": "持续露面、经常出现",
+        "zone": "spoken",
+        "note": "show up 极具美式口语质感，指到场、坚持出现。",
+        "example": "Just keep showing up to the same running club every Sunday."
+      },
+      {
+        "chunk": "build a sense of belonging",
+        "meaning": "建立归属感",
+        "zone": "written",
+        "note": "讨论社区、城市生活、团队文化时的核心搭配。",
+        "example": "Small weekly routines help build a sense of belonging."
+      }
+    ],
+    "quiz": {
+      "question": "What does the passage suggest about 'weak ties'?",
+      "options": [
+        "They are less meaningful than online group chats.",
+        "They require sharing personal secrets to work.",
+        "Brief, casual interactions with familiar faces noticeably improve well-being.",
+        "Only extroverts can benefit from them."
+      ],
+      "answerIndex": 2,
+      "explanation": "第三段指出，哪怕只是和咖啡师点头致意或和常客闲聊两句，这类“弱关系”也能显著提升情绪与幸福感，不需要深交。"
+    },
+    "speakPrompt": {
+      "scenario": "你搬到一个新城市有点孤单，打算每周固定去同一家社区咖啡馆露面，顺便找人聊两句建立归属感。",
+      "targetChunks": ["keep showing up", "strike up a conversation", "build a sense of belonging"]
+    }
+  },
+  {
+    "id": "sci-morning-light",
+    "category": "science",
+    "categoryLabel": "前沿科普",
+    "title": "The Hidden Link Between Morning Light and Your Mood",
+    "subtitle": "为什么早上出门晒 10 分钟太阳，比多喝一杯美式更能稳住一整天状态？",
+    "readMinutes": 3,
+    "date": "2026-12-15",
+    "paragraphs": [
+      "If you spend most of your weekdays indoors under office ceilings and phone screens, your body may be living in a mild state of biological confusion. Humans evolved under dramatic shifts between bright daylight and dark nights, yet modern indoor lighting is far dimmer than the morning sky—even on a cloudy day. Over time, staying inside all morning can quietly throw off your internal clock.",
+      "Deep inside the eyes are specialized light-sensing cells that do not help you see shapes or colors. Instead, their job is to send a direct timing signal to the brain's master clock. When natural morning sunlight hits those receptors within an hour of waking, it triggers a healthy rise in daytime alertness and helps set the tone for both energy and mood.",
+      "Surprisingly, morning light also shapes how well you sleep fourteen hours later. That early signal starts a biological countdown so that melatonin—the hormone that tells your body it is time to rest—will kick in right on schedule at night. Without that clear morning anchor, people often feel foggy at noon and wide awake at midnight.",
+      "You do not need an elaborate wellness routine to make a noticeable difference. Stepping onto a balcony or walking for ten minutes before checking emails is enough to keep your rhythm on track. Pair that habit with dimmer screens in the evening, and your body will naturally know when to wind down."
+    ],
+    "chunks": [
+      {
+        "chunk": "throw off",
+        "meaning": "打乱、搞乱（节奏/计划）",
+        "zone": "spoken",
+        "note": "形容生物钟、作息或计划被打乱时极其地道。",
+        "example": "Staying up all weekend really throws off my sleep schedule."
+      },
+      {
+        "chunk": "set the tone for",
+        "meaning": "为……定下基调",
+        "zone": "spoken",
+        "note": "形容早晨习惯、开场氛围影响全天状态的高频语块。",
+        "example": "A quick morning walk sets the tone for the whole day."
+      },
+      {
+        "chunk": "kick in",
+        "meaning": "开始起效、发挥作用",
+        "zone": "spoken",
+        "note": "咖啡因、药物、褪黑素、困意“上来了”都用 kick in。",
+        "example": "Give the coffee ten minutes to kick in."
+      },
+      {
+        "chunk": "make a noticeable difference",
+        "meaning": "带来明显变化",
+        "zone": "spoken",
+        "note": "比 be very helpful 更有说服力、更自然。",
+        "example": "Ten minutes of sunlight makes a noticeable difference in my mood."
+      },
+      {
+        "chunk": "keep your rhythm on track",
+        "meaning": "让节律保持在正轨上",
+        "zone": "written",
+        "note": "原型 keep sth on track，工作进度和作息节律都能套用。",
+        "example": "Consistent meal times help keep your body clock on track."
+      },
+      {
+        "chunk": "wind down",
+        "meaning": "（睡前/下班后）慢慢放松下来",
+        "zone": "spoken",
+        "note": "美式日常聊睡前放松的绝对高频动词短语。",
+        "example": "I usually dim the lights and read for twenty minutes to wind down."
+      }
+    ],
+    "quiz": {
+      "question": "How does getting sunlight in the morning affect nighttime sleep?",
+      "options": [
+        "It directly produces melatonin during breakfast.",
+        "It starts a biological countdown that helps melatonin arrive on time at night.",
+        "It replaces the need to dim screens in the evening.",
+        "It only works on completely sunny days."
+      ],
+      "answerIndex": 1,
+      "explanation": "第三段指出，早晨的自然光信号会启动一个约 14 小时的生物倒计时，让褪黑素在晚上准时分泌（kick in right on schedule）。"
+    },
+    "speakPrompt": {
+      "scenario": "你告诉同事自己最近早上出门走 10 分钟晒太阳，情绪变化很明显，晚上也更容易放松入睡。",
+      "targetChunks": ["set the tone for", "make a noticeable difference", "wind down"]
+    }
+  }
+]

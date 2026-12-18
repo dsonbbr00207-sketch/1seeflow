@@ -1,1 +1,1029 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SeeFlow Reading · 每天 3 分钟地道英语精读</title>
+  <meta name="description" content="面向年轻人的 3 分钟地道英文短篇精读：心理学、神经科学、社会科学与前沿科普。点击高亮语块听美音，一键同步进 SeeFlow 生语块本。" />
+  <style>
+    :root {
+      --bg: #FDFBF5;
+      --bg-soft: #F7F1E3;
+      --card: rgba(255, 255, 255, 0.92);
+      --ink: #1C252C;
+      --muted: #5C6B77;
+      --subtle: #8C99A4;
+      --emerald: #0D9488;
+      --emerald-bright: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --gold: #B89660;
+      --gold-border: rgba(184, 150, 96, 0.28);
+      --shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top right, #FFF9EC 0%, var(--bg) 48%, #F8F3E8 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(253, 251, 245, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--gold-border);
+    }
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(160deg, #FFFDF6 0%, #FDECC8 55%, #EBC37E 100%);
+      border: 1px solid rgba(184, 150, 96, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand-tag { font-size: 11px; color: var(--emerald); font-weight: 700; margin-left: 4px; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--gold-border);
+      background: #FFFFFF;
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+    .pill-btn.primary {
+      background: linear-gradient(135deg, var(--emerald-bright), var(--emerald));
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.24);
+    }
+    .pill-btn.primary:hover { filter: brightness(1.04); color: #FFFFFF; }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 26px 18px 80px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 12px 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .hero h1 {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: #0F172A;
+    }
+    .hero p {
+      font-size: 14.5px;
+      color: var(--muted);
+      max-width: 640px;
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-pill.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    /* Article Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--gold-border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .article-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(16, 185, 129, 0.5);
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.09);
+    }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--subtle);
+    }
+    .cat-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .cat-psychology { background: rgba(16, 185, 129, 0.12); color: #047857; }
+    .cat-neuroscience { background: rgba(99, 102, 241, 0.12); color: #4338CA; }
+    .cat-social { background: rgba(245, 158, 11, 0.14); color: #B45309; }
+    .cat-science { background: rgba(14, 165, 233, 0.12); color: #0369A1; }
+
+    .article-card h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      line-height: 1.35;
+      color: #0F172A;
+    }
+    .article-card .sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .chunk-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+    .chunk-chip-mini {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.08);
+      color: #0F766E;
+    }
+
+    /* Reader View */
+    .reader-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .reader-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .reader-sheet {
+      background: #FFFFFF;
+      border: 1px solid var(--gold-border);
+      border-radius: 26px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .reader-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(24px, 3.8vw, 32px);
+      line-height: 1.28;
+      color: #0F172A;
+      margin: 12px 0 8px;
+    }
+    .reader-sub {
+      font-size: 14.5px;
+      color: var(--muted);
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      margin-bottom: 22px;
+    }
+    .reader-body p {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      line-height: 1.85;
+      color: #1E293B;
+      margin-bottom: 18px;
+    }
+    .reader-body.no-hl .sf-chunk {
+      background: transparent;
+      border-bottom-color: transparent;
+      color: inherit;
+      padding: 0;
+    }
+    .sf-chunk {
+      background: rgba(16, 185, 129, 0.13);
+      border-bottom: 2px solid rgba(13, 148, 136, 0.55);
+      color: #065F46;
+      padding: 1px 4px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .sf-chunk:hover { background: rgba(16, 185, 129, 0.24); }
+    .sf-chunk.saved {
+      background: rgba(245, 158, 11, 0.16);
+      border-bottom-color: rgba(217, 119, 6, 0.65);
+      color: #92400E;
+    }
+
+    /* Post-read blocks */
+    .section-box {
+      margin-top: 22px;
+      background: var(--card);
+      border: 1px solid var(--gold-border);
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .section-kicker {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--emerald);
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+    }
+    .quiz-q { font-size: 15.5px; font-weight: 700; color: #0F172A; margin-bottom: 12px; }
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      border-radius: 13px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: #FFFFFF;
+      font-size: 13.5px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .quiz-opt:hover { border-color: var(--emerald); }
+    .quiz-opt.correct { background: rgba(16, 185, 129, 0.13); border-color: var(--emerald); color: #065F46; font-weight: 700; }
+    .quiz-opt.wrong { background: rgba(239, 68, 68, 0.1); border-color: #EF4444; color: #991B1B; }
+    .quiz-exp {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .chunk-list-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .chunk-list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .cl-en { font-size: 15px; font-weight: 800; color: #047857; }
+    .cl-cn { font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+    .cl-note { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .cl-ex { font-size: 12.5px; color: #334155; font-style: italic; margin-top: 4px; }
+
+    /* Popover */
+    .popover {
+      position: fixed;
+      z-index: 90;
+      width: 340px;
+      max-width: calc(100vw - 24px);
+      background: rgba(255, 253, 247, 0.98);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(184, 150, 96, 0.4);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.18);
+      display: none;
+    }
+
+    /* Login Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #FFFDF7;
+      border: 1px solid var(--gold-border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    }
+    .modal-card input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      font-size: 13.5px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .modal-card input:focus { border-color: var(--emerald); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+      display: none;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="showHome()">
+        <div class="logo-mark">
+          <svg width="22" height="22" viewBox="0 0 180 180" fill="none">
+            <rect x="56" y="34" width="74" height="24" rx="7" fill="#FFFFFF" stroke="#B89660" stroke-width="5"/>
+            <rect x="45" y="64" width="32" height="32" rx="7" fill="#FFFFFF" stroke="#B89660" stroke-width="5"/>
+            <rect x="80" y="84" width="42" height="24" rx="7" fill="#FFFFFF" stroke="#B89660" stroke-width="5"/>
+            <rect x="45" y="100" width="30" height="48" rx="7" fill="#FFFFFF" stroke="#B89660" stroke-width="5"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">SeeFlow</span>
+          <span class="brand-tag">Reading</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button id="acct-btn" type="button" class="pill-btn" onclick="openLoginModal()">👤 登录同步账号</button>
+        <a href="/" class="pill-btn primary">打开 SeeFlow App ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Home Feed View -->
+    <section id="view-home">
+      <div class="hero">
+        <span class="hero-kicker">✨ 每天 3 分钟 · 像高考阅读一样好读，像美式专栏一样地道</span>
+        <h1>用看得进去的短文章，顺手攒下能开口的地道语块</h1>
+        <p>精选心理学、神经科学、社会科学与前沿科普短篇（约 300 词）。点击任意高亮语块即可听美音，一键同步进你的 SeeFlow 生语块本。</p>
+      </div>
+
+      <div id="filter-bar" class="filter-bar">
+        <button type="button" class="filter-pill active" data-cat="all">全部</button>
+        <button type="button" class="filter-pill" data-cat="psychology">心理学</button>
+        <button type="button" class="filter-pill" data-cat="neuroscience">神经科学</button>
+        <button type="button" class="filter-pill" data-cat="social">社会科学</button>
+        <button type="button" class="filter-pill" data-cat="science">前沿科普</button>
+      </div>
+
+      <div id="article-grid" class="grid"></div>
+    </section>
+
+    <!-- Single Article Reader View -->
+    <section id="view-reader" class="reader-wrap hidden"></section>
+  </main>
+
+  <!-- Chunk Popover -->
+  <div id="chunk-popover" class="popover"></div>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal-backdrop" onclick="if(event.target===this) closeLoginModal()">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 style="font-size:16px;font-weight:800;">登录 SeeFlow 云端账号</h3>
+        <button type="button" class="pill-btn" style="padding:3px 9px;" onclick="closeLoginModal()">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">与 SeeFlow App 共用同一个账号，在文章里点「+ 收本」会自动同步到你的生语块本。</p>
+      <form id="read-login-form">
+        <input id="rl-user" type="text" placeholder="SeeFlow 账号名" required />
+        <input id="rl-pass" type="password" placeholder="密码" required />
+        <button id="rl-submit" type="submit" class="pill-btn primary" style="width:100%;justify-content:center;padding:10px;">登录并连接生语块本</button>
+        <div id="rl-err" style="color:#DC2626;font-size:12px;margin-top:8px;display:none;"></div>
+      </form>
+      <div id="rl-logged-box" style="display:none;margin-top:6px;">
+        <div id="rl-logged-name" style="font-size:14px;font-weight:800;color:var(--emerald);margin-bottom:10px;"></div>
+        <button type="button" class="pill-btn" onclick="logoutReadAccount()" style="width:100%;justify-content:center;">退出当前账号</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sf-toast" class="toast"></div>
+
+  <script>
+    const KEY_ACTIVE_SESSION = 'lexislab_active_session_v1';
+    const KEY_ACCOUNTS_REGISTRY = 'lexislab_accounts_registry_v1';
+    let articles = [];
+    let currentFilter = 'all';
+    let currentArticle = null;
+    let highlightsOn = true;
+    let speaking = false;
+    let savedChunkSet = new Set();
+
+    function escHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('sf-toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+
+    function getSession() {
+      try {
+        const raw = localStorage.getItem(KEY_ACTIVE_SESSION);
+        if (!raw) return null;
+        const s = JSON.parse(raw);
+        if (!s || !s.username) return null;
+        const normKey = String(s.username).trim().toLowerCase();
+        let pwdHash = String(s.passwordHash || '').trim();
+        if (!pwdHash) {
+          const reg = JSON.parse(localStorage.getItem(KEY_ACCOUNTS_REGISTRY) || '{}');
+          if (reg[normKey] && reg[normKey].passwordHash) pwdHash = reg[normKey].passwordHash;
+        }
+        return { username: s.username, normKey, passwordHash: pwdHash };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadSavedSetFromLocal() {
+      savedChunkSet = new Set();
+      const sess = getSession();
+      if (!sess) return;
+      try {
+        const raw = localStorage.getItem(`lexislab_raw_chunks_v1_${sess.normKey}`);
+        const list = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(list)) {
+          list.forEach((it) => {
+            if (it && it.chunk) savedChunkSet.add(String(it.chunk).trim().toLowerCase());
+          });
+        }
+      } catch (e) {}
+    }
+
+    function updateAccountUI() {
+      const btn = document.getElementById('acct-btn');
+      const sess = getSession();
+      if (sess) {
+        btn.textContent = `☁️ ${sess.username}`;
+      } else {
+        btn.textContent = '👤 登录同步账号';
+      }
+      loadSavedSetFromLocal();
+    }
+
+    async function hashPassword(normKey, password) {
+      const text = `lexislab::${normKey}::${password}`;
+      const buf = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    window.openLoginModal = function () {
+      const modal = document.getElementById('login-modal');
+      const form = document.getElementById('read-login-form');
+      const box = document.getElementById('rl-logged-box');
+      const sess = getSession();
+      if (sess && sess.passwordHash) {
+        form.style.display = 'none';
+        box.style.display = 'block';
+        document.getElementById('rl-logged-name').textContent = `☁️ 已连接账号：${sess.username}`;
+      } else {
+        form.style.display = 'block';
+        box.style.display = 'none';
+      }
+      modal.style.display = 'flex';
+    };
+
+    window.closeLoginModal = function () {
+      document.getElementById('login-modal').style.display = 'none';
+    };
+
+    window.logoutReadAccount = function () {
+      try { localStorage.removeItem(KEY_ACTIVE_SESSION); } catch (e) {}
+      updateAccountUI();
+      closeLoginModal();
+      showToast('已退出登录');
+    };
+
+    document.getElementById('read-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawUser = document.getElementById('rl-user').value.trim();
+      const pass = document.getElementById('rl-pass').value;
+      const errEl = document.getElementById('rl-err');
+      const btn = document.getElementById('rl-submit');
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = '登录中...';
+
+      try {
+        const normKey = rawUser.toLowerCase();
+        const passwordHash = await hashPassword(normKey, pass);
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ normKey, passwordHash })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          errEl.textContent = data.error || '账号或密码不正确';
+          errEl.style.display = 'block';
+          return;
+        }
+        const displayUser = data.username || rawUser;
+        localStorage.setItem(KEY_ACTIVE_SESSION, JSON.stringify({
+          username: displayUser,
+          passwordHash,
+          isCloud: true,
+          savedAt: Date.now()
+        }));
+        if (Array.isArray(data.chunks)) {
+          localStorage.setItem(`lexislab_raw_chunks_v1_${normKey}`, JSON.stringify(data.chunks));
+        }
+        document.getElementById('rl-pass').value = '';
+        updateAccountUI();
+        closeLoginModal();
+        showToast(`☁️ 已连接 ${displayUser}，生语块本同步就绪`);
+        if (currentArticle) renderReader(currentArticle);
+      } catch (err) {
+        errEl.textContent = '网络请求失败，请稍后重试';
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '登录并连接生语块本';
+      }
+    });
+
+    function speakText(text, onEnd) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(text || ''));
+        u.lang = 'en-US';
+        u.rate = 0.94;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const us = voices.find((v) => /en[-_]US/i.test(v.lang) && /Samantha|Google US English|Aria|Jenny|Natural/i.test(v.name))
+          || voices.find((v) => /en[-_]US/i.test(v.lang));
+        if (us) u.voice = us;
+        u.onend = () => { if (onEnd) onEnd(); };
+        u.onerror = () => { if (onEnd) onEnd(); };
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function stopSpeech() {
+      speaking = false;
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    async function saveChunkToSeeFlow({ chunk, meaning, zone = 'spoken', exampleEn = '' }) {
+      const sess = getSession();
+      if (!sess || !sess.passwordHash) {
+        openLoginModal();
+        showToast('请先登录 SeeFlow 账号再同步到生语块本');
+        return { ok: false };
+      }
+
+      const cleanChunk = String(chunk || '').trim();
+      const lowerKey = cleanChunk.toLowerCase();
+
+      try {
+        const loginRes = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ normKey: sess.normKey, passwordHash: sess.passwordHash })
+        });
+        const loginData = await loginRes.json();
+        if (!loginRes.ok || !loginData.ok) {
+          showToast(loginData.error || '云端校验失败，请重新登录');
+          return { ok: false };
+        }
+
+        const remoteChunks = Array.isArray(loginData.chunks) ? loginData.chunks : [];
+        const remoteFsrs = (loginData.fsrs && typeof loginData.fsrs === 'object') ? loginData.fsrs : {};
+        const exists = remoteChunks.some((it) => String(it?.chunk || '').trim().toLowerCase() === lowerKey);
+
+        let nextChunks = remoteChunks;
+        if (!exists) {
+          const newItem = {
+            id: 'raw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            chunk: cleanChunk,
+            zone: zone === 'written' ? 'written' : 'spoken',
+            meaning: String(meaning || '').trim(),
+            examples: exampleEn ? [{ en: String(exampleEn).trim(), cn: '' }] : [],
+            generating: false,
+            mastered: false,
+            createdAt: Date.now()
+          };
+          nextChunks = [newItem, ...remoteChunks];
+          const syncRes = await fetch('/api/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              normKey: sess.normKey,
+              passwordHash: sess.passwordHash,
+              chunks: nextChunks,
+              fsrs: remoteFsrs
+            })
+          });
+          const syncData = await syncRes.json();
+          if (!syncRes.ok || !syncData.ok) {
+            showToast('同步云端失败，请稍后重试');
+            return { ok: false };
+          }
+        }
+
+        localStorage.setItem(`lexislab_raw_chunks_v1_${sess.normKey}`, JSON.stringify(nextChunks));
+        savedChunkSet.add(lowerKey);
+        showToast(exists ? `「${cleanChunk}」已在生语块本中` : `✓ 已收入 SeeFlow 生语块本（共 ${nextChunks.length} 条）`);
+        return { ok: true, count: nextChunks.length };
+      } catch (e) {
+        showToast('网络连接失败，请稍后重试');
+        return { ok: false };
+      }
+    }
+
+    function hidePopover() {
+      document.getElementById('chunk-popover').style.display = 'none';
+    }
+
+    function openChunkPopover(chunkObj, anchorEl) {
+      const pop = document.getElementById('chunk-popover');
+      const isSaved = savedChunkSet.has(chunkObj.chunk.toLowerCase());
+      pop.innerHTML = `
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+          <div>
+            <div style="font-size:16px;font-weight:800;color:#047857;">${escHtml(chunkObj.chunk)}</div>
+            <div style="font-size:13.5px;font-weight:700;color:#0F172A;margin-top:3px;">${escHtml(chunkObj.meaning)}</div>
+          </div>
+          <button type="button" class="pill-btn" style="padding:3px 8px;" onclick="hidePopover()">✕</button>
+        </div>
+        ${chunkObj.note ? `<div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5;">${escHtml(chunkObj.note)}</div>` : ''}
+        ${chunkObj.example ? `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.04);font-size:12.5px;color:#334155;">“${escHtml(chunkObj.example)}”</div>` : ''}
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button type="button" id="pop-speak-btn" class="pill-btn">🔊 美音</button>
+          <button type="button" id="pop-save-btn" class="pill-btn primary" style="flex:1;justify-content:center;">${isSaved ? '✓ 已在生语块本' : '+ 收入 SeeFlow 生语块本'}</button>
+        </div>
+      `;
+      pop.style.display = 'block';
+
+      const rect = anchorEl.getBoundingClientRect();
+      const left = Math.min(window.innerWidth - 352, Math.max(12, rect.left));
+      const top = rect.bottom + 10 + 220 > window.innerHeight ? Math.max(12, rect.top - 210) : rect.bottom + 10;
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+
+      document.getElementById('pop-speak-btn').addEventListener('click', () => speakText(chunkObj.example || chunkObj.chunk));
+      const saveBtn = document.getElementById('pop-save-btn');
+      saveBtn.addEventListener('click', async () => {
+        saveBtn.disabled = true;
+        saveBtn.textContent = '同步中...';
+        const r = await saveChunkToSeeFlow({
+          chunk: chunkObj.chunk,
+          meaning: chunkObj.meaning,
+          zone: chunkObj.zone,
+          exampleEn: chunkObj.example
+        });
+        saveBtn.disabled = false;
+        if (r.ok) {
+          saveBtn.textContent = '✓ 已收入 SeeFlow';
+          anchorEl.classList.add('saved');
+          if (currentArticle) renderChunkChecklist(currentArticle);
+        } else {
+          saveBtn.textContent = '+ 收入 SeeFlow 生语块本';
+        }
+      });
+    }
+
+    function highlightParagraph(text, chunks) {
+      let html = escHtml(text);
+      const sorted = [...chunks].sort((a, b) => b.chunk.length - a.chunk.length);
+      sorted.forEach((c, idx) => {
+        const escapedPattern = c.chunk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`(${escapedPattern})`, 'i');
+        const savedCls = savedChunkSet.has(c.chunk.toLowerCase()) ? ' saved' : '';
+        html = html.replace(re, `<span class="sf-chunk${savedCls}" data-chunk-text="${escHtml(c.chunk)}">$1</span>`);
+      });
+      return html;
+    }
+
+    function renderHome() {
+      const grid = document.getElementById('article-grid');
+      const list = currentFilter === 'all' ? articles : articles.filter((a) => a.category === currentFilter);
+      grid.innerHTML = list
+        .map((a) => {
+          const words = a.paragraphs.join(' ').split(/\s+/).filter(Boolean).length;
+          return `
+            <article class="article-card" onclick="openArticle('${escHtml(a.id)}')">
+              <div class="card-meta">
+                <span class="cat-badge cat-${escHtml(a.category)}">${escHtml(a.categoryLabel)}</span>
+                <span>${words} 词 · ${a.readMinutes} min</span>
+              </div>
+              <h2>${escHtml(a.title)}</h2>
+              <p class="sub">${escHtml(a.subtitle)}</p>
+              <div class="chunk-preview">
+                ${a.chunks.slice(0, 3).map((c) => `<span class="chunk-chip-mini">${escHtml(c.chunk)}</span>`).join('')}
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function renderChunkChecklist(article) {
+      const box = document.getElementById('article-chunk-list');
+      if (!box) return;
+      box.innerHTML = article.chunks
+        .map((c, idx) => {
+          const saved = savedChunkSet.has(c.chunk.toLowerCase());
+          return `
+            <div class="chunk-list-item">
+              <div style="min-width:0;flex:1;">
+                <div class="cl-en">${escHtml(c.chunk)}</div>
+                <div class="cl-cn">${escHtml(c.meaning)}</div>
+                <div class="cl-note">${escHtml(c.note)}</div>
+                <div class="cl-ex">“${escHtml(c.example)}”</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button type="button" class="pill-btn" onclick="speakByIdx(${idx})">🔊</button>
+                <button type="button" class="pill-btn ${saved ? '' : 'primary'}" onclick="saveByIdx(${idx}, this)">${saved ? '✓ 已收本' : '+ 收本'}</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    window.speakByIdx = function (idx) {
+      if (!currentArticle || !currentArticle.chunks[idx]) return;
+      const c = currentArticle.chunks[idx];
+      speakText(c.example || c.chunk);
+    };
+
+    window.saveByIdx = async function (idx, btn) {
+      if (!currentArticle || !currentArticle.chunks[idx]) return;
+      const c = currentArticle.chunks[idx];
+      btn.disabled = true;
+      btn.textContent = '同步中...';
+      const r = await saveChunkToSeeFlow({ chunk: c.chunk, meaning: c.meaning, zone: c.zone, exampleEn: c.example });
+      btn.disabled = false;
+      if (r.ok) {
+        btn.classList.remove('primary');
+        btn.textContent = '✓ 已收本';
+      } else {
+        btn.textContent = '+ 收本';
+      }
+    };
+
+    window.toggleHighlights = function () {
+      highlightsOn = !highlightsOn;
+      const body = document.getElementById('reader-body');
+      const btn = document.getElementById('hl-toggle-btn');
+      if (body) body.classList.toggle('no-hl', !highlightsOn);
+      if (btn) btn.textContent = highlightsOn ? '✨ 语块高亮：开' : '✨ 语块高亮：关';
+    };
+
+    window.toggleReadAloud = function () {
+      const btn = document.getElementById('read-aloud-btn');
+      if (speaking) {
+        stopSpeech();
+        if (btn) btn.textContent = '🔊 朗读全文';
+        return;
+      }
+      if (!currentArticle) return;
+      speaking = true;
+      if (btn) btn.textContent = '⏹ 停止朗读';
+      speakText(currentArticle.paragraphs.join(' '), () => {
+        speaking = false;
+        if (btn) btn.textContent = '🔊 朗读全文';
+      });
+    };
+
+    window.answerQuiz = function (optIdx) {
+      if (!currentArticle || !currentArticle.quiz) return;
+      const q = currentArticle.quiz;
+      document.querySelectorAll('.quiz-opt').forEach((el, i) => {
+        el.disabled = true;
+        if (i === q.answerIndex) el.classList.add('correct');
+        else if (i === optIdx) el.classList.add('wrong');
+      });
+      const exp = document.getElementById('quiz-exp');
+      if (exp) exp.classList.remove('hidden');
+    };
+
+    function renderReader(article) {
+      currentArticle = article;
+      stopSpeech();
+      hidePopover();
+
+      const words = article.paragraphs.join(' ').split(/\s+/).filter(Boolean).length;
+      const reader = document.getElementById('view-reader');
+      reader.innerHTML = `
+        <div class="reader-bar">
+          <button type="button" class="pill-btn" onclick="showHome()">← 返回全部文章</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="hl-toggle-btn" type="button" class="pill-btn" onclick="toggleHighlights()">${highlightsOn ? '✨ 语块高亮：开' : '✨ 语块高亮：关'}</button>
+            <button id="read-aloud-btn" type="button" class="pill-btn" onclick="toggleReadAloud()">🔊 朗读全文</button>
+          </div>
+        </div>
+
+        <article class="reader-sheet">
+          <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--subtle);">
+            <span class="cat-badge cat-${escHtml(article.category)}">${escHtml(article.categoryLabel)}</span>
+            <span>${words} 词 · 预计 ${article.readMinutes} 分钟</span>
+            <span>· 点任意高亮语块可一键收本</span>
+          </div>
+          <h1 class="reader-title">${escHtml(article.title)}</h1>
+          <p class="reader-sub">${escHtml(article.subtitle)}</p>
+          <div id="reader-body" class="reader-body ${highlightsOn ? '' : 'no-hl'}">
+            ${article.paragraphs.map((p) => `<p>${highlightParagraph(p, article.chunks)}</p>`).join('')}
+          </div>
+        </article>
+
+        ${article.quiz ? `
+          <div class="section-box">
+            <div class="section-kicker">🎯 30 秒理解自测（1 题检验逻辑）</div>
+            <div class="quiz-q">${escHtml(article.quiz.question)}</div>
+            ${article.quiz.options.map((opt, idx) => `<button type="button" class="quiz-opt" onclick="answerQuiz(${idx})">${String.fromCharCode(65 + idx)}. ${escHtml(opt)}</button>`).join('')}
+            <div id="quiz-exp" class="quiz-exp hidden">💡 解析：${escHtml(article.quiz.explanation)}</div>
+          </div>
+        ` : ''}
+
+        <div class="section-box">
+          <div class="section-kicker">📦 本篇核心可复用语块（${article.chunks.length} 条）</div>
+          <div id="article-chunk-list"></div>
+        </div>
+
+        ${article.speakPrompt ? `
+          <div class="section-box" style="background:linear-gradient(135deg, rgba(16,185,129,0.08), rgba(253,236,200,0.28));">
+            <div class="section-kicker">🗣️ 读完顺手说一句（衔接口语输出）</div>
+            <p style="font-size:14px;font-weight:700;color:#0F172A;margin-bottom:8px;">${escHtml(article.speakPrompt.scenario)}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+              ${article.speakPrompt.targetChunks.map((t) => `<span class="chunk-chip-mini" style="background:#FFFFFF;border:1px solid rgba(16,185,129,0.3);">${escHtml(t)}</span>`).join('')}
+            </div>
+            <a href="/" class="pill-btn primary">去 SeeFlow App 刷生语块本 &amp; 情景速刷 →</a>
+          </div>
+        ` : ''}
+      `;
+
+      renderChunkChecklist(article);
+
+      reader.querySelectorAll('.sf-chunk').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetText = el.getAttribute('data-chunk-text');
+          const chunkObj = article.chunks.find((c) => c.chunk.toLowerCase() === String(targetText || '').toLowerCase());
+          if (chunkObj) openChunkPopover(chunkObj, el);
+        });
+      });
+
+      document.getElementById('view-home').classList.add('hidden');
+      reader.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.openArticle = function (id) {
+      const found = articles.find((a) => a.id === id);
+      if (!found) return;
+      try { history.replaceState(null, '', '#' + encodeURIComponent(id)); } catch (e) {}
+      renderReader(found);
+    };
+
+    window.showHome = function () {
+      stopSpeech();
+      hidePopover();
+      currentArticle = null;
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      document.getElementById('view-reader').classList.add('hidden');
+      document.getElementById('view-home').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    document.getElementById('filter-bar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-pill');
+      if (!btn) return;
+      currentFilter = btn.dataset.cat || 'all';
+      document.querySelectorAll('.filter-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      renderHome();
+    });
+
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('chunk-popover');
+      if (pop.style.display === 'block' && !pop.contains(e.target) && !e.target.classList.contains('sf-chunk')) {
+        hidePopover();
+      }
+    });
+
+    async function init() {
+      updateAccountUI();
+      try {
+        const res = await fetch('./articles.json?v=1');
+        articles = await res.json();
+        renderHome();
+        const hashId = decodeURIComponent((location.hash || '').replace(/^#/, ''));
+        if (hashId) {
+          const matched = articles.find((a) => a.id === hashId);
+          if (matched) renderReader(matched);
+        }
+      } catch (e) {
+        document.getElementById('article-grid').innerHTML = '<p style="color:#DC2626;">文章列表加载失败，请确认 read/articles.json 已上传。</p>';
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
