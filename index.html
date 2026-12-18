@@ -4380,6 +4380,7 @@
 
       loadRawChunks();
       loadFsrsRecords();
+      if (typeof updateRawBookBadge === 'function') updateRawBookBadge();
 
       const rawView = document.getElementById('view-raw-book');
       if (rawView && !rawView.classList.contains('hidden')) {
@@ -5029,6 +5030,9 @@
       }
 
       renderRawChunkList();
+      if (currentUserAccount && Date.now() - lastCloudPullAt > 3000) {
+        pullAndMergeCloudAccount({ silent: true });
+      }
 
       if (targetKey) {
         setTimeout(() => {
@@ -8637,16 +8641,19 @@ function highlightChunkInSentence(sentence, chunkText, options) {
       }
     });
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState !== 'visible' || !currentUserAccount) return;
-      const normKey = currentUserAccount.trim().toLowerCase();
-      let hasPending = false;
-      try { hasPending = localStorage.getItem(getAccountPendingSyncKey(normKey)) === '1'; } catch (e) {}
-      if (hasPending) {
-        flushCloudKvSyncNow();
-      } else if (Date.now() - lastCloudPullAt > 25000) {
+    function triggerAutoCloudPull() {
+      if (!currentUserAccount) return;
+      if (Date.now() - lastCloudPullAt > 4000) {
         pullAndMergeCloudAccount({ silent: true });
       }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      triggerAutoCloudPull();
+    });
+    window.addEventListener('focus', () => {
+      triggerAutoCloudPull();
     });
 
     initAppTheme();
