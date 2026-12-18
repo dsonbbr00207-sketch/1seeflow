@@ -41,6 +41,49 @@ function normalizeCategory(raw) {
   return 'study';
 }
 
+function sanitizeColumnExtras(src) {
+  if (!src || typeof src !== 'object') return {};
+  const out = {};
+  if (typeof src.subtitle === 'string' && src.subtitle.trim()) {
+    out.subtitle = src.subtitle.trim().slice(0, 200);
+  }
+  if (typeof src.topic === 'string' && src.topic.trim()) {
+    out.topic = src.topic.trim().slice(0, 40);
+  }
+  if (typeof src.topicLabel === 'string' && src.topicLabel.trim()) {
+    out.topicLabel = src.topicLabel.trim().slice(0, 40);
+  }
+  if (Array.isArray(src.chunks) && src.chunks.length) {
+    out.chunks = src.chunks
+      .filter(c => c && typeof c === 'object' && String(c.chunk || '').trim())
+      .slice(0, 20)
+      .map(c => ({
+        chunk: String(c.chunk || '').trim().slice(0, 100),
+        meaning: String(c.meaning || '').trim().slice(0, 120),
+        zone: c.zone === 'written' ? 'written' : 'spoken',
+        note: String(c.note || '').trim().slice(0, 200),
+        example: String(c.example || '').trim().slice(0, 260)
+      }));
+  }
+  if (src.quiz && typeof src.quiz === 'object' && src.quiz.question && Array.isArray(src.quiz.options)) {
+    out.quiz = {
+      question: String(src.quiz.question).trim().slice(0, 260),
+      options: src.quiz.options.slice(0, 4).map(o => String(o || '').trim().slice(0, 200)),
+      answerIndex: Math.max(0, Math.min(3, Number(src.quiz.answerIndex) || 0)),
+      explanation: String(src.quiz.explanation || '').trim().slice(0, 300)
+    };
+  }
+  if (src.speakPrompt && typeof src.speakPrompt === 'object' && src.speakPrompt.scenario) {
+    out.speakPrompt = {
+      scenario: String(src.speakPrompt.scenario).trim().slice(0, 260),
+      targetChunks: Array.isArray(src.speakPrompt.targetChunks)
+        ? src.speakPrompt.targetChunks.slice(0, 6).map(t => String(t || '').trim()).filter(Boolean)
+        : []
+    };
+  }
+  return out;
+}
+
 function normalizePostRecord(post) {
   if (!post || typeof post !== 'object') return null;
   const section = normalizeSection(post.section);
@@ -105,7 +148,20 @@ async function loadPosts(kv) {
   }
 }
 
-export async function onRequestGet() {
+export async function onRequestGet(context) {
+  try {
+    const url = new URL(context.request.url);
+    if (url.searchParams.get('section') === 'column') {
+      const env = context && context.env ? context.env : {};
+      const { kv } = resolveKv(env);
+      if (!kv) return json({ ok: true, posts: [] });
+      const posts = await loadPosts(kv);
+      const columns = posts
+        .filter(p => p && p.section === 'column')
+        .map(({ authorKey, ...pub }) => pub);
+      return json({ ok: true, posts: columns });
+    }
+  } catch {}
   return json({ ok: false, error: '请先登录账号后再访问 SeeFlow Club' }, 401);
 }
 
@@ -147,8 +203,9 @@ export async function onRequestPost(context) {
         return json({ ok: false, error: `仅管理员可在「${label}」发布内容` }, 403);
       }
 
-      const maxLen = ADMIN_ONLY_SECTIONS.includes(section) ? 5000 : 800;
-      const title = String((p && p.title) || '').trim().slice(0, 60);
+      const maxTitle = ADMIN_ONLY_SECTIONS.includes(section) ? 120 : 60;
+      const maxLen = ADMIN_ONLY_SECTIONS.includes(section) ? 15000 : 800;
+      const title = String((p && p.title) || '').trim().slice(0, maxTitle);
       const content = String((p && p.content) || '').trim().slice(0, maxLen);
       if (!title || !content) {
         return json({ ok: false, error: '标题和正文不能为空' }, 400);
@@ -156,6 +213,7 @@ export async function onRequestPost(context) {
 
       const category = section === 'discuss' ? normalizeCategory(p && p.category) : '';
       const postId = String((p && p.id) || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)));
+      const extras = section === 'column' ? sanitizeColumnExtras(p) : {};
       const cleanPost = {
         id: postId,
         section,
@@ -164,6 +222,7 @@ export async function onRequestPost(context) {
         author: String((p && p.author) || normKey).trim().slice(0, 40) || normKey,
         authorKey: acctKey,
         content,
+        ...extras,
         createdAt: Number(p && p.createdAt) || Date.now(),
         likes: [],
         comments: []
@@ -190,8 +249,9 @@ export async function onRequestPost(context) {
         return json({ ok: false, error: `仅管理员可将帖子归入「${label}」` }, 403);
       }
 
-      const maxLen = ADMIN_ONLY_SECTIONS.includes(section) ? 5000 : 800;
-      const title = String(body.title || '').trim().slice(0, 60);
+      const maxTitle = ADMIN_ONLY_SECTIONS.includes(section) ? 120 : 60;
+      const maxLen = ADMIN_ONLY_SECTIONS.includes(section) ? 15000 : 800;
+      const title = String(body.title || '').trim().slice(0, maxTitle);
       const content = String(body.content || '').trim().slice(0, maxLen);
       if (!title || !content) {
         return json({ ok: false, error: '标题和正文不能为空' }, 400);
@@ -201,6 +261,15 @@ export async function onRequestPost(context) {
       target.category = section === 'discuss' ? normalizeCategory(body.category) : '';
       target.title = title;
       target.content = content;
+      if (section === 'column') {
+        const extras = sanitizeColumnExtras(body);
+        if ('subtitle' in body) target.subtitle = extras.subtitle || '';
+        if ('topic' in body) target.topic = extras.topic || '';
+        if ('topicLabel' in body) target.topicLabel = extras.topicLabel || '';
+        if ('chunks' in body) target.chunks = extras.chunks || [];
+        if ('quiz' in body) target.quiz = extras.quiz || null;
+        if ('speakPrompt' in body) target.speakPrompt = extras.speakPrompt || null;
+      }
       target.updatedAt = Date.now();
 
       await kv.put(CLUB_KV_KEY, JSON.stringify(posts));
