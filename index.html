@@ -4280,7 +4280,13 @@
         }
       });
 
-      const merged = Array.from(map.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      const tsOf = (it) => {
+        const direct = Number(it && (it.createdAt || it.updatedAt) || 0);
+        if (direct > 0) return direct;
+        const m = String(it && it.id || '').match(/raw_(\d{10,})/);
+        return m ? Number(m[1]) : 0;
+      };
+      const merged = Array.from(map.values()).sort((a, b) => tsOf(b) - tsOf(a));
       return { merged, needsPushBack: localHasExtra || deletedRemovedFromRemote };
     }
 
@@ -4347,7 +4353,7 @@
         if (!silent) showToast('⚠️ 当前为旧版离线登录态，请先退出并重新输入密码登录以开启云同步');
         return { ok: false, reason: 'no_password_hash' };
       }
-      const normKey = normalizeAccountKey(currentUserAccount);
+      const normKey = String(currentUserAccount || '').trim().toLowerCase();
       const hasPending = (() => {
         try { return localStorage.getItem(getAccountPendingSyncKey(normKey)) === '1'; } catch (e) { return false; }
       })();
