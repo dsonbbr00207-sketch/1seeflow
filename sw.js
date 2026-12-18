@@ -1,4 +1,4 @@
-const CACHE_NAME = 'seeflow-offline-v3';
+const CACHE_NAME = 'seeflow-offline-v4';
 const CORE_ASSETS = [
   '/'
 ];
@@ -59,7 +59,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/')) return;
 
   // 1. 主页面（HTML）：缓存秒开 + 延迟 6 秒后台更新，避免开机瞬间与登录接口抢带宽
-  const isNav = req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html';
+  const isNav = url.pathname === '/' || url.pathname === '/index.html';
   if (isNav) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
